@@ -35,11 +35,14 @@ def _placed(path=TIDEWATER):
     stack is not drawn. The refusal is correct and is asserted on the SHIPPED record in
     `tests/test_hearths_on_flue.py`; a file that measures where a stack STANDS needs a house
     that draws one."""
+    # WP-19.1 (30 Nov 2026): the record is read as shipped, container and all. The strip
+    # described above stopped doing what it was for. With the porch outside the block and the
+    # passage laid front to rear, the stripped reading draws one stack (the drawing room's, on
+    # the west face) and refuses the dining room's and the library's fires. The shipped record
+    # draws a stack at each gable: the drawing room's fire on the west face and the library's
+    # on the east. So the shipped record is now the house "that draws one" this file needs,
+    # and `tests/test_hearths_on_flue.py` retires its own strip for the same reason.
     plan = json.load(open(path, encoding="utf-8"))
-    for lv in plan.get("levels", []):
-        for r in lv.get("rooms", []):
-            r.pop("block", None)
-            r.pop("hyphen", None)
     return GEOM.solve(plan, engine="heuristic")
 
 
@@ -83,9 +86,16 @@ class TestTheStoop(unittest.TestCase):
         # parent, all three of them on N, which is a differently-placed house again. The rule
         # under test is unmoved: every seated exterior door that is not the entrance is refused
         # a stoop and SAYS SO. The doors are named rather than counted for that reason.
+        # WP-19.1 (30 Nov 2026): three, on the shipped record this fixture reads now. The
+        # passage runs from the front wall to the rear, so its own outside door is seated on
+        # the N wall on the house's centre line and is refused a stoop by name. The back hall's
+        # on N and the kitchen's on the wing's own S face are the other two. The entrance door
+        # is the passage's door onto the porch, and its flight is recorded against the porch.
+        self.assertEqual(st["from_room"], "passage")
         self.assertEqual(
             sorted(named),
-            ["steps at the N door of backhall", "steps at the S door of kitchen"],
+            ["steps at the N door of backhall", "steps at the N door of passage",
+             "steps at the S door of kitchen"],
             "the seated exterior doors besides the entrance have moved; each must still be "
             "refused a stoop BY NAME, and a bare count cannot say which door changed")
         for u in th["unplaced"]:
@@ -104,16 +114,34 @@ class TestTheStoop(unittest.TestCase):
         # the kitchen's own exterior door on the S ENTRANCE face unaided, so the branch is live
         # on the corpus; the hand-moved door is KEPT because a test whose subject exists only
         # while one placement happens to produce it goes quiet the next time the placer moves.
+        # WP-19.1 (30 Nov 2026): the door driven is the butler's pantry's. This fixture reads
+        # the shipped record now (see `_placed`), where the kitchen is in the west dependency
+        # and its S wall is the wing's own face, 7 ft behind the front. A door there is not on
+        # the entrance front (`tests/test_second_occurrences.py` holds that). The service room
+        # that does stand on the main block's S front is the butler's pantry, so it is given an
+        # outside door on that wall by hand. The kitchen's own S door is left where the placer
+        # seated it and is the control: it must not be named as on the entrance face.
+        kit_s = pan = 0
         for lv in pl["levels"][:1]:
             for r in lv["rooms"]:
                 if r["id"] == "kitchen":
-                    for d in r["doors"]:
-                        if d.get("to") == "exterior":
-                            d["wall"] = "S"
+                    kit_s += sum(1 for d in r["doors"]
+                                 if d.get("to") == "exterior" and d.get("wall") == "S")
+                if r["id"] == "butlers":
+                    g = r["geometry"]
+                    self.assertEqual(g["y_ft"], 0.0, "the premise: the pantry stands on the S front")
+                    self.assertEqual(C_["rooms"][r["type"]]["function_class"], "service")
+                    r.setdefault("doors", []).append(
+                        {"to": "exterior", "width_ft": 3.0, "wall": "S",
+                         "position_ft": g["x_ft"] + g["width_ft"] / 2.0})
+                    pan += 1
+        self.assertEqual((kit_s, pan), (1, 1),
+                         "the premise: the kitchen's own door is on the wing's S face, and the "
+                         "pantry was given one on the front")
         out = TH.entrance_pass(pl, C_, {})
         named = [u for u in out["unplaced"] if "ENTRANCE face" in u["reason"]]
         self.assertEqual(len(named), 1)
-        self.assertIn("kitchen", named[0]["what"])
+        self.assertIn("butlers", named[0]["what"])
         self.assertEqual([st["room"] for st in out["steps"]], ["porch"],
                          "the porch keeps its stoop and the kitchen does not get one")
 
@@ -150,8 +178,18 @@ class TestTheStoop(unittest.TestCase):
         st = pl["threshold"]["steps"][0]
         self.assertEqual(st["room"], "porch",
                          "the search has stopped holding the entrance front; WP-11.17 states it")
+        # WP-19.1 (30 Nov 2026): the porch is not a room in the block any more. It is appended
+        # outside the entrance wall, on `plan.appendages`, and the room it doors into is the one
+        # held on the front. So "the search holds the entrance front" is read as both halves:
+        # the porch hangs on the S face with its inner edge on the wall, and the passage behind
+        # it stands on that wall.
         porch = next(r for lv in pl["levels"] for r in lv["rooms"] if r["id"] == "porch")
-        self.assertLessEqual(porch["geometry"]["y_ft"], 0.6)
+        self.assertNotIn("geometry", porch, "the placer gave the porch a rectangle in the block")
+        (ap,) = [a for a in pl["appendages"]["placed"] if a["room"] == "porch"]
+        self.assertEqual((ap["kind"], ap["wall"], ap["serves"]), ("porch", "S", ["passage"]))
+        self.assertAlmostEqual(ap["rect"]["y_ft"] + ap["rect"]["depth_ft"], 0.0, places=6)
+        behind = next(r for lv in pl["levels"] for r in lv["rooms"] if r["id"] == "passage")
+        self.assertLessEqual(behind["geometry"]["y_ft"], 0.6)
 
         # THE FIX, pinned as the thing it is: the pantry is reachable, because it stands on the
         # main block's west face inside the hyphen's own band and both its doors place.
@@ -162,9 +200,21 @@ class TestTheStoop(unittest.TestCase):
             "the butler's pantry is unreachable again. WP-11.18 puts it on the main block's west "
             "face opposite the hyphen by STATING the band, so this is the band being lost -- "
             "check `geometry.anchor_span` and `_band_off` -- and not a cost to be re-pinned.")
-        g = porch["geometry"]
-        self.assertGreater(g["width_ft"] * g["depth_ft"], 72.0 - 0.01,
-                           "the porch is drawn smaller than its own declared 6 x 12")
+        # WP-19.1 (30 Nov 2026): the porch is drawn smaller than its declared 6 x 12 now, by a
+        # stated rule and not by the placer squeezing it. `tidewater-georgian`'s one canonical
+        # porch type is `stoop-only`, so `ap-the-kit-sizes-a-stoop` draws the platform at the
+        # kit's stoop figures, 10.2 x 4.0 ft. What is held is that the smaller size is said:
+        # the rectangle is exactly the two figures the record carries, each names that rule,
+        # and each keeps the declared figure it replaced beside it.
+        g, figs = ap["rect"], ap["figures"]
+        self.assertEqual((g["width_ft"], g["depth_ft"]),
+                         (figs["run_ft"]["value"], figs["depth_ft"]["value"]))
+        self.assertEqual((g["width_ft"], g["depth_ft"]), (10.2, 4.0))
+        for k, declared in (("run_ft", 12), ("depth_ft", 6)):
+            self.assertEqual(figs[k]["rule"], "ap-the-kit-sizes-a-stoop")
+            self.assertEqual(figs[k]["declared"], declared,
+                             "the porch is drawn off its declared size and the record does not "
+                             "keep the declared figure beside the drawn one")
 
         # AND THE COST, AS A CENSUS AND NOT AS THIS WINNER -- a winner can be right by the luck
         # of one draw, which is the whole reason WP-11.17 measured a census at all. 2 s.
@@ -173,14 +223,26 @@ class TestTheStoop(unittest.TestCase):
             GEOM._SOLVE_CACHE.clear()
             r = GEOM.solve(json.load(open(TIDEWATER, encoding="utf-8")),
                            engine="heuristic", candidates=1, seed=seed)
+            # WP-19.1 (30 Nov 2026): a draw counts where the porch is appended on the S face
+            # and the passage behind it stands on the S wall, which is what the porch's own
+            # y <= 0.6 said while the porch was a room in the block.
             py = next(rm["geometry"] for lv in r["levels"] if (lv.get("index") or 0) == 0
-                      for rm in lv["rooms"] if rm["id"] == "porch")["y_ft"]
-            hits += int(py <= 0.6)
-        self.assertGreaterEqual(
-            hits, 246,
-            f"porch-on-the-entrance-front is {hits} of 250 against WP-11.18's measured 246. A "
-            "FALL is a regression in the chain. A RISE means a hosted anchor found a host it "
-            "can cut -- re-derive per draw and raise this floor, saying which change did it.")
+                      for rm in lv["rooms"] if rm["id"] == "passage")["y_ft"]
+            on_s = [a for a in r["appendages"]["placed"]
+                    if a["room"] == "porch" and a["wall"] == "S"]
+            hits += int(py <= 0.6 and len(on_s) == 1)
+        # WP-19.1 (30 Nov 2026): 250 of 250, from 246, and the floor is raised as the message
+        # asked. Re-derived per draw. The change that did it is the entrance anchor: the passage
+        # declares the front and the rear, so it is laid first as a strip across the whole
+        # depth of the block, and the hyphen's anchor is hosted in the slab beside it. The
+        # entrance is no longer the hosted anchor, so it has no fall-back to an ordinary
+        # slicing. The "four draws in two fifty" of this test's name is the cost WP-11.18
+        # measured; it is nought on this tree.
+        self.assertEqual(
+            hits, 250,
+            f"porch-on-the-entrance-front is {hits} of 250 against WP-19.1's measured 250. A "
+            "FALL is a regression in the entrance anchor -- re-derive per draw and say which "
+            "change did it.")
 
     def test_the_flight_is_outside_the_block_and_never_inside_a_room(self):
         pl = _placed()
@@ -216,8 +278,18 @@ class TestTheStoop(unittest.TestCase):
         pl = _placed()
         st = pl["threshold"]["steps"][0]
         f = st["flight"]
-        porch = next(r for lv in pl["levels"] for r in lv["rooms"] if r["id"] == "porch")
-        g = porch["geometry"]
+        # WP-19.1 (30 Nov 2026): the room the flight is clamped to is the appended porch. The
+        # flight descends from the porch's outer edge within the porch's own run, and the
+        # porch's rectangle is on `plan.appendages`, not on the room. The door it is centred on
+        # is the passage's door onto the porch.
+        self.assertEqual((st["room"], st["from_room"]), ("porch", "passage"))
+        (ap,) = [a for a in pl["appendages"]["placed"] if a["room"] == "porch"]
+        g = ap["rect"]
+        self.assertAlmostEqual(f["y_ft"] + f["depth_ft"], g["y_ft"], places=3,
+                               msg="the flight does not start at the porch's outer edge")
+        door = next(d for lv in pl["levels"] for r in lv["rooms"] if r["id"] == "passage"
+                    for d in r["doors"] if d.get("outward"))
+        self.assertEqual(st["door_position_ft"], door["position_ft"])
         self.assertGreaterEqual(f["x_ft"], g["x_ft"] - 1e-6)
         self.assertLessEqual(f["x_ft"] + f["width_ft"], g["x_ft"] + g["width_ft"] + 1e-6)
         self.assertAlmostEqual(f["x_ft"] + f["width_ft"] / 2.0, st["door_position_ft"], places=1)
@@ -292,7 +364,11 @@ class TestTheStacks(unittest.TestCase):
                          "canonical -- and its `chimney` slot makes BOTH a paired-interior and "
                          "an exterior gable-end stack canonical, so the roof-expression slot "
                          "cannot decide this and the plan slot does")
+        # WP-19.1 (30 Nov 2026): read on the shipped record (see `_placed`). The west stack
+        # serves the drawing room's fire and the east the library's; the dining room's fire is
+        # refused 7.0 ft inboard and takes no stack.
         self.assertEqual([s["wall"] for s in h["stacks"]], ["W", "E"])
+        self.assertEqual([s["serves"] for s in h["stacks"]], [["drawing"], ["library"]])
         W = pl["footprint"]["width_ft"]
         t = pl["footprint"]["wall"]["exterior_in"] / 12.0
         s = 22.0 / 12.0
@@ -597,7 +673,21 @@ class TestTheMoveOutOfRoof(unittest.TestCase):
                          # drawing room reaches the west gable again, its fire is drawn, and the west
                          # stack stands at the mean of its two fires' axes, y = 32.22 -> 20.10 ft;
                          # the east stack moves 32.22 -> 32.41 with the library's fire.
-                         "2037068f400bb4f074a044aa63f8472373477495cc60cf25c3e85769526118b5",
+                         # WP-19.1 (30 Nov 2026): re-derived per entry, on a harness that first
+                         # reproduced `2037068f...` to the character on a worktree of `32de6a2`.
+                         # 175 of 180 entries moved. Of the sixteen plans, the eleven that moved
+                         # are exactly the eleven with an `entry-porch` room; bad-03, bad-06,
+                         # good-03, good-05 and good-07 have none and are byte-identical. All 164
+                         # sweep entries moved, because each is built on the Tidewater record,
+                         # which has a porch. `build/roof.py` is untouched by the package; the
+                         # input moved. The porch takes no rectangle in the block, so its area
+                         # leaves the footprint: the Tidewater block is 45 x 36.02 ft clear where
+                         # it was 45 x 37.24, and the spec Colonial 50 x 30.27 where it was
+                         # 50 x 30.75. Every moved entry moves in `footprint`, `main`, `outline`
+                         # and `elevation_profiles`, which all follow the depth; `checks` moves in
+                         # none. `chimneys` moves in 49: the Tidewater plan and the 48 sweep
+                         # styles that place a stack, whose flues follow the re-placed rooms.
+                         "54892eb8b8663f6c45a598a1fd0f62f4274e8e9b09bbe50f8e163761b314da04",
                          "build/roof.py's own answer changed. Measured on a `git archive HEAD` "
                          "checkout of the pristine tree and again here; if a later package "
                          "means to move it, re-measure against a pristine checkout the same "

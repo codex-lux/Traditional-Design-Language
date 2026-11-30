@@ -49,11 +49,30 @@ def _two_storey():
     return p
 
 
-def _built(plan, release=("wall", "axis"), grid=True):
+# WP-19.1 (30 Nov 2026): `geometry_cp._feasible_fixture` was re-cut in that package. Its porch is
+# not in the model, the block is three rooms, and at the derived depth (20 x 27 ft, no slack) the
+# three cannot hold their bands, their doors and the hall on the front together: both hard steps
+# are INFEASIBLE there, proved at once, with or without the grid. The prover holds every fact on
+# it at the depth its own second hard step poses, 2 ft deeper (20 x 29), which is where
+# `solve_cp` places it. So the tests that need a PLACEMENT of the one-storey fixture build it at
+# that depth, in the portfolio's own spelling of the grown footprint. The two-storey fixture is
+# built at its derived depth as before.
+FIXTURE_GROW_FT = 2.0
+
+
+def _fpd(plan, prep, grow_ft=0.0):
+    fpd0 = GC._snap_fpd(GC.GEO.derive_footprint(plan, None, prep))
+    if not grow_ft:
+        return fpd0
+    return dict(fpd0, H=fpd0["H"] + grow_ft, flank_grow_ft=grow_ft,
+                slack=fpd0["W"] * (fpd0["H"] + grow_ft) - fpd0["need"])
+
+
+def _built(plan, release=("wall", "axis"), grid=True, grow_ft=0.0):
     """A model as the prover's walls-released hard step builds it: `_build`, the named kinds
     released, then the grid (or not). Returns (model, rooms, reqs, grid_counts)."""
     levels, prep = GC.GEO.prep_rooms(plan)
-    fpd = GC._snap_fpd(GC.GEO.derive_footprint(plan, None, prep))
+    fpd = _fpd(plan, prep, grow_ft)
     ew = GC.GEO.entrance_walls(plan)
     m, rooms, reqs = GC._build(plan, prep, fpd, ew, frozenset(), objective=False)
     down = frozenset(GC._dk(k, key) for _l, _t, k, key in reqs.lits if k in release and key)
@@ -86,21 +105,26 @@ def _grid_on(monkeypatch):
 # The two-storey fixture cannot hold its rooms' bands with its tiling, stacks and bearing lines
 # (both models say INFEASIBLE at once, which the agreement test below holds), so the placements are
 # taken with the shape band released: tiling, stacks, bearing and the hearth all still hard.
-CASES = [(GC._feasible_fixture, ("wall", "axis")), (_two_storey, ("wall", "axis", "shape"))]
+CASES = [(GC._feasible_fixture, ("wall", "axis"), FIXTURE_GROW_FT),
+         (_two_storey, ("wall", "axis", "shape"), 0.0)]
 
 
-@pytest.mark.parametrize("fixture,release", CASES)
-def test_a_placement_the_bare_model_finds_is_admitted_by_the_grid(fixture, release):
+@pytest.mark.parametrize("fixture,release,grow", CASES)
+def test_a_placement_the_bare_model_finds_is_admitted_by_the_grid(fixture, release, grow):
     """Nothing the ruled model admits is lost. A placement found with NO grid, fixed room for room
     into a gridded copy, is still feasible -- with every type fact hardened in both."""
     plan = fixture()
-    m, rooms, reqs, _ = _built(plan, release=release, grid=False)
+    m, rooms, reqs, _ = _built(plan, release=release, grid=False, grow_ft=grow)
     GC._harden(m, reqs)
     st, s = _solve(m)
+    # WP-19.1 (30 Nov 2026): a PROVED refusal is not a clock running out. The re-cut one-storey
+    # fixture is infeasible at its derived depth, and this test skipped on it as though the
+    # work bound had ended; the premise fails by name now and only UNKNOWN is unjudged.
+    assert st != cp_model.INFEASIBLE, "premise: the bare model proves this fixture has no placement"
     if st not in FEASIBLE:
         pytest.skip("COULD NOT EVALUATE: the bare model did not place the fixture in its work bound")
     vals = GC._values(s, rooms)
-    g, grooms, greqs, counts = _built(plan, release=release, grid=True)
+    g, grooms, greqs, counts = _built(plan, release=release, grid=True, grow_ft=grow)
     assert counts and counts["groups"] >= 1 and counts["cells"] > 0, counts
     GC._harden(g, greqs)
     _fix(g, grooms, vals)
@@ -108,18 +132,20 @@ def test_a_placement_the_bare_model_finds_is_admitted_by_the_grid(fixture, relea
     assert st2 in FEASIBLE, "the grid refused a placement the ruled model admits: it is not redundant"
 
 
-@pytest.mark.parametrize("fixture,release", CASES)
-def test_a_placement_found_with_the_grid_is_the_bare_models_own(fixture, release):
+@pytest.mark.parametrize("fixture,release,grow", CASES)
+def test_a_placement_found_with_the_grid_is_the_bare_models_own(fixture, release, grow):
     """Nothing the ruled model refuses is admitted: the grid only adds constraints, and this holds
     that by solving WITH it and fixing the answer into the bare hardened model."""
     plan = fixture()
-    g, grooms, greqs, _ = _built(plan, release=release, grid=True)
+    g, grooms, greqs, _ = _built(plan, release=release, grid=True, grow_ft=grow)
     GC._harden(g, greqs)
     st, s = _solve(g)
+    # WP-19.1 (30 Nov 2026): as in the test above, a proved refusal fails the premise by name
+    assert st != cp_model.INFEASIBLE, "premise: the gridded model proves this fixture has no placement"
     if st not in FEASIBLE:
         pytest.skip("COULD NOT EVALUATE: the gridded model did not place the fixture in its work bound")
     vals = GC._values(s, grooms)
-    m, rooms, reqs, _ = _built(plan, release=release, grid=False)
+    m, rooms, reqs, _ = _built(plan, release=release, grid=False, grow_ft=grow)
     GC._harden(m, reqs)
     _fix(m, rooms, vals)
     st2, _ = _solve(m)
@@ -191,10 +217,10 @@ def test_the_switch_turns_it_off_and_says_so(monkeypatch):
 
 
 # ------------------------------------------------ the full-cover half follows the tiling literal
-def _short_of_the_box(model, rooms, reqs, plan):
+def _short_of_the_box(model, rooms, reqs, plan, grow_ft=0.0):
     """Force level 0 to leave floor uncovered: the rooms' areas sum to less than their box."""
     levels, prep = GC.GEO.prep_rooms(plan)
-    fpd = GC._snap_fpd(GC.GEO.derive_footprint(plan, None, prep))
+    fpd = _fpd(plan, prep, grow_ft)
     box = int(round(fpd["W"])) * int(round(fpd["H"]))
     model.Add(sum(v["a"] for (lv, _rid), v in rooms.items() if lv == 0) <= box - 1)
 
@@ -205,17 +231,25 @@ def test_full_cover_is_held_only_where_the_tiling_literal_is():
     must not be held to full cover by the grid, or the grid would be a second, unreleasable tiling
     fact. Forced one square foot short of its box: feasible with the tiling unassumed, infeasible
     with it assumed -- and the same pair on the bare model, so the grid changed neither answer."""
+    # WP-19.1 (30 Nov 2026): built at the depth the re-cut fixture holds at (`FIXTURE_GROW_FT`).
+    # At its derived depth every one of the four states below is INFEASIBLE before a foot is
+    # taken off, so the pair said nothing about the tiling literal. The premise is asserted
+    # first: the box is the grown one, and unshortened it tiles with every literal assumed.
     plan = GC._feasible_fixture()
+    for grid in (True, False):
+        m, rooms, reqs, _ = _built(plan, grid=grid, grow_ft=FIXTURE_GROW_FT)
+        GC._harden(m, reqs)
+        assert _solve(m)[0] in FEASIBLE, "premise: the fixture tiles its grown box with every fact held"
     seen = {}
     for grid in (True, False):
         for assume_tiling in (False, True):
-            m, rooms, reqs, _ = _built(plan, grid=grid)
+            m, rooms, reqs, _ = _built(plan, grid=grid, grow_ft=FIXTURE_GROW_FT)
             assert any(k == "tiling" for _l, _t, k, _key in reqs.lits), "the fixture states no tiling"
             m.ClearAssumptions()
             for lit, _t, k, _key in reqs.lits:
                 if k != "tiling" or assume_tiling:
                     m.AddBoolOr([lit])
-            _short_of_the_box(m, rooms, reqs, plan)
+            _short_of_the_box(m, rooms, reqs, plan, FIXTURE_GROW_FT)
             st, _ = _solve(m)
             seen[(grid, assume_tiling)] = st
     assert seen[(True, True)] == cp_model.INFEASIBLE, "a tiling one foot short was admitted"
@@ -228,12 +262,15 @@ def test_full_cover_is_held_only_where_the_tiling_literal_is():
 def test_a_released_tiling_is_not_held_to_full_cover_either():
     """The other route to the same state: the ladder RELEASES the tiling (its key in `downgraded`),
     so the group has no literal at all, and the grid adds the at-most-one half alone."""
+    # WP-19.1 (30 Nov 2026): at the grown depth, for the reason the test above gives. At the
+    # derived depth the fixture is infeasible whatever the tiling says.
     plan = GC._feasible_fixture()
-    m, rooms, reqs, counts = _built(plan, release=("wall", "axis", "tiling"), grid=True)
+    m, rooms, reqs, counts = _built(plan, release=("wall", "axis", "tiling"), grid=True,
+                                    grow_ft=FIXTURE_GROW_FT)
     assert not any(k == "tiling" for _l, _t, k, _key in reqs.lits)
     assert counts["groups"] >= 1
     GC._harden(m, reqs)
-    _short_of_the_box(m, rooms, reqs, plan)
+    _short_of_the_box(m, rooms, reqs, plan, FIXTURE_GROW_FT)
     st, _ = _solve(m)
     assert st in FEASIBLE, "a released tiling was still held to full cover by the grid"
 

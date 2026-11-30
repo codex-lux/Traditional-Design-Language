@@ -496,6 +496,24 @@ class TestNoOpeningIsDrawnWhereAStackStands:
                 h = (c["plan_rect_ft"][3] - c["plan_rect_ft"][1]) / 2.0
                 c["plan_rect_ft"] = [c["plan_rect_ft"][0], mid - h, c["plan_rect_ft"][2], mid + h]
         assert roof["chimneys"]["positions"], "the fixture is blind: this roof places no stack"
+        # WP-19.1 (30 Nov 2026): the drive also gives each gable end a stack. On this
+        # one-rectangle reading the passage now stands as a strip on the east end, the
+        # library's east wall is 12 ft inboard, and the roof places the west stack alone (its
+        # own note refuses the east flue for want of a fire on a boundary wall). The class is
+        # about a stack on each gable end's centre line, so a wall with no stack takes a copy
+        # of the placed one, reflected to that wall. The copy is the fixture's and not the
+        # roof's; the roof's own count is asserted so the drive cannot go unnoticed.
+        W_out = section["footprint"]["width_ft"]
+        placed_on = {"W" if c["x_ft"] < W_out / 2.0 else "E" for c in roof["chimneys"]["positions"]}
+        self.stacks_the_roof_placed = len(roof["chimneys"]["positions"])
+        for wall in sorted({"W", "E"} - placed_on):
+            c = _c.deepcopy(roof["chimneys"]["positions"][0])
+            x0, y0, x1, y1 = c["plan_rect_ft"]
+            c["x_ft"] = round(W_out - c["x_ft"], 2)
+            c["plan_rect_ft"] = [round(W_out - x1, 3), y0, round(W_out - x0, 3), y1]
+            roof["chimneys"]["positions"].append(c)
+        assert {"W" if c["x_ft"] < W_out / 2.0 else "E"
+                for c in roof["chimneys"]["positions"]} == {"W", "E"}, "the premise: a stack on each gable end"
         return e.build_elevation(plan, section=section, roof=roof)
 
     def test_the_gable_end_centre_bay_is_blind_and_the_flanks_are_not(self):
@@ -543,10 +561,26 @@ class TestNoOpeningIsDrawnWhereAStackStands:
         import re
         r = modcache.load("render_elevation", os.path.join(ROOT, "build", "render_elevation.py"))
         rec = self._rec()
-        out = str(tmp_path / "e.svg")
-        r.render_elevation(rec, out, face="E")
+        # WP-19.1 (30 Nov 2026): held on both gable ends, and at least one must draw openings.
+        # The east face draws none on this reading now (the passage's strip stands there and
+        # the placer refuses its two declared windows), so a count taken on E alone was 0
+        # against 0. The west face draws three, and a fourth, the drawing room's window at
+        # 19.6 ft, stands on the driven stack's axis and is refused for it: the rule now has a
+        # placed window to refuse where it had only a rhythm bay.
+        e = modcache.load("elevation", os.path.join(ROOT, "build", "elevation.py"))
+        judged = 0
+        for face in ("E", "W"):
+            judged += self._the_face_draws_nothing_on_its_stack(r, e, rec, face, tmp_path)
+        assert judged >= 1, "the premise: a gable end that draws openings beside its stack"
+        on_stack = [x for x in e.opening_rects(rec, "W")["refused"] if x.get("cause") == "stack"]
+        assert on_stack, "the premise: a placed window stands on the driven stack and is refused"
+
+    def _the_face_draws_nothing_on_its_stack(self, r, e, rec, face, tmp_path):
+        import re
+        out = str(tmp_path / f"{face}.svg")
+        r.render_elevation(rec, out, face=face)
         svg = open(out).read()
-        assert len(rec["faces"]["E"]["centres_ft"]) == 3, "three bays, or this test proves nothing"
+        assert len(rec["faces"][face]["centres_ft"]) == 3, "three bays, or this test proves nothing"
         # x AND width, because the first version compared a LEFT EDGE against a bay CENTRE with a
         # 24 px threshold — and an opening is 33.8-38.6 in wide, so a window drawn dead on the
         # stack's axis has a left edge 34-39 px away and passed. Proven by no-op'ing the blinder:
@@ -558,17 +592,17 @@ class TestNoOpeningIsDrawnWhereAStackStands:
         # (positive first, so a selector matching nothing cannot pass), and a placed window a
         # stack stands on is refused before it is drawn (`opening_on_a_stack`, OQ 85's rule
         # reaching a placed opening).
-        e = modcache.load("elevation", os.path.join(ROOT, "build", "elevation.py"))
-        rects = e.opening_rects(rec, "E")["rects"]
-        assert rects and len(opens) == len(rects), (
-            f"{len(opens)} drawn against {len(rects)} placed-and-drawn openings on E")
-        blind_ft = rec["faces"]["E"]["blind_bay_centres_ft"][0]
+        rects = e.opening_rects(rec, face)["rects"]
+        assert len(opens) == len(rects), (
+            f"{len(opens)} drawn against {len(rects)} placed-and-drawn openings on {face}")
+        blind_ft = rec["faces"][face]["blind_bay_centres_ft"][0]
         blind_px = 46.0 + blind_ft * 24.0                    # the same pad and scale the sheet uses
-        stack_half_px = rec["faces"]["E"]["stack_half_width_ft"] * 24.0
+        stack_half_px = rec["faces"][face]["stack_half_width_ft"] * 24.0
         for x, w in opens:
             assert x + w < blind_px - stack_half_px or x > blind_px + stack_half_px, (
                 f"an opening spans {x:.1f}-{x + w:.1f} px, across the stack's own axis ({blind_px:.1f})")
         assert "BAY BLIND WHERE A STACK STANDS ON IT" in svg
+        return 1 if rects else 0
 
     def test_the_generator_publishes_that_it_resolved_the_collision(self):
         """A measured zero, not an absence. The count is what `window-on-the-chimney-axis` tests,
@@ -576,7 +610,11 @@ class TestNoOpeningIsDrawnWhereAStackStands:
         the same rule instead of being trusted."""
         m = self._rec()["measurements"]
         assert m["count_of_openings_on_the_axis_of_a_chimney_stack"] == 0
+        # WP-19.1 (30 Nov 2026): two stacks are on the driven record, one the roof placed and
+        # one the fixture reflected onto the east gable (see `_rec`). The roof's own count on
+        # this reading is 1, and it was 2 before the passage took the east end.
         assert m["visible_chimney_count"] == 2
+        assert self.stacks_the_roof_placed == 1, "the premise moved: re-read `_rec`'s drive"
 
     def test_a_door_on_a_stack_axis_is_not_blinded_but_IS_reported(self):
         """The one bay the blinding rule deliberately does not touch, and the half of that
@@ -595,8 +633,15 @@ class TestNoOpeningIsDrawnWhereAStackStands:
             _j.load(open(os.path.join(ROOT, "plans", "tidewater-georgian-careful.json"))))
         base = e.build_elevation(plan)
         face = base["entrance_face"]
-        door_cx = [c for c, k in zip(base["faces"][face]["centres_ft"],
-                                     base["faces"][face]["kinds"]) if k == "door"][0]
+        # WP-19.1 (30 Nov 2026): the door's axis is read off the door the face draws. It was
+        # read off the rhythm's door bay, which the placed front door happened to stand in
+        # (32.79 ft). The elevation takes the front door from the passage's own door now, and
+        # on this one-rectangle reading that is at 58.29 ft, so a stack driven onto the
+        # rhythm's bay stands on no door and the count is rightly 0.
+        doors = [r for r in e.opening_rects(base, face)["rects"]
+                 if r["kind"] == "door" and r.get("entrance")]
+        assert len(doors) == 1, "the premise: the front draws one entrance door"
+        door_cx = doors[0]["cx_in"] / 12.0
         roof = copy.deepcopy(base["roof_record"])
         roof["chimneys"]["positions"] = [{"x_ft": door_cx, "y_ft": 0.0,
                                           "grade_to_ridge_ft": 39.66,
@@ -606,6 +651,9 @@ class TestNoOpeningIsDrawnWhereAStackStands:
         f = rec["faces"][face]
         assert "blind" not in f["kinds"], "the entrance was silently deleted"
         assert f.get("blind_bay_centres_ft") is None
+        assert [r["id"] for r in e.opening_rects(rec, face)["rects"]
+                if r["kind"] == "door" and r.get("entrance")] == [doors[0]["id"]], \
+            "the entrance door is no longer drawn"
         assert rec["measurements"]["count_of_openings_on_the_axis_of_a_chimney_stack"] == 1, (
             "the collision was neither resolved nor reported — it just vanished")
 

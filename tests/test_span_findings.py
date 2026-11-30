@@ -130,8 +130,24 @@ def test_the_record_names_every_over_capacity_span_and_the_count_still_agrees():
 # whose tree this harness reproduces at 28: the other fifteen are unmoved, and that plan goes 4 -> 3
 # with its worst unchanged at 37.24 ft. Fewer is the better direction; the capacity and the
 # tolerance are untouched.
-CORPUS_SPANS = 27
-CORPUS_WORST_FT = 60.0
+# WP-19.1 (30 Nov 2026): 27 -> 25, and the corpus worst 60.0 -> 50.0 ft. An entry porch is
+# appended outside the block and the room behind it is anchored on the entrance front, which
+# re-places the eleven plans that carry one. Re-derived per plan against a worktree of the parent
+# commit `32de6a2`, whose tree this harness reproduces at 27 and 60.0. The five plans with no
+# entry-porch room are unmoved; of the eleven:
+#
+#     spec      4 -> 3   worst 50.00 -> 50.00       tidewater 3 -> 4   worst 37.24 -> 45.00
+#     bad-02    1 -> 1   worst 40.00 -> 30.00       bad-04    2 -> 1   worst 35.80 -> 26.80
+#     bad-05    4 -> 4   worst 40.00 -> 33.96       bad-07    1 -> 2   worst 60.00 -> 40.00
+#     good-01   2 -> 2   worst 50.00 -> 30.00       good-02   1 -> 0   worst 30.00 ->  0.00
+#     good-04   2 -> 1   worst 30.75 -> 40.00       good-06   1 -> 1   worst 30.00 -> 34.62
+#
+# and bad-01 holds at none. The 60 ft run was bad-07's and is 40 ft now; the worst left is 50 ft
+# on the spec Colonial and on good-05, which did not move. The Tidewater record, bad-07, good-04
+# and good-06 are each worse on one figure and are stated rather than netted off. The 20 ft
+# capacity and `bearing_lines`' 0.75 ft tolerance are untouched.
+CORPUS_SPANS = 25
+CORPUS_WORST_FT = 50.0
 
 
 def test_the_corpus_figure_is_what_the_report_publishes():
@@ -177,7 +193,11 @@ def test_the_charge_and_the_count_are_summed_from_the_same_list():
     # 4 / 113.2 -> 3 / 90.5 AT PHASE 17 (29 Oct 2026): the gridded wing (ruling 4) re-places this
     # plan and the runs go [21.28, 27.00, 27.64, 37.24] -> [26.26, 27.00, 37.24], worst unchanged
     # at 37.24 -- one run fewer, and the count and the charge move together off one list.
-    assert sc["over_capacity"] == 3 and sc["charge"] == 90.5
+    # WP-19.1 (30 Nov 2026): 3 / 90.5 -> 4 / 135.0. The plan is re-placed behind its porch and
+    # the runs go [26.26, 27.00, 37.24] -> [27.00, 27.00, 36.02, 45.00]: one run more, and the
+    # worst is the 45 ft width of the block where it was the depth. More is the worse direction.
+    # The count and the charge still move together off one list.
+    assert sc["over_capacity"] == 4 and sc["charge"] == 135.0
 
 
 # --------------------------------------------------------------- the critic says it
@@ -281,7 +301,9 @@ def test_a_span_is_a_placement_finding_with_a_lever():
     # a span is a `placement` finding and carries a lever -- and that is asserted below and is
     # unchanged. The number is re-derived so a later change still has to justify itself.
     # 3 AT PHASE 17 (29 Oct 2026), from 4: the plan's own count, re-placed by the gridded wing
-    assert len(placed) == 3, res["assessment"].keys()
+    # WP-19.1 (30 Nov 2026): 4, from 3, the plan's own `span_capacity.over_capacity` on the
+    # placement behind its porch (`test_the_charge_and_the_count_are_summed_from_the_same_list`).
+    assert len(placed) == 4, res["assessment"].keys()
     assert placed[0].get("lever"), "a placement-class finding with no lever"
     for cls in ("actionable", "architect", "advisory", "critic_suspect"):
         assert not [i for i in res["assessment"][cls] if i.get("kind") == "span-over-capacity"]

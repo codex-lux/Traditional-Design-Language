@@ -309,10 +309,29 @@ def test_the_two_new_claims_are_judged_and_the_upper_passage_still_stacks():
     # it to 0 would assert nothing at all. What is asserted instead is the ACCOUNTING above, the
     # MEANING of `kept` below, and `landing` broken -- and the overlap fall is REPORTED rather
     # than netted off, because two of these four moved and the merge owns one of them.
-    assert not kept, (
-        f"a claim now reaches {STK.LANDS_FRACTION:.0%} containment on this placement. That is "
-        f"welcome and is a change of substance -- re-derive which layer did it and publish the "
-        f"fractions beside main's and ours before moving this line: {st}")
+    # WP-19.1 (30 Nov 2026): two claims reach the ruled bar, and the line above asked for the
+    # fractions before it moved. Same reader, on a worktree of the parent `32de6a2` and on this
+    # tree, the claim's overlap as a fraction of the smaller rectangle:
+    #
+    #     claim                     parent 32de6a2   WP-19.1
+    #     landing      / stair           25.1%         90.0%
+    #     primary      / drawing         62.3%         41.7%
+    #     upperpassage / passage         23.0%        100.0%
+    #     primarybath  / butlers          0.0%          0.0%
+    #
+    # The layer that did it is the placer's entrance anchor. The porch is appended outside the
+    # block, and the passage behind it declares the front and the rear, so it is laid as a
+    # 12 x 36.02 ft strip at x = 16.5 through the whole depth. The upper passage is laid on the
+    # same rectangle, which is 100%. The stair hall takes the north-east corner beside the
+    # strip and the landing above it lands at 90.0%, which is the bar itself: 9.0 x 9.02 ft of
+    # a 9.0 x 10.02 ft landing. `stacking.py`'s rule and `LANDS_FRACTION` are unchanged. The
+    # two kept claims are named, so a claim gained or lost fails here either way.
+    assert STK.LANDS_FRACTION == 0.9, "the ruled bar moved; the table above is of the 90% bar"
+    assert kept == {"landing", "upperpassage"}, (
+        f"the claims reaching {STK.LANDS_FRACTION:.0%} containment on this placement were the "
+        f"landing over its stair and the upper passage over the passage at WP-19.1. Re-derive "
+        f"which layer moved them and publish the fractions before moving this line: {st}")
+    assert broken == {"primary", "primarybath"}, st
     assert broken, (
         f"every claim lands, which no placement in this corpus has managed -- re-derive it "
         f"before believing it, and the `stack-broken` assertion below has nothing to read: {st}")

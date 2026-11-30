@@ -131,8 +131,19 @@ def test_every_room_is_named_on_the_sheet():
     # and pinning the case here would have made a typographic ruling enforceable by a test
     # that was written about something else.
     joined = " ".join(named).lower()
-    for want in ("butler's", "pantry", "kitchen", "(dependency)", "entrance", "portico"):
+    # WP-19.1 (30 Nov 2026): "entrance" and "portico" left this list. The Entrance Portico is
+    # no longer a room the placer places: it is appended outside the block, so the property
+    # above (a PLACED room is named) does not reach it.
+    for want in ("butler's", "pantry", "kitchen", "(dependency)", "centre", "passage"):
         assert want in joined, want
+    # What the sheet owes the porch is asserted instead: it is drawn as an appendage and its
+    # mark carries the record's own sentence. Its name is set only where it fits the platform,
+    # and on this 10.2 ft stoop it does not, so the name is not asserted.
+    porch = next(a for a in out["appendages"]["placed"] if a.get("kind") == "porch")
+    room = next(r for lv in out["levels"] for r in lv["rooms"] if r["id"] == porch["room"])
+    assert not room.get("geometry"), "the premise: the porch takes no rectangle in the block"
+    assert f'data-appendage="{porch["room"]}"' in svg
+    assert porch["drawn_as"] and f'<title>{porch["drawn_as"]}</title>' in svg
 
 
 def test_a_fitted_size_is_written_where_it_wins():

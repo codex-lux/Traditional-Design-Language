@@ -324,15 +324,26 @@ class TestFaultCorpusIntegration:
         plan = load_plan("tidewater-georgian-careful")
         elev = elevation_module.build_elevation(plan)
         res = core.check_measurements(elev["measurements"], style=plan["style"], limit=1000)
+        #
+        # WP-19.1 (30 Nov 2026): the one verdict is a conviction again. The porch stands
+        # outside the block and the passage runs from the front wall to the rear, so the rooms
+        # on this front moved and the drawn upper storey counts four openings: two of the
+        # primary chamber's, the upper passage's, and one of chamber 3's, whose second sash is
+        # refused for the axis below. Four is even, and `even-bay-front` fires, as it did
+        # before WP-16.6 when the count was also four. The front is still incomplete, so this
+        # is still the parity of what happened to be drawn; the open question named above is
+        # unchanged. What the test refuses is unchanged too: a fatal from any measurement but
+        # the placement's own, and a fatal fault other than this one.
         fatal = {f["fault"]: f for f in res["faults_present"] if f["severity"] == "fatal"}
-        assert not fatal, (
-            f"fatal faults {sorted(fatal)} on a front that earns none since WP-16.6: a new one is "
-            f"a measurement to read, not a number to pin")
+        assert set(fatal) == {"even-bay-front"}, (
+            f"fatal faults {sorted(fatal)} on a front that earns exactly one since WP-19.1: "
+            f"another is a measurement to read, not a number to pin")
         judged = {"even-bay-front"}
-        clear = {c["fault"]: c for c in res["faults_clear"]}
+        convicted = {c["fault"]: c for c in res["faults_present"]}
+        assert not judged & {c["fault"] for c in res["faults_clear"]}
         for fid in judged:
-            assert fid in clear, (fid, "the parity is judged on the drawn front, so it is a verdict")
-            names = {r.get("expression") for r in clear[fid].get("results") or []}
+            assert fid in convicted, (fid, "the parity is judged on the drawn front, so it is a verdict")
+            names = {r.get("expression") for r in convicted[fid].get("results") or []}
             # every expression that judged reads a placed-opening measurement by name
             assert names and all(any(n in e for n in self.PLACEMENT_FATALS[fid]) for e in names), (
                 fid, names)
@@ -345,11 +356,14 @@ class TestFaultCorpusIntegration:
             assert set(unj[fid]["needs"]) & set(held), (fid, unj[fid]["needs"])
         m = elev["measurements"]
         rects = elevation_module.opening_rects(elev, elev["entrance_face"])["rects"]
-        assert m["upper_floor_opening_count"] == sum(1 for r in rects if r["storey"] == "upper") == 3, (
-            "four before WP-16.6, even, which convicted; the odd count that clears is the drawn one")
+        assert m["upper_floor_opening_count"] == sum(1 for r in rects if r["storey"] == "upper") == 4, (
+            "four before WP-16.6, three until WP-19.1, four again: the count is the drawn one, "
+            "and the even count convicts")
         # {0: 4, 1: 2} until Phase 17 (29 Oct 2026): the gridded wing (ruling 4) re-places this
         # record and one more ground unit is drawn on its front
-        assert elev["front"]["complete"]["undrawn"] == {0: 3, 1: 2}
+        # WP-19.1 (30 Nov 2026): {0: 3, 1: 2} until the porch left the block. One upper unit
+        # is undrawn now, chamber 3's second sash.
+        assert elev["front"]["complete"]["undrawn"] == {0: 3, 1: 1}
         # still measured, still on the record: the gate withholds and does not stop measuring
         assert elev["front"]["alignment"]["max_abs_offset_in"] > 2.0
         assert elev["front"]["mirror"]["unmatched"]

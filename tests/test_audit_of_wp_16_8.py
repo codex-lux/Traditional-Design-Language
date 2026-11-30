@@ -518,7 +518,12 @@ def test_every_stack_a_face_draws_stands_at_its_own_plan_extent_on_either_ridge(
     for axis, el in (("x", corpus["tidewater-georgian-careful"][3]), ("y", west)):
         assert el["roof_record"]["main"]["ridge"]["axis"] == axis, "the premise: both ridge axes"
         drawn, hidden = _held(el, axis)
-        if axis == "x" and hidden < 2:
+        # WP-19.1 (30 Nov 2026): the drive below now runs on both ridge axes. Entered on the
+        # west, the record used to stand both stacks at one depth (y 32.41), so each gable face
+        # hid the far one and the y axis needed no drive. With the porch outside the block the
+        # rooms moved, the two stacks stand at y 31.30 and 7.29, and the shipped record hides
+        # none on that ridge either. The same drive gives the far-stack branch its subject.
+        if hidden < 2:
             # DRIVEN SINCE PHASE 17 (29 Oct 2026). The gridded service wing (ruling 4) puts the
             # Tidewater drawing room back on the west gable, so the west stack stands at the mean of
             # two fires' axes (20.1 ft) where the east one stands at 32.41: on each gable face the far
@@ -843,17 +848,28 @@ def test_a_windowless_rooms_advice_follows_the_rule_that_refused_its_window(corp
     "the run there is taken by what the refusal names. Free that run, or narrow the window." For a
     unit refused for the pier between windows (R5) nothing takes the run, and for one refused for
     the axis below (R6) narrowing does not move an axis. Every windowless room on the shipped plans
-    is a run refusal, so the other two are driven: the spec Colonial's dining room, its W windows
-    all refused by each rule in turn, and the run refusal the control, its sentence unchanged."""
+    is a run refusal, so the other two are driven: a spec Colonial room that stands on the wall its
+    windows are declared on (the dining room's W windows until WP-19.1 moved that room), its
+    windows all refused by each rule in turn, and the run refusal the control, its sentence
+    unchanged."""
     q = copy.deepcopy(corpus["spec-builder-colonial"][0])
-    room = next(r for lv in q["levels"] for r in lv["rooms"] if r["id"] == "dining")
-    assert room["windows"] and all(w.get("wall") == "W" for w in room["windows"]), "the premise"
+    # WP-19.1 (30 Nov 2026): the room is chosen from the placement and no longer named. The
+    # test drove the dining room's W windows, and the dining room no longer stands on its W
+    # wall (the foyer is anchored on the front and the rooms beside it moved), so the finding
+    # there gives the other advice, to move the windows. The subject needs a room that stands
+    # on the wall its windows are declared on: the first ground room whose windows are all on
+    # one wall and all seated there. That is the study, on N.
+    room, wall = next((r, r["windows"][0]["wall"]) for lv in q["levels"] if lv.get("index", 0) == 0
+                      for r in lv["rooms"]
+                      if r.get("windows") and len({w.get("wall") for w in r["windows"]}) == 1
+                      and all(w.get("positions_ft") and not w.get("unplaced") for w in r["windows"]))
+    assert room["id"] == "study" and wall == "N", ("the premise: which room is driven", room["id"], wall)
     for w in room["windows"]:
         w.pop("positions_ft", None)
         w["unplaced"] = dict({"reason": "driven"}, **({"rule": rule} if rule else {}))
     found = [x for x in _m("plan_check").check(q)["findings"]
-             if x.get("kind") == "drawn-window-off-the-placed-wall" and x.get("room") == "dining"]
-    assert len(found) == 1 and "W" in found[0]["lit_walls"], found
+             if x.get("kind") == "drawn-window-off-the-placed-wall" and x.get("room") == room["id"]]
+    assert len(found) == 1 and wall in found[0]["lit_walls"], found
     assert says in found[0]["fix"] and not_says not in found[0]["fix"], found[0]["fix"]
 
 

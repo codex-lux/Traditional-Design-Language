@@ -408,8 +408,17 @@ def test_the_two_renderers_take_bounds_in_the_same_place():
 # block now (`render_plan.building_extent`), so the Tidewater sheet draws its wing relaxation -- on the
 # pantry's face at y = 24.41 -- where it used to list it as unlocated. The harness with the extent
 # disabled reproduces the two values just above to the character; with it, only that sheet moves.
-CORPUS_SHEET_SHA = "5ed78242b6838397"           # was 1fa333ae2d5223de, and 29dc00e4556f5640 before
-CORPUS_SHEET_SHA_NO_FRAME = "fbedb981ee8263b2"  # was 28616004b9f0c11a, and a9371d1ed1fe6a50 before
+# WP-19.1 (30 Nov 2026): eleven of sixteen sheets moved, and they are exactly the eleven plans
+# with an `entry-porch` room. The test's own arithmetic was run per plan on a worktree of the
+# parent `32de6a2`, where it reproduces 5ed78242b6838397 / fbedb981ee8263b2 to the character, and
+# on this tree. The five plans with no porch room are byte-identical on both: bad-03, bad-06,
+# good-03, good-05 and good-07. On the other eleven the porch is no longer a room in the block:
+# it is appended outside the wall, the room behind it takes the front, and the placement under
+# the sheet moved with that. `render_plan.py` changed in the same package (the porch's mark and
+# the outward door), and the five unmoved sheets are the evidence that it draws a house with no
+# porch as it did.
+CORPUS_SHEET_SHA = "b986ca6f6094e774"           # was 5ed78242b6838397, and 1fa333ae2d5223de before
+CORPUS_SHEET_SHA_NO_FRAME = "8df43e969f0d5ac5"  # was fbedb981ee8263b2, and 28616004b9f0c11a before
 
 
 @pytest.mark.parametrize("engine", ["heuristic"])

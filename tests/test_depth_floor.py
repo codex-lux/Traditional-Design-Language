@@ -368,7 +368,15 @@ class TestItIsNotEnforced:
         # hide `depth_floor` starting to drive the depth. What makes it safe is the SIBLING
         # import and source guards in this class, which is why it is described as their
         # complement -- read them before moving this line again.
-        want = {"tidewater-georgian-careful": (45, 37.24), "spec-builder-colonial": (50.0, 30.75)}
+        # WP-19.1 (30 Nov 2026): 37.24 -> 36.02 and 30.75 -> 30.27, the widths unmoved. Each
+        # record's entry porch is appended outside the block now, so its area leaves the
+        # programme `derive_footprint` sizes the block from. On the spec Colonial that is the
+        # whole movement: the 4 x 6 stoop's 24 sf over 50 ft is 0.48. On the Tidewater record the
+        # 6 x 12 porch's 72 sf takes the ground programme below the upper floor's 1,621 sf, so
+        # the upper floor sizes the block now and 1,621 / 45 is 36.02. `depth_floor` did not
+        # start driving the depth: the sibling import and source guards in this class are green
+        # on the same tree.
+        want = {"tidewater-georgian-careful": (45, 36.02), "spec-builder-colonial": (50.0, 30.27)}
         for name, (w, dpt) in want.items():
             q = json.loads(open(f"{ROOT}/plans/{name}.json").read())
             GEO._SOLVE_CACHE.clear()

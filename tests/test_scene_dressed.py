@@ -171,22 +171,38 @@ def test_a_window_refused_its_leaves_is_said_in_the_model():
     import copy
     sol, sec, rf, ev = _build("spec-builder-colonial")
     EL = _mod("elevation")
-    assert not any(r.get("shutters_refused") for f in "SNEW"
-                   for r in EL.opening_rects(ev, f)["rects"]), (
-        "the premise: the shipped spec Colonial refuses no leaves, so the refusal is driven")
+    # WP-19.1 (30 Nov 2026): the premise is narrowed to what is driven, and the pair is the
+    # family room's first two sashes. With the porch outside the block this plan is re-placed:
+    # the family room takes the south-east corner and seats three south sashes where it seated
+    # two, and the easternmost (cx 587.3 in on a 616 in face) is refused its leaves by the
+    # shipped placement itself, "a leaf would hang past the corner of the face". So the plan
+    # refuses one window's leaves as shipped, where it refused none, and "refuses no leaves"
+    # is false. What the drive below produces is a different refusal, a leaf against a
+    # neighbour's leaf, and the shipped plan still has none of that kind: the one shipped
+    # refusal names the corner and no neighbour.
+    shipped = [r for f in "SNEW" for r in EL.opening_rects(ev, f)["rects"]
+               if r.get("shutters_refused")]
+    assert all("corner" in r["shutters_refused"] for r in shipped), (
+        "the premise: the shipped spec Colonial refuses no leaves for a neighbour's leaves, "
+        f"so that refusal is driven: {[(r['id'], r['shutters_refused']) for r in shipped]}")
     ev = copy.deepcopy(ev)
     front = ev["faces"]["S"]
     sgn = -1.0 if front.get("mirrored") else 1.0
     pair = sorted((p for p in front["placed"] if p["kind"] == "window" and p["room"] == "family"
-                   and p["storey"] == "ground"), key=lambda p: p["cx_in"])
+                   and p["storey"] == "ground"), key=lambda p: p["cx_in"])[:2]
     assert len(pair) == 2 and pair[0]["width_in"] == pair[1]["width_in"], pair
+    before = {r["id"] for r in shipped}
     mid, half = (pair[0]["cx_in"] + pair[1]["cx_in"]) / 2.0, (pair[0]["width_in"] + 12.0) / 2.0
     for p, want in zip(pair, (mid - half, mid + half)):
         d_in = want - p["cx_in"]
         p["cx_in"], p["u_ft"] = want, round(p["u_ft"] + d_in / 12.0, 4)
         p["along_ft"] += sgn * d_in / 12.0
     refused = [r for r in EL.opening_rects(ev, "S")["rects"] if r.get("shutters_refused")]
-    assert sorted(r["room"] for r in refused) == ["family", "family"], "the drive landed"
+    driven = [r for r in refused if r["id"] not in before]
+    assert sorted(r["room"] for r in driven) == ["family", "family"], (
+        f"the drive landed: {[(r['id'], r['shutters_refused']) for r in refused]}")
+    assert not any("corner" in r["shutters_refused"] for r in driven), (
+        "the driven pair is refused for the corner and not for each other's leaves")
     scene = SC.build_scene(sol, sec, rf, ev)
     said = sorted(n["what"] for n in scene["not_modelled"] if n.get("class") == "shutter")
     assert said == sorted(f"the shutters of {r['id']}" for r in refused), said

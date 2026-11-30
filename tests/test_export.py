@@ -335,12 +335,25 @@ def test_a_blind_bay_exports_no_opening_to_cad(tmp_path):
     # count at 0 == 0 and the axis loop runs zero times -- this docstring's 17 Sep lesson. The
     # driven stack below is kept: it is the one route to a PLACED window refused for a stack,
     # which a blind rhythm bay is not.
+    #
+    # WP-19.1 (30 Nov 2026): the corpus half reads every face a STACK stands on, blind bay or
+    # not. With the entry porch outside the block the Tidewater ground floor is re-placed (the
+    # passage runs front to rear, the dining room is on the west side, the library on the
+    # east), the fires moved with their rooms, and the stacks stand at 14.79 ft on E and
+    # 13.3 ft on W, clear of every rhythm bay: no bay of this record is blind again, and no
+    # other shipped plan has one (swept; the parent `32de6a2` read E blind with one opening and
+    # W blind with none, stacks at 32.41 and 19.72). The loop was over blind faces only, so it
+    # read nothing. The property it holds is about the stack and the exported ink, and both
+    # are still on the corpus: E draws 1 opening beside its stack and W draws 3. A face that
+    # does carry a blind bay must still carry a stack, as before.
     blind_faces = [f for f in "SNEW" if "blind" in (rec["faces"][f].get("kinds") or [])]
-    read = 0
     for f in blind_faces:
+        assert rec["faces"][f].get("stack_axes_ft"), (f, "a blind bay with no stack on the face")
+    stack_faces = [f for f in "SNEW" if rec["faces"][f].get("stack_axes_ft")]
+    read = 0
+    for f in stack_faces:
         fr = rec["faces"][f]
         rects = el.opening_rects(rec, f)["rects"]
-        assert fr.get("stack_axes_ft"), (f, "a blind bay with no stack on the face")
         if not rects:
             continue
         read += 1
@@ -349,7 +362,7 @@ def test_a_blind_bay_exports_no_opening_to_cad(tmp_path):
         msp = ezdxf.readfile(path).modelspace()
         opens = [e for e in msp if e.dxftype() == "LWPOLYLINE" and "opening" in e.dxf.layer.lower()]
         assert len(opens) == len(rects), (
-            f"{len(opens)} opening polylines against {len(rects)} drawn openings on the blind face {f}")
+            f"{len(opens)} opening polylines against {len(rects)} drawn openings on the stack's face {f}")
         for e in opens:
             pts = [pt[0] for pt in e.get_points("xy")]
             left, right = min(pts) / 12.0, max(pts) / 12.0
@@ -358,8 +371,9 @@ def test_a_blind_bay_exports_no_opening_to_cad(tmp_path):
                     f"{f}: an opening is exported at {left:.2f}-{right:.2f} ft, across the stack's "
                     f"axis ({ax} ft)")
     assert read >= 1, (
-        f"blind faces {blind_faces}, none of which draws an opening -- the corpus half reads "
-        "nothing; say which placement or roof reading changed, and lean on the drive below")
+        f"stack faces {stack_faces} (blind {blind_faces}), none of which draws an opening -- "
+        "the corpus half reads nothing; say which placement or roof reading changed, and lean "
+        "on the drive below")
 
     # a face that is not the entrance front and places at least two windows, so a stack on one
     # leaves something for the axis check to read

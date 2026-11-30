@@ -144,9 +144,14 @@ def test_a_refused_pair_keeps_the_rules_leaf_where_the_refusal_put_it(built):
     the rule's figure under `shutter_leaf_width_refused_in`."""
     EL = _m("elevation")
     ev = copy.deepcopy(built["spec-builder-colonial"][3])
-    a, b = sorted((p for p in ev["faces"]["S"]["placed"]
-                   if p["kind"] == "window" and p["room"] == "family" and p["storey"] == "ground"),
-                  key=lambda p: p["cx_in"])
+    # WP-19.1 (30 Nov 2026): the family room seats all three of its S sashes now (the placer
+    # refused one for the pier floor before the rooms moved), so the pair driven is the first
+    # two along the face. The third stands clear of them and is not touched.
+    fam = sorted((p for p in ev["faces"]["S"]["placed"]
+                  if p["kind"] == "window" and p["room"] == "family" and p["storey"] == "ground"),
+                 key=lambda p: p["cx_in"])
+    assert len(fam) == 3, ("the premise: the family room's ground sashes on S", len(fam))
+    a, b = fam[0], fam[1]
     d = (a["cx_in"] + (a["width_in"] + b["width_in"]) / 2.0 + 20.0) - b["cx_in"]
     b["cx_in"] += d
     b["u_ft"] = round(b["u_ft"] + d / 12.0, 4)

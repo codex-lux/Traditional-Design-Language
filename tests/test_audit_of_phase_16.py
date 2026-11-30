@@ -272,4 +272,11 @@ class TestTheWaterTableAndTheBeltAreDrawnOnceEverywhere:
                     corners = {(round(r["x0_in"], 2), round(r["sill_in"], 2)),
                                (round(r["x1_in"], 2), round(r["head_in"], 2))}
                     assert any(corners <= set(w) for w in wipes), (face, r.get("id"), "not masked")
-        assert doors_crossing >= 2, "the premise: doors on these fronts cross the water table"
+        # WP-19.1 (30 Nov 2026): the floor is per plan. The Tidewater record still has two doors
+        # across its water table (the passage's front door on S and its rear door on N). The
+        # spec Colonial has one, the foyer's front door on N: its garage is drawn narrower now,
+        # and the placer refuses the 18 ft garage door by name, so no face draws it. One masked
+        # door still drives the mask; a plan with none would not.
+        floor = {"tidewater-georgian-careful": 2, "spec-builder-colonial": 1}[pid]
+        assert doors_crossing >= floor, ("the premise: doors on these fronts cross the water "
+                                         "table", pid, doors_crossing)

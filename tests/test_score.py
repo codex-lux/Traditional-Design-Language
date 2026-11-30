@@ -575,7 +575,14 @@ class TestAFatalDisqualifies:
     # `tests/test_composer.py`). The five-part composes on this brief with two real fatals of its own
     # (The Front With No Centre, The Hall That Is A Corridor), which is what this test needs: a
     # card carrying a fatal, so the disqualification can be read in words.
-    def _card(self, compose_module, parti_id="five-part-palladian"):
+    #
+    # WP-19.1 (30 Nov 2026): the parti moved again and the subject did not. An entry porch is
+    # appended outside the block and its area is no longer counted against the brief's target,
+    # so every composed house re-sizes. Re-derived on this brief with `instantiate` and the
+    # declared-record check: the five-part carries no fatal now (the control, `32de6a2`, reads
+    # one, The Front With No Centre at 1 against 3 to 7). The native double pile carries one
+    # on both trees, the same fault at the same figure, so it is the card read here.
+    def _card(self, compose_module, parti_id="centre-passage-double-pile"):
         brief = _brief("family-georgian")
         plan, _log, parti = compose_module.instantiate(parti_id, brief)
         res = compose_module.PC.check(plan)

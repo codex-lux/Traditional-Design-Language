@@ -321,8 +321,17 @@ def test_the_dxf_draws_one_doorcase_per_face_with_an_entrance(tmp_path):
         # have counted them. (On the entrance face the leaf is the widest thing on the layer, and
         # the width reading happened to hold there.)
         if want == 0:
+            # WP-19.1 (30 Nov 2026): the margin is 0.25 in, where it was 1.0. The passage runs
+            # from the front wall to the rear now, so its rear door stands on this face: the
+            # one-element N face places three doors (the passage's 42.0 in leaf, the back
+            # hall's and the kitchen's 36.0) where it placed the two 36.0 in ones. The widest
+            # window member on the sash layer is still the landing sash's 42.5 in rail, which
+            # is wider than every leaf here by half an inch where it was wider by 6.5. The
+            # retired reading was "wider than every leaf", so it would still count that rail
+            # as a casing; the 1.0 in margin was slack, and at 42.0 against 42.5 it hid a
+            # premise that holds. The casing count above is unchanged: three doors, none framed.
             leaf_w = max(r["x1_in"] - r["x0_in"] for r in doors)
-            assert any(max(p[0] for p in poly) - min(p[0] for p in poly) > leaf_w + 1.0
+            assert any(max(p[0] for p in poly) - min(p[0] for p in poly) > leaf_w + 0.25
                        for poly in polys), (
                 f"premise: face {face} draws no sash member wider than its leaf, so the width "
                 f"reading this re-cut replaces would have been right here too")

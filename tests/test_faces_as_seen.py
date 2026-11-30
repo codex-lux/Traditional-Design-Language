@@ -457,18 +457,28 @@ def test_a_stack_on_a_mirrored_face_stands_where_its_window_would_be_refused(bui
 
 def test_the_far_gables_stack_follows_the_rake_at_its_own_depth_on_a_mirrored_face(built):
     """The E gable's stack seen from the west stands behind the whole house and shows above the W
-    gable's rake at its own depth (`stack_outline`'s gable-face branch). The Tidewater stacks stand
-    north of the ridge, where the rake falls northward; on the W face, drawn as seen from outside,
-    north is on the LEFT, so the stack's span is its depth measured from the north end and its
-    foot is LOWER on the left. Read in the plan's direction the span and the slope both reverse."""
+    gable's rake at its own depth (`stack_outline`'s gable-face branch). On the W face, drawn as
+    seen from outside, north is on the LEFT, so the stack's span is its depth measured from the
+    north end, and its foot is lower on the end away from the ridge: the left for a stack north of
+    the ridge, the right for one south of it (which is where the east stack stands since WP-19.1).
+    Read in the plan's direction the span and the slope both reverse."""
     EL = _m("elevation")
     p, sec, rf, el, sc = built
     fp = sec["footprint"]
     D_out = _drawn_width("W", sec)
     east = next(c for c in rf["chimneys"]["positions"] if c["x_ft"] > fp["width_ft"] / 2.0)
     x0, y0, x1, y1 = east["plan_rect_ft"]
-    assert (y0 + y1) / 2.0 > D_out / 2.0 + 2.0, ("the premise: the stack stands north of the "
-                                                 "ridge, off the gable's centre line", y0, y1)
+    # WP-19.1 (30 Nov 2026): the side of the ridge is read, not presumed. The east stack stood
+    # north of the ridge (y 31.5 to 33.3) and stands south of it now (y 13.9 to 15.7 of 38.6):
+    # the library and its fire moved to the south-east when the passage took the middle of the
+    # block. South of the ridge the rake falls southward, and on the W face south is on the
+    # RIGHT, so the foot is lower on the right. The premise is that the stack is off the
+    # centre line by more than two feet on either side, so the foot has a slope to follow.
+    mid = (y0 + y1) / 2.0
+    assert abs(mid - D_out / 2.0) > 2.0, ("the premise: the stack stands off the gable's "
+                                          "centre line", y0, y1, D_out)
+    north = mid > D_out / 2.0
+    assert north is False, "the premise moved: the stack is north of the ridge again; re-read the note"
     got = EL.stack_outline("W", east, rf, fp)
     assert got.get("relation") == "behind" and "outline" in got, got
     us = [u for u, _h in got["outline"]]
@@ -476,8 +486,10 @@ def test_the_far_gables_stack_follows_the_rake_at_its_own_depth_on_a_mirrored_fa
         (min(us), max(us), D_out - y1, D_out - y0)
     foot = got["outline"][2:]            # right to left, as every outline states it
     assert foot[-1][0] < foot[0][0], foot
-    assert foot[-1][1] < foot[0][1], (
-        f"the foot is not lower on the left (north) end: {foot}")
+    if north:
+        assert foot[-1][1] < foot[0][1], f"the foot is not lower on the left (north) end: {foot}"
+    else:
+        assert foot[0][1] < foot[-1][1], f"the foot is not lower on the right (south) end: {foot}"
 
 
 def test_the_scene_compares_the_entrance_and_not_the_first_door_on_its_face(built):

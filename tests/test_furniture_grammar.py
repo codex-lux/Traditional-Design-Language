@@ -556,7 +556,15 @@ def test_the_rule_says_what_the_code_does_about_the_wall_pack():
     refused = sum(v[1] for v in census.values())
     # THE TREE IS NAMED BESIDE THE FIGURE: "after the 17 Sep merge" until Phase 17 (29 Oct 2026),
     # whose gridded wing (ruling 4) moved the Tidewater record's items and took A 650/157 -> 649/158.
-    assert f"{placed} placed, {refused} refused after Phase 17" in rule["note"], (
+    #
+    # WP-19.1 (30 Nov 2026): the tree named is WP-19.1 now, and A reads 616 placed / 141 refused
+    # against 649 / 158 on the parent `32de6a2`. An entry porch stands outside the block and
+    # takes no rectangle, so the arranger gives it no furniture: the parent's porch rooms held
+    # 22 placed and 26 refused entries, all gone. The walled rooms of the eleven re-placed
+    # plans account for the rest (627 / 132 -> 616 / 141); the five plans with no entry-porch
+    # room are identical per plan. The note in furniture/grammar.json must say the new figure
+    # with this tree's name; "after Phase 17" beside 616 would name the wrong tree.
+    assert f"{placed} placed, {refused} refused after WP-19.1" in rule["note"], (
         f"scope A measures {placed} placed / {refused} refused on this tree and the rule's note "
         f"does not say so. Re-derive (it is one solve of the sixteen plans on the deterministic "
         f"engine) and correct furniture/grammar.json, docs/reports/"

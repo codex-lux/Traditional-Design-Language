@@ -129,8 +129,19 @@ def test_the_surround_is_the_casing_band_the_sheet_draws(both):
                    - (door["width_in"] - e["door_leaf_width_in"])) < 1e-9
     spec = next(r for r in EL.opening_rects(both["spec-builder-colonial"][3], "N")["rects"]
                 if r["kind"] == "door" and r["entrance"])
-    assert abs(spec["leaf_width_difference_in"]) > 7.0, (
+    # WP-19.1 (30 Nov 2026): the difference is 1.553 in now, where it was 7.553. The front
+    # door of the spec Colonial was the porch's own door `to: exterior`, which states no width
+    # and was placed at the supplied 3.5 ft (42.0 in). The porch stands outside the block now
+    # and the front door is the foyer's door onto it, which the record states at 3 ft
+    # (36.0 in), against the same derived 34.447 in leaf. The premise this line holds is that
+    # the two widths differ by enough for the band check above to tell them apart: 1.553 in is
+    # 0.129 ft against that check's 0.01 ft tolerance. On the Tidewater plan they still agree
+    # to 0.099 in, so the spec Colonial is still the plan that discriminates.
+    assert abs(spec["leaf_width_difference_in"]) > 1.0, (
         "the premise: on the spec Colonial the plan's door and the composition's leaf disagree")
+    assert abs(spec["leaf_width_difference_in"]) / 12.0 > 10 * 0.01, (
+        "the disagreement is within the band check's own tolerance, so that check can no "
+        "longer tell the placed door from the composition's leaf")
 
 
 def test_the_surrounds_relief_is_refused_and_names_why(both):
@@ -196,25 +207,49 @@ def test_the_entablature_members_sum_to_their_own_band_and_a_flush_member_is_a_p
 
 # ------------------------------------------------------------------ the porch
 
-def test_the_porch_is_inside_the_footprint_so_there_is_no_deck_and_no_porch_roof(both):
+def test_the_porch_is_outside_the_block_and_its_deck_and_roof_are_named_as_not_drawn(both):
     """THE PRD SAYS "deck and roof already in 12.1" AND THERE IS NOTHING TO DRAW.
 
     Both shipped plans place their `entry-porch` inside the block, so its floor is the ground
     slab and its roof is the main roof. A deck there would be a second floor structure inside
     the house.
+
+    WP-19.1 (30 Nov 2026): re-cut and renamed; it was
+    `test_the_porch_is_inside_the_footprint_so_there_is_no_deck_and_no_porch_roof`. The
+    paragraph above is the house before WP-19.1. The entry porch is appended outside the block
+    now (`plan.appendages`, `kind: porch`) and the room takes no rectangle, so the premise
+    this test asserted ("the porch is inside the footprint") is false on both plans by
+    design, and its own message said what follows: outside the footprint the porch has a
+    floor and a roof of its own and this layer draws neither. What is held now is that the
+    scene still draws no porch roof and no deck but the stoop's risers, and that it SAYS so
+    once per placed porch, naming the record it read, instead of drawing nothing in silence.
+    Measured: one porch on each plan, the Tidewater stoop 10.2 x 4.0 ft at (17.4, -4.0) on S
+    and the spec Colonial's 6.0 x 4.0 ft at (22.0, 30.27) on N.
     """
     for pid, (scene, sol, sec, _ev) in both.items():
         fp = sec["footprint"]
-        porches = [r for lv in sol["levels"] for r in lv["rooms"]
-                   if r.get("type") == "entry-porch" and r.get("geometry")]
-        assert porches, f"{pid}: no placed entry-porch, so this asserts nothing"
-        for r in porches:
-            g = r["geometry"]
-            assert (g["x_ft"] >= -0.01 and g["y_ft"] >= -0.01
-                    and g["x_ft"] + g["width_ft"] <= fp["width_ft"] + 0.01
-                    and g["y_ft"] + g["depth_ft"] <= fp["depth_ft"] + 0.01), (
-                f"{pid}: the porch has moved OUTSIDE the footprint, so it now has a floor and a "
-                "roof of its own and this layer draws neither")
+        rooms = [r for lv in sol["levels"] for r in lv["rooms"] if r.get("type") == "entry-porch"]
+        assert rooms, f"{pid}: no entry-porch room, so this asserts nothing"
+        assert not [r["id"] for r in rooms if r.get("geometry")], (
+            f"{pid}: an entry porch is a rectangle in the block again")
+        placed = (sol.get("appendages") or {}).get("placed") or []
+        porches = [(n, ap) for n, ap in enumerate(placed) if ap.get("kind") == "porch"]
+        assert len(porches) == len(rooms), (
+            f"{pid}: {len(porches)} porch(es) appended for {len(rooms)} entry-porch room(s), "
+            "so this asserts nothing about the others")
+        for n, ap in porches:
+            g = ap["rect"]
+            inside = (g["x_ft"] < fp["clear_width_ft"] - 0.01
+                      and g["x_ft"] + g["width_ft"] > 0.01
+                      and g["y_ft"] < fp["clear_depth_ft"] - 0.01
+                      and g["y_ft"] + g["depth_ft"] > 0.01)
+            assert not inside, f"{pid}: the appended porch overlaps the block: {g}"
+            said = [m for m in scene["not_modelled"]
+                    if m["source"] == f"plan.appendages.placed[{n}]"]
+            assert len(said) == 1, (
+                f"{pid}: the porch stands outside the block, this layer draws neither its "
+                f"floor nor its roof, and {len(said)} entries say so")
+            assert "no deck and no porch roof" in said[0]["why"], said[0]["why"]
         assert not _cls(scene, "porch-roof"), f"{pid}: a porch roof is drawn"
         decks = _cls(scene, "deck")
         assert all(s["id"].startswith("stoop-") for s in decks), (
@@ -382,12 +417,19 @@ def test_the_checker_and_the_plate_agree_about_WHICH_BAY_the_front_door_is_in(bo
     # alone back to `6fcc665`'s: the door returns to bay 2, room `passage`. The house the search
     # draws got worse here, and this line now says so rather than asserting the repaired state;
     # the proof is the engine the bench draws on, and this file pins the search.
-    assert db["bay"] == 4 and db["room"] == "porch" and off, (
+    #
+    # WP-19.1 (30 Nov 2026): it moved back onto the centre. The porch is appended outside the
+    # block and the passage behind it is laid as a strip from the front wall to the rear, 12 ft
+    # wide at x 16.5, so the front door is the passage's own door onto the porch at 22.5 ft of
+    # 45: bay 2 of 5, `in-the-centre-bay`, and the checker emits no off-centre finding. The
+    # control (`32de6a2`) reads bay 4, room `porch`, one finding, as the paragraph above says.
+    assert db["bay"] == 2 and db["room"] == "passage" and not off, (
         f"the door is in bay {db['bay']} ({db.get('room')}) with {len(off)} off-centre "
-        "finding(s). Since Phase 17's grid-stated dependency (WP-17.4) the search draws the "
-        "porch's door in bay 4 and the checker convicts it; before it, the passage's door stood "
-        "in the centre bay. Re-derive which placement moved -- the agreement above holds either "
-        "way and only this line is a statement about the tree")
+        "finding(s). Since WP-19.1 the search draws the front door in the passage's S wall, "
+        "in the centre bay, and the checker convicts nothing; from Phase 17's grid-stated "
+        "dependency (WP-17.4) until then it drew the porch's door in bay 4 and convicted it. "
+        "Re-derive which placement moved -- the agreement above holds either way and only "
+        "this line is a statement about the tree")
 
 
 # ------------------------------------------------------------------ one reader of R4

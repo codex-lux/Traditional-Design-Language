@@ -1028,6 +1028,17 @@ def _tidewater_at(date):
     return _TW_AT[date]
 
 
+def _nearest_window_beside(el, face, ent):
+    """`(placed window, stands_right)`: the placed window nearest the entrance rect `ent` on its
+    own storey of `face`, and whether it stands to the door's right. Raises where the storey
+    draws no window, so a drive built on it cannot run on nothing."""
+    ws = [p for p in el["faces"][face]["placed"]
+          if p["kind"] == "window" and p["storey"] == ent["storey"]]
+    assert ws, "the premise: a window on the entrance door's own storey"
+    win = min(ws, key=lambda p: abs(p["cx_in"] - ent["cx_in"]))
+    return win, win["cx_in"] > ent["cx_in"]
+
+
 class TestTheRefusalsAreSaid:
     """V22 (WP-14.6's second audit, W3). `_clearances` refuses a sidelight pair or a shutter pair
     that would stand over a neighbour and the legend says so; V20 reads the INK, which an honoured
@@ -1109,10 +1120,15 @@ class TestTheRefusalsAreSaid:
         EL = C.SURF._mod("elevation")
         assert el["entrance"]["sidelights_present"], "the premise: at 1790 the pair is composed"
         ctl = next(r for r in EL.opening_rects(el, "S")["rects"] if r.get("entrance"))
-        win = max((p for p in el["faces"]["S"]["placed"] if p["kind"] == "window"
-                   and p["storey"] == ctl["storey"] and p["cx_in"] < ctl["cx_in"]),
-                  key=lambda p: p["cx_in"])
-        d_in = (ctl["x0_in"] - 12.0 - win["width_in"] / 2.0) - win["cx_in"]
+        # WP-19.1 (30 Nov 2026): the window driven is the nearest on the door's own storey, on
+        # whichever side it stands, and it is driven on that side. It was the nearest on the
+        # LEFT, the passage's own sash. The front door is the passage's door on the block's
+        # centre line now; no ground sash is drawn to its left (the dining room and the pantry
+        # declare no window on this wall) and the library's two stand to its right.
+        win, right = _nearest_window_beside(el, "S", ctl)
+        assert right, "the premise moved: the nearest sash is left of the door again"
+        d_in = ((ctl["x1_in"] + 12.0 + win["width_in"] / 2.0) if right
+                else (ctl["x0_in"] - 12.0 - win["width_in"] / 2.0)) - win["cx_in"]
         win["cx_in"] += d_in
         win["u_ft"] = round(win["u_ft"] + d_in / 12.0, 4)
         win["along_ft"] += d_in / 12.0
@@ -1763,20 +1779,26 @@ class TestPhaseFifteenChecksCanDisagree:
 
     @staticmethod
     def _rear_stack():
-        """Auditor D's drive: the Tidewater dining fire moved to its N wall on a flue of its own,
+        """Auditor D's drive: a Tidewater fire (the dining room's, and since WP-19.1 the drawing
+        room's) moved to its N wall on a flue of its own,
         so the placer seats a stack outboard of the REAR wall -- the case no shipped plan reaches.
         Only that stack is kept on the record, so every V23 row is about it. The premise is read
         off the square here, not through the elevation's own reader."""
         GEO, ST, RF, EL = (C.SURF._mod(n) for n in ("geometry", "structure", "roof", "elevation"))
         with open(os.path.join(C.ROOT, "plans", "tidewater-georgian-careful.json"), encoding="utf-8") as fh:
             plan = json.load(fh)
+        # WP-19.1 (30 Nov 2026): the fire moved is the drawing room's. The drive needs a room
+        # with a stated fire standing on the rear wall, and that was the dining room until the
+        # passage was laid through the block: the dining room is drawn on the front beside the
+        # pantry now, and the drawing room runs back to the N wall. The premise below (one
+        # stack outboard of the rear wall) is what says the drive landed.
         moved = 0
         for lv in plan["levels"]:
             for r in lv["rooms"]:
-                if r["id"] == "dining":
+                if r["id"] == "drawing":
                     r["hearth"][0]["wall"], r["hearth"][0]["flue"] = "N", "north-stack"
                     moved += 1
-        assert moved == 1, "the premise: the shipped record states the dining room's fire"
+        assert moved == 1, "the premise: the shipped record states the drawing room's fire"
         saved = GEO._SOLVE_CACHE
         GEO._SOLVE_CACHE = {}
         try:
@@ -1843,8 +1865,12 @@ class TestPhaseFifteenChecksCanDisagree:
         face = "S"
         (ent,) = [r for r in EL.opening_rects(el, face)["rects"] if r.get("entrance")]
         cas = ent["entrance"]["casing_width_in"]
-        p = max((q for q in el["faces"][face]["placed"] if q["kind"] == "window"
-                 and q["storey"] == ent["storey"] and q["cx_in"] < ent["cx_in"]), key=lambda q: q["cx_in"])
+        # WP-19.1 (30 Nov 2026): the window driven is the nearest on the door's storey on
+        # either side. It was the nearest on the left; since the front door became the
+        # passage's own, on the centre line, the shipped front draws no ground sash to its left
+        # and the nearest is the library's, to its right. `right` still says which side the
+        # window is driven TO, so each test below judges the side it names.
+        p, _stands_right = _nearest_window_beside(el, face, ent)
         target = ((ent["x1_in"] + cas + clear_in + p["width_in"] / 2.0) if right
                   else (ent["x0_in"] - cas - clear_in - p["width_in"] / 2.0))
         d = target - p["cx_in"]
@@ -1863,7 +1889,9 @@ class TestPhaseFifteenChecksCanDisagree:
         return (float(m.group(1)), float(m.group(2))) if m else None
 
     def test_v24_judges_the_right_side(self, monkeypatch):
-        """Every judged doorcase has its window on the left and a door on its right."""
+        """Every judged doorcase had its window on the left and a door on its right. Since
+        WP-19.1 the Tidewater front has its nearest sash on the right; the drive puts it 5 in
+        from the casing there, which no shipped front does."""
         el, svg = self._front(self._rec()["elev"], 5.0, right=True)
         r = self._one(monkeypatch, "V24", el, svg)
         got = self._wall(r["detail"], "right")

@@ -255,7 +255,21 @@ class TestShippedPlans:
         # `oq/the-even-bay-fault-judges-the-drawn-parity-of-an-incomplete-front`. `The Blank Wall
         # On The Public Side` is the same row re-measured, 0.0955 -> 0.077, one sash less glass.
         # Diffed finding by finding against a worktree of `bb3c6de`; serious 28 is unmoved.
-        assert result["counts"].get("fatal", 0) == 0
+        # 0 -> 1 AT WP-19.1 (30 Nov 2026), and it is the drawn parity again. The entry porch is
+        # appended outside the block and the passage runs from the front wall to the rear, so
+        # the front is re-placed and its upper storey counts an even number of placed windows:
+        # `even-bay-front` reads "0 against equals 1" where it cleared on an odd count. It is
+        # the same parity of an incomplete front the paragraph above names, read the other
+        # way, and WP-19.1's report records it as the one new fatal on this record. Diffed
+        # finding by finding against a worktree of the parent `32de6a2`: one fatal added (this
+        # one), one serious removed (`The Porch That Darkens The House`, 0.9716 against
+        # at-most 0.9: the porch is a 4 ft stoop now), `The Blank Wall On The Public Side`
+        # re-measured 0.0982 -> 0.1168 and still serious, and minor 76 and info 29 unmoved.
+        # A fatal from any other measurement is still a defect here.
+        fatal = [f for f in result["findings"] if f["severity"] == "fatal"]
+        assert [f.get("fault") for f in fatal] == ["even-bay-front"], [
+            f["statement"] for f in fatal]
+        assert result["counts"].get("fatal", 0) == 1
         unj = {u["fault"]: u for u in result["fault_unjudged"]}
         for fid in ("one-bay-symmetry-break", "storeys-out-of-vertical-alignment"):
             held = (unj.get(fid) or {}).get("withheld") or []
@@ -318,7 +332,9 @@ class TestShippedPlans:
         # published as `rake_overhang_in`, and the roof record models no rake overhang at all. It is
         # withheld now (`NOT_MODELLED`), so the fault could-not-evaluate. The one row out of 135,
         # diffed finding by finding against a worktree of 9dd0fbf; nothing else moved.
-        assert result["counts"]["serious"] == 28
+        # 28 -> 27 AT WP-19.1 (30 Nov 2026): `The Porch That Darkens The House` no longer fires
+        # (see the head of this test for the whole diff against the parent).
+        assert result["counts"]["serious"] == 27
         # 67 -> 64 on 24 Aug 2026, same cause as the spec Colonial above (OQ 59).
         # 64 -> 62 (OQ 43): two of the minors were the substitution running backwards -- a
         # general room offered where a specific one was asked for -- and are now reported as the
@@ -377,7 +393,7 @@ class TestShippedPlans:
         # 30 -> 29 at WP-16.1, with its twin at the head of this test and for the same reason.
         # 29 -> 28 at WP-16.5, with its twin: `The Cardboard Gable`, on a rake overhang that was
         # the cornice's projection under another name, withheld now.
-        assert result["counts"].get("serious", 0) == 28, (
+        assert result["counts"].get("serious", 0) == 27, (
             "serious moved on this plan; the 17 Sep merge measured it at 30 (main 28, this "
             "branch 31), WP-16.1 at 29 (the closet fault unjudged on an incomplete front) and "
             "WP-16.5 at 28 (flush-rake unjudged: the roof models no rake overhang), "

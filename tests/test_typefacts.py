@@ -310,8 +310,17 @@ class TestTheTranscriptionsAreHeldToTheirOneSpelling:
         """
         # THE ONE DIVERGENCE, BY NAME, WITH ITS CAUSE. A count would let a second one hide
         # behind a first that had been fixed (CLAUDE.md, WP-13.1's ratchet-by-name rule).
+        # WP-19.1 (30 Nov 2026): two, where it was one, and the second has the first's cause.
+        # `good-01-veranda-gallery-estate` carries an entry portico, so it is re-placed, and its
+        # south porch (a `piazza`, a reserved void) now stands at y 29.51 to 35.51 behind the
+        # alcove and the bath. Its south wall at y 29.51 is within the 0.75 ft tolerance of the
+        # 30 ft bay line, so the section calls it bearing; the leaf leaves the void room out and
+        # has no wall there. Neither reader changed. `good-03` has no entry porch and its line is
+        # unmoved. The cause is asserted per line below, so a divergence that is not a void's own
+        # edge still fails.
         VOID_KNOWN = {
             ("good-03-parlor-drawing-room-house.json", 0): [("x", 30.0)],
+            ("good-01-veranda-gallery-estate.json", 0): [("y", 29.51)],
         }
         compared = 0
         multi = 0
@@ -344,6 +353,19 @@ class TestTheTranscriptionsAreHeldToTheirOneSpelling:
                         f"{key} leaf-only {missing}")
                     seen_divergence[key] = extra
                     assert extra == VOID_KNOWN.get(key), (key, extra, VOID_KNOWN.get(key))
+                    # the cause, read off the placement: each such line is an edge of a
+                    # reserved void placed on this level
+                    edges = set()
+                    for r in out["levels"][i]["rooms"]:
+                        g = r.get("geometry") or {}
+                        if g.get("void"):
+                            edges |= {("x", round(g["x_ft"], 2)),
+                                      ("x", round(g["x_ft"] + g["width_ft"], 2)),
+                                      ("y", round(g["y_ft"], 2)),
+                                      ("y", round(g["y_ft"] + g["depth_ft"], 2))}
+                    assert set(extra) <= edges, (
+                        f"{key}: {extra} is not a reserved void's edge, so this is not the "
+                        f"difference of population the list names")
                 compared += 1
         assert compared >= 20, compared
         assert multi >= 1, (
@@ -351,10 +373,10 @@ class TestTheTranscriptionsAreHeldToTheirOneSpelling:
             "where the defect it was re-cut for cannot occur")
         assert seen_divergence == VOID_KNOWN, (
             "the set of interior bearing lines the section carries and the leaf leaves out has "
-            f"moved: {seen_divergence} against {VOID_KNOWN}. It is ONE -- the piazza's west "
+            f"moved: {seen_divergence} against {VOID_KNOWN}. It was ONE -- the piazza's west "
             "wall on good-03 at x 30.0, first reachable at the 17 Sep merge because main's "
             "WP-11.17 entrance anchor put that piazza on a bay line where this branch had it "
-            "off one. Re-derive per plan and say which placement moved before touching this; "
+            "off one -- and is two since WP-19.1 re-placed good-01. Re-derive per plan and say which placement moved before touching this; "
             "and if the two rules should be ONE rule, that is a ruling about whether an "
             "unheated roofed room's party wall carries a joist, not a test to re-pin.")
 

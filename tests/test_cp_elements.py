@@ -138,13 +138,25 @@ EL = _mod("elements")
 #     plan                        objective=False                          objective=True
 #     spec-builder-colonial       af0b566db578f99f -> 7e430628cba5fd1e     f6be60aefa639b5e -> 19745e29373326b2
 #     tidewater-georgian-careful  ed29a965f427f03f -> 2bd31ad804098d61     463b12ac97280fac -> 87aed655eb441b09
+# WP-19.1 (30 Nov 2026): all four moved, and the builder moved on purpose. Both shipped plans
+# carry an entry-porch room. That room takes no rectangle now, so it is not in the model (no
+# variables, no door abutment, no threshold pin for it), and the room it doors into takes one new
+# hard `entrance` literal that holds it on the porch's face. The control was run before a number
+# was touched, over all sixteen plan records in both phases, on a worktree of the parent commit
+# `32de6a2` and on this tree: the parent reproduces the four previous hashes to the character,
+# and the five plans with no entry-porch room (bad-03, bad-06, good-03, good-05, good-07)
+# serialise to the same model on both trees in both phases. The eleven with one all moved. So
+# nothing reaches the model of a house that has no porch.
+#     plan                        objective=False                          objective=True
+#     spec-builder-colonial       7e430628cba5fd1e -> d794a751d04aaa24     19745e29373326b2 -> bddd8996cb40fa6b
+#     tidewater-georgian-careful  2bd31ad804098d61 -> 7228c2405eca9412     87aed655eb441b09 -> dd5d8930fbc72a67
 ONE_RECTANGLE_SHAS = {
-    ("spec-builder-colonial", False): "7e430628cba5fd1e",
-    ("spec-builder-colonial", True): "19745e29373326b2",
+    ("spec-builder-colonial", False): "d794a751d04aaa24",
+    ("spec-builder-colonial", True): "bddd8996cb40fa6b",
 }
 CONTAINER_SHAS = {
-    ("tidewater-georgian-careful", False): "2bd31ad804098d61",
-    ("tidewater-georgian-careful", True): "87aed655eb441b09",
+    ("tidewater-georgian-careful", False): "7228c2405eca9412",
+    ("tidewater-georgian-careful", True): "dd5d8930fbc72a67",
 }
 MODEL_SHAS = {**ONE_RECTANGLE_SHAS, **CONTAINER_SHAS}   # tuple keys: `dict(a, **b)` refuses them
 
@@ -265,7 +277,13 @@ def test_three_massing_elements_are_placed_and_every_room_is_inside_its_own():
     els = GEO.blocks_for(plan, res["fpd"], prep, 0)
     assert sorted(e["role"] for e in els) == ["dependency", "hyphen", "main"]
     owner = {rid: e for e in els for rid in e["rooms"]}
-    assert len(res["best"]["ground"]) == 6
+    # WP-19.1 (30 Nov 2026): five rectangles, where it was six. The fixture's entry porch is
+    # appended outside the block and the prover places no rectangle for it; every other room
+    # of the fixture is placed, and each is held to its own element below.
+    assert "porch" not in res["best"]["ground"]
+    assert sorted(res["best"]["ground"]) == sorted(
+        r["id"] for r in plan["levels"][0]["rooms"] if r["type"] != "entry-porch")
+    assert len(res["best"]["ground"]) == 5
     for rid, (x, y, w, h) in res["best"]["ground"].items():
         e = owner[rid]
         assert x >= e["x"] - 0.01 and y >= e["y"] - 0.01, f"{rid} starts outside its element"

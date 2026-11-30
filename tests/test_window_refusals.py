@@ -76,7 +76,15 @@ def test_a_refusal_names_the_doors_only_where_a_door_stands_on_the_run(corpus):
     """Every refusal for want of run names "its doors" exactly where a door's placed span lies on
     that wall, and names the windows already seated exactly where a unit is seated there."""
     seen = {"doors": 0, "no-doors": 0, "partial": 0}
-    for pid, placed in corpus.items():
+    # WP-19.1 (30 Nov 2026): the shipped placements reach the door case five times and the other
+    # two not at all. Before the porch left the block, three Tidewater walls were taken by a
+    # breast or a stack and good-01's kitchen seated one sash of two; the rooms moved and none
+    # of those four refusals is reached now. The other two cases are driven through the real
+    # placer on a shipped record: good-01's library declares two sashes on its W wall, which
+    # carries no door, and is asked for eight. Its style is one the pier floor spares, so the
+    # units that do not fit are refused for want of run beside the sashes already seated.
+    driven = _drive_a_wall_past_its_run(corpus, "good-01-veranda-gallery-estate", "library", "W")
+    for pid, placed in list(corpus.items()) + [("good-01 (driven)", driven)]:
         for _lv, r, w in _windows(placed):
             reason = (w.get("unplaced") or {}).get("reason") or ""
             m = RUN_REASON.match(reason)
@@ -91,6 +99,38 @@ def test_a_refusal_names_the_doors_only_where_a_door_stands_on_the_run(corpus):
                 assert "the windows already seated on it" in names, (pid, r["id"], reason)
                 seen["partial"] += 1
     assert seen["doors"] >= 1 and seen["no-doors"] >= 1 and seen["partial"] >= 1, seen
+
+
+def _drive_a_wall_past_its_run(corpus, pid, room_id, wall, extra=6):
+    """The shipped plan `pid`, re-solved with `extra` more sashes declared on one wall of one
+    room. The premises are asserted: the wall carries a seated window and no door before the
+    drive, no room moves under it, and the refusal that comes back is a partial one for run."""
+    path = next(p for p in _plans() if os.path.basename(p)[:-5] == pid)
+    with open(path, encoding="utf-8") as fh:
+        plan = json.load(fh)
+    before = next(r for lv in corpus[pid]["levels"] for r in lv["rooms"] if r["id"] == room_id)
+    assert any(w.get("wall") == wall and w.get("positions_ft") and not w.get("unplaced")
+               for w in before["windows"]), "the premise: a window seated whole on that wall"
+    assert not [d for d in (before.get("doors") or [])
+                if d.get("wall") == wall and d.get("position_ft") is not None], \
+        "the premise: no door stands on that wall"
+    win = next(w for lv in plan["levels"] for r in lv["rooms"] if r["id"] == room_id
+               for w in r["windows"] if w.get("wall") == wall)
+    win["count"] = (win.get("count") or 1) + extra
+    saved = GEO._SOLVE_CACHE
+    GEO._SOLVE_CACHE = {}
+    try:
+        placed = GEO.solve(plan, None, 250, engine="heuristic")
+    finally:
+        GEO._SOLVE_CACHE = saved
+    assert [r.get("geometry") for lv in placed["levels"] for r in lv["rooms"]] == \
+        [r.get("geometry") for lv in corpus[pid]["levels"] for r in lv["rooms"]], \
+        "the premise: a window count moves no room"
+    after = next(w for lv in placed["levels"] for r in lv["rooms"] if r["id"] == room_id
+                 for w in r["windows"] if w.get("wall") == wall)
+    assert after.get("positions_ft") and RUN_REASON.match((after.get("unplaced") or {}).get("reason") or ""), \
+        ("the drive did not land: no partial refusal for run", after)
+    return placed
 
 
 def _room(wall_ft, windows, doors=()):

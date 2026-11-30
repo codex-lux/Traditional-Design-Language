@@ -154,7 +154,11 @@ def _record_opening(elev, r):
     lv = placed["levels"][r["storey"] == "upper"]
     room = next(x for x in lv["rooms"] if x["id"] == r["room"])
     if r["kind"] == "door":
-        return next(d for d in room["doors"] if d.get("to") == "exterior"
+        # WP-19.1 (30 Nov 2026): an outside door is one that says `to: exterior` or one flagged
+        # `outward`. The front door is the door between a room and its porch now; its `to`
+        # still names the porch and the placer marks it `outward` on the house's side.
+        return next(d for d in room["doors"]
+                    if (d.get("to") == "exterior" or d.get("outward"))
                     and abs(float(d["position_ft"]) - r["along_ft"]) < 1e-9)
     return next(w for w in room["windows"]
                 if any(abs(float(p) - r["along_ft"]) < 1e-9 for p in (w.get("positions_ft") or [])))
@@ -283,15 +287,37 @@ def test_the_rectangle_is_the_records_own_numbers(elevations):
     #                          stood on; the placer refuses the rest by name
     # S is unmoved at 6 on the Tidewater plan, though it draws five windows and its door where it
     # drew four; the spec Colonial is unmoved on every face.
-    assert seen == {("tidewater-georgian-careful", "S"): 6,
-                    ("tidewater-georgian-careful", "N"): 7,
+    # WP-19.1 (30 Nov 2026), per face, and both plans move: each has an entry porch, which is
+    # appended outside the block now, and the room behind it takes the front. Read off the
+    # rects per face on a worktree of the parent `32de6a2` and on this tree:
+    #     Tidewater S 6 -> 7   the front door is the passage's own door to the porch (it was the
+    #                          porch room's), the two ground sashes are the library's (they were
+    #                          the drawing room's), and the upper storey draws four where it
+    #                          drew three: both of the primary chamber's now
+    #     Tidewater N 7 -> 4   the stair's sash, the passage's rear door, and two upper bath
+    #                          sashes; the dining room is no longer on the rear wall, the
+    #                          landing's sash is refused for the axis below and chamber 2's
+    #                          by the placer
+    #     Tidewater E 1 -> 1   a library sash where it drew the passage's end door
+    #     Tidewater W 0 -> 3   two drawing-room sashes and one of the primary chamber's; the
+    #                          west stack's axis (13.3 ft along the face) is clear of all three
+    #     spec Colonial S 5 -> 6   all three family-room sashes and both primary-bedroom ones
+    #                              are seated; the garage door is not drawn, because the
+    #                              placer refuses it by name on a garage drawn narrower than
+    #                              the door (`unplaced_doors`)
+    #     spec Colonial N 3 -> 4   the foyer's own front door and two study sashes, where it
+    #                              drew the porch room's door and one foyer sash
+    #     spec Colonial W 1 -> 1   the primary bath's upper sash where it drew the dining room's
+    assert seen == {("tidewater-georgian-careful", "S"): 7,
+                    ("tidewater-georgian-careful", "N"): 4,
                     ("tidewater-georgian-careful", "E"): 1,
-                    ("spec-builder-colonial", "S"): 5,
-                    ("spec-builder-colonial", "N"): 3,
+                    ("tidewater-georgian-careful", "W"): 3,
+                    ("spec-builder-colonial", "S"): 6,
+                    ("spec-builder-colonial", "N"): 4,
                     ("spec-builder-colonial", "W"): 1}, (
         f"the opening census over the two shipped plans moved: {seen}. Derive WHICH plan and "
         f"WHICH FACE -- the bay count, the storey count and the placement -- before re-pinning "
-        f"it. A face at zero is absent from this dict, which is how E reads on both plans.")
+        f"it. A face at zero is absent from this dict, which is how the spec Colonial's E reads.")
 
 
 def test_every_rectangle_names_the_record_it_came_from(elevations):
@@ -357,8 +383,13 @@ def test_no_shipped_plan_reaches_a_blind_bay(elevations):
     # `test_a_stack_on_a_placed_window_is_refused_by_all_three_callers` is kept: it is still the
     # only route to a PLACED window refused for a stack, and to the N face, through all three
     # callers at once -- a blind RHYTHM bay is a different rule.
-    assert blinds == {("tidewater-georgian-careful", "E", 1),
-                      ("tidewater-georgian-careful", "W", 1)}, (
+    # WP-19.1 (30 Nov 2026): and it has none again. With the passage laid through the middle of
+    # the block the fires moved: the west stack stands at 13.3 ft along the W face and the east
+    # one at 14.79 ft along the E face, against rhythm bays centred near 6.4, 19.3 and 32.2 ft
+    # on a 38.6 ft gable. Neither stands on a bay, so no rhythm bay is blind on any of the
+    # sixteen plans, which is the state the docstring describes. The driven fixture below is
+    # again the only route to the blinding rule.
+    assert blinds == set(), (
         f"blind bays {sorted(blinds)}: a placement moved. Re-read the driven fixture in "
         "test_a_stack_on_a_placed_window_is_refused_by_all_three_callers before re-pinning.")
     for pid, elev in elevations.items():

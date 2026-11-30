@@ -269,5 +269,17 @@ def test_the_side_halls_conviction_has_two_sufficient_causes(monkeypatch):
         for structural in (False, True):
             cells[(type_pass, structural)] = _side_hall_even_bay(type_pass, structural, monkeypatch)
             monkeypatch.undo()
+    # WP-19.1 (30 Nov 2026): the fourth cell reads "present" now, and the table no longer has an
+    # unjudged cell. The side hall's `stoop` is an entry porch, so it is appended outside the
+    # block and the house behind it is re-placed in every cell (40 x 35.98 ft with the type
+    # pass, 40 x 42.1 without; the parent `32de6a2` read 36.97 and 41.08). With the type pass
+    # off and the claim back as `stacks_over`, the parent's upper storey drew no opening on the
+    # entrance front and the fault was unjudged for want of a count. On this tree it draws
+    # one, as the other three cells do, and the fault reads "1 against between 3 and 7" in all
+    # four. The product's own cell, (True, False), is "present" on both trees. So neither
+    # change is a cause any more and the unjudged verdict cannot be bought back by undoing
+    # both: the accounts of the cause that this docstring says must be re-read are
+    # `oq/a-side-hall-front-is-convicted-by-a-band-written-for-centred-fronts` and CLAUDE.md's
+    # dated correction of 30 Oct 2026.
     assert cells == {(True, False): "present", (False, False): "present",
-                     (True, True): "present", (False, True): "unjudged"}, cells
+                     (True, True): "present", (False, True): "present"}, cells

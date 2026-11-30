@@ -240,9 +240,20 @@ def test_the_stack_literal_states_the_relation_stacking_lands_judges():
     # the fixture's block is 50 x 12 ft, so every drive keeps both rooms inside 12 ft of depth
     # AND leaves the ground's hard coverage floor a strip the porch can fill: the parlor is
     # held at 14 x 8 from y = 4 and the chamber at 13 x 8 (104 sf, the smaller of the two)
+    # WP-19.1 (30 Nov 2026): the drives are re-cut for the block the fixture has now. Its entry
+    # porch is appended outside the block, so the ground programme is 60 sf smaller and the
+    # footprint is 50 x 11 ft where it was 50 x 12; and there is no porch on the ground floor
+    # to fill a strip. The old drives held the parlor at 14 x 8 from y = 4, which no longer
+    # fits in 11 ft, and any 8 ft room leaves a 3 ft strip nothing can fill, so every case
+    # was refused by containment and coverage before the literal was read (the discriminator's
+    # own "is blind" assertion said so). Both rooms take the block's whole depth instead: the
+    # parlor 14 x 11 from y = 0 and the chamber 13 x 11 (143 sf, still the smaller). The three
+    # fractions are the same three, because the protrusion is along x alone: clear, 12 of 13
+    # (92%), 11 of 13 (85%).
     def _sizes(ch, pa, m):
-        m.Add(pa["w"] == 14), m.Add(pa["h"] == 8), m.Add(pa["y"] == 4)
-        m.Add(ch["w"] == 13), m.Add(ch["h"] == 8)
+        assert _f["H"] == 11.0, f"the fixture's block is {_f['W']} x {_f['H']}; re-cut the drives"
+        m.Add(pa["w"] == 14), m.Add(pa["h"] == 11), m.Add(pa["y"] == 0)
+        m.Add(ch["w"] == 13), m.Add(ch["h"] == 11)
     cases = (
         ("clear of the parlor",
          lambda ch, pa, m: (_sizes(ch, pa, m), m.Add(ch["x"] >= pa["x"] + pa["w"])),
@@ -297,8 +308,14 @@ def test_the_proportion_ceiling_is_stated_to_the_hundredth():
     assert CP._ceil_scaled(1.35, 10) == (10, 14), "the defect's own rounding, stated explicitly"
     band, _src = GEO.shape_band("bedroom")
     assert band == 1.35, "the premise: a bedroom's own ceiling is 1.35"
-    assert 11 / 8 > band and 11 / 8 <= 1.4 and 10 / 8 <= band, "the drives straddle the two roundings"
-    for w, h, want in ((11, 8, cp_model.INFEASIBLE), (10, 8, None)):
+    # WP-19.1 (30 Nov 2026): 11 x 8 and 10 x 8 became 15 x 11 and 14 x 11. The fixture's block
+    # is 50 x 11 ft now (its porch is outside it), and an 8 ft deep chamber leaves a 3 ft strip
+    # the upper floor cannot fill, so both old drives were refused whatever the pin said. At the
+    # block's full depth 15 x 11 is 1.364 to 1, over 1.35 and under the old rounding's 1.4, and
+    # 14 x 11 is 1.273. The refused drive is also run with the pin unassumed and must be
+    # admitted there, so the refusal is the pin's and not the block's.
+    assert 15 / 11 > band and 15 / 11 <= 1.4 and 14 / 11 <= band, "the drives straddle the two roundings"
+    for w, h, want in ((15, 11, cp_model.INFEASIBLE), (14, 11, None)):
         m, rooms, reqs, _f, _p = _model(_two_storey_fixture())
         _assume_only(m, reqs, {("shape", (1, "chamber"))})
         m.Add(rooms[(1, "chamber")]["w"] == w)
@@ -308,6 +325,12 @@ def test_the_proportion_ceiling_is_stated_to_the_hundredth():
             assert st in (cp_model.OPTIMAL, cp_model.FEASIBLE), (w, h)
         else:
             assert st == want, (w, h)
+            m2, rooms2, reqs2, _f, _p = _model(_two_storey_fixture())
+            _assume_only(m2, reqs2, set())
+            m2.Add(rooms2[(1, "chamber")]["w"] == w)
+            m2.Add(rooms2[(1, "chamber")]["h"] == h)
+            assert _solve(m2)[0] in (cp_model.OPTIMAL, cp_model.FEASIBLE), (
+                f"{w} x {h} is refused with the pin unassumed: the drive is blind")
 
 
 def test_the_tiling_literal_is_exact_and_the_capacity_floor_stands_beneath_it():
@@ -567,13 +590,28 @@ def test_the_ladder_is_core_guided_and_never_releases_a_kind_its_core_does_not_n
     passes = [r for r in rounds if r.startswith(CP.REINSTATE_NOTE_PREFIX)]
     assert len(passes) == 1 and rounds[-1] == passes[0], rounds
     rounds = [r for r in rounds if not r.startswith(CP.REINSTATE_NOTE_PREFIX)]
-    assert len(rounds) >= 3, rounds
+    # WP-19.1 (30 Nov 2026): two rounds, where there were five. The fixture's porch is outside
+    # the block, so the upper floor sizes it and it is 50 x 11 ft where it was 50 x 12. At 11 ft
+    # deep a bedroom of its programme cannot keep its 1.35 band, so the first core names a shape
+    # pin and no wall, and the ladder releases the SHAPE kind first, the highest rank of the
+    # seven, with every lower kind still live. The second core names two walls and the walls
+    # go. Then every type fact holds and nothing else is released. Identical on three runs on
+    # one worker. This is the test's subject in a sharper form than the old fixture gave it:
+    # the rank-order rule this replaced would have released the walls in round 0 on a core that
+    # did not name one. So the premise is that some round released a kind while a LOWER-ranked
+    # kind was still live, and each round is still held to its own core.
+    assert len(rounds) >= 2, rounds
     for note in rounds:
         m = re.search(r"released all (\d+) live (\w+) pin\(s\).*?the conflict core named (\d+) of them", note)
         assert m, note
         assert int(m.group(3)) >= 1, f"a kind the core did not name was released: {note[:120]}"
     released = [re.search(r"live (\w+) pin", n).group(1) for n in rounds]
-    assert released[0] == "wall" and "bearing" in released and "tiling" in released, released
+    rank = {k: i for i, k in enumerate(CP._RANK)}
+    assert any(rank[released[i]] > rank[later] for i in range(len(released))
+               for later in released[i + 1:]), (
+        f"every round released the lowest-ranked live kind ({released}), so this fixture cannot "
+        f"tell a core-guided ladder from a rank-ordered one")
+    assert released[0] == "shape" and "wall" in released, released
     # NOT asserted: that the release order is the rank order. Measured, it is not -- round 1
     # released the bearing (rank 4) on a core that named it and not the tiling (rank 2), and
     # round 2 then released the tiling on a core that did. A core-guided ladder follows the

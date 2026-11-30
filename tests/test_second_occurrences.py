@@ -131,7 +131,7 @@ def test_an_exterior_door_is_seated_clear_of_the_masonry(tidewater, C):
         assert all(hi <= a or lo >= b for a, b in spans), (d["position_ft"], spans)
 
 
-def test_a_door_refusal_says_what_failed_and_names_no_wall_the_room_never_declared():
+def test_a_door_refusal_says_what_failed_and_names_no_wall_the_room_never_declared(C):
     """`bad-05`'s garage declares no exterior wall, and its one boundary wall is shorter than its
     24 ft door. It was refused for "no declared exterior wall of this room has a free run", with
     a `declared_wall` of S."""
@@ -139,6 +139,21 @@ def test_a_door_refusal_says_what_failed_and_names_no_wall_the_room_never_declar
     g = _room(pl, "garage")
     assert not g.get("exterior_walls"), "the premise: the garage declares no exterior wall"
     d = [x for x in g["doors"] if x["to"] == "exterior"][0]
+    # WP-19.1 (30 Nov 2026): driven, because the specimen ran out. With the porch outside the
+    # block this house is re-placed and the garage is drawn 24.67 ft wide where it was 23.63,
+    # so its 24 ft door is seated on the S wall and nothing is refused. The only exterior door
+    # the sixteen shipped plans refuse now is the spec Colonial's garage door, and that garage
+    # declares its walls, which is the other branch. So the same garage is given a door a foot
+    # wider than its own boundary wall and the openings are placed again.
+    assert d.get("wall") == "S" and not d.get("unplaced"), (
+        "the premise: the placement seats the garage door now; if it refuses it again, read "
+        "the refusal off the record and drop this drive", d)
+    pl = _fresh(pl)
+    g = _room(pl, "garage")
+    d = [x for x in g["doors"] if x["to"] == "exterior"][0]
+    d["width_ft"] = round(g["geometry"]["width_ft"] + 1.0, 2)
+    OP.place(pl, C)
+    d = [x for x in _room(pl, "garage")["doors"] if x["to"] == "exterior"][0]
     u = d.get("unplaced") or {}
     assert "shorter than the door" in u.get("reason", ""), u
     assert "declared" not in u.get("reason", "") and "declared_wall" not in u, u
@@ -173,8 +188,20 @@ def test_a_door_on_another_elements_face_is_not_on_the_entrance_front(tidewater,
     assert not any("ENTRANCE face" in u["reason"] for u in said), said
     assert not any("a service door" in u["reason"] for u in th["unplaced"]), th["unplaced"]
     # the control: the porch's door IS on the entrance front, and is what the stoop stands at
-    porch = [d for d in _room(tidewater, "porch")["doors"] if d["to"] == "exterior"][0]
-    assert TH._on_the_entrance_front(tidewater, _room(tidewater, "porch"), porch, "S")
+    # WP-19.1 (30 Nov 2026): the control is the passage's door onto the porch. The porch is
+    # appended outside the block and has no wall, so its own door `to: exterior` is its open
+    # side and is seated nowhere. The front door is the door between the passage and the porch,
+    # seated in the passage's S wall and carrying `outward`, and the stoop is recorded as
+    # descending from the porch that door opens onto.
+    own = [d for d in _room(tidewater, "porch")["doors"] if d["to"] == "exterior"][0]
+    assert own.get("open_side") and not own.get("wall"), (
+        "the premise: the porch's own door is its open side and stands in no wall", own)
+    (porch,) = [d for d in _room(tidewater, "passage")["doors"] if d.get("outward")]
+    assert porch["to"] == "porch" and porch.get("wall") == "S", porch
+    (step,) = th["steps"]
+    assert (step["room"], step["from_room"]) == ("porch", "passage"), step
+    assert step["door_position_ft"] == porch["position_ft"], (step, porch)
+    assert TH._on_the_entrance_front(tidewater, _room(tidewater, "passage"), porch, "S")
     assert not TH._on_the_entrance_front(tidewater, _room(tidewater, "kitchen"), k[0], "S")
 
 
@@ -207,7 +234,14 @@ def test_a_partly_seated_front_window_counts_its_seated_units_and_only_its_refus
     # two, the other two refused by the pier floor (R5) -- a foot apart they fitted, a window's
     # width apart they do not. The window is still PARTLY seated, which is this test's subject,
     # and the count is still the refused units and not the window's whole count.
-    assert fo["declared_but_unplaced"] == want == 2, (fo["declared_but_unplaced"], want)
+    # WP-19.1 (30 Nov 2026): 2 -> 3, and the units are other ones. The porch is outside the
+    # block and this house is re-placed. The living room seats two of its three sashes where it
+    # seated one, so it refuses one unit, and the library, which seated both of its two, is
+    # drawn off the front wall and has both refused whole. Diffed per window against a worktree
+    # of `32de6a2`. The partly seated window is still the living room's, which the premise
+    # above asserts, and the count is still the refused units and not the windows' whole counts.
+    assert [r["id"] for r, _w in partial] == ["living"], partial
+    assert fo["declared_but_unplaced"] == want == 3, (fo["declared_but_unplaced"], want)
 
 
 def test_three_more_readers_take_a_partly_seated_window_by_its_seated_sashes():

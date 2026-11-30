@@ -99,13 +99,24 @@ def test_the_model_and_the_disclosure_round_the_box_the_same_way():
     boxes = CP._element_boxes({0: els}, int(round(fpd["W"] * CP.U)),
                               int(round(fpd["H"] * CP.U)))[0]
     seen = 0
+    per_element = {}
     for e in els:
         want = EL.integer_box(e["x"], e["y"], e["W"], e["H"], CP.U)
         for rid in e["rooms"]:
             if (0, rid) in boxes:
                 seen += 1
+                per_element[e["id"]] = per_element.get(e["id"], 0) + 1
                 assert boxes[(0, rid)] == want, f"{e['id']}: the model rounds its own box a second way"
-    assert seen >= 6, f"the fixture put only {seen} rooms in boxes; it is not exercising this"
+    # WP-19.1 (30 Nov 2026): five rooms, where it was six. The fixture's entry porch is appended
+    # outside the block and is not in the model, so it has no box. The premise is held to the
+    # fixture rather than to a floor: every room that is not the porch is in a box, and each of
+    # the three elements has at least one, so the comparison still crosses every element.
+    in_the_model = [r["id"] for r in plan["levels"][0]["rooms"] if r["type"] != "entry-porch"]
+    assert (0, "porch") not in boxes
+    assert seen == len(in_the_model) == 5, (
+        f"the fixture put {seen} rooms in boxes against {len(in_the_model)} it places; it is "
+        f"not exercising this")
+    assert len(per_element) == len(els) == 3, per_element
 
 
 # --------------------------------------------------------------- the box holds its rooms

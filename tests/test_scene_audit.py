@@ -472,8 +472,19 @@ def test_an_entrance_that_cannot_be_compared_is_not_an_entrance_that_disagrees(s
     # both states one `what` again. `good-02-portico-library-house` seats no exterior door on
     # its entrance front, and it is a real corpus record rather than a fixture: 7 of the 16
     # plans are in this state and 4 in the other.
+    #
+    # WP-19.1 (30 Nov 2026): the specimen is `good-03-parlor-drawing-room-house` now. `good-02`
+    # was in this state because its portico was a room in the block and its door outside was
+    # never seated on the front. The portico is appended outside the block now and the foyer's
+    # door onto it is the front door, seated in the front wall, so `good-02` draws a doorcase
+    # and files nothing (which is the agreement state the loop above already holds). Swept on
+    # the search: three plans still draw no door on their entrance front -- `good-03`,
+    # `good-05` and `good-07` -- and all three state no entry porch and are byte-identical to
+    # the control, where `good-02`, `bad-01` and `bad-05` were in the state too. The premise
+    # is asserted below (`len(case) == 1`), so a specimen that leaves the state fails here.
+    specimen = "good-03-parlor-drawing-room-house"
     s2, _sec2, err = SC._build_from_plan(
-        os.path.join(ROOT, "plans", "reference", "good-02-portico-library-house.json"),
+        os.path.join(ROOT, "plans", "reference", specimen + ".json"),
         engine="heuristic")
     assert not err, err
     ent2 = [n for n in s2["not_modelled"] if n.get("class") == "entrance"]
@@ -488,7 +499,7 @@ def test_an_entrance_that_cannot_be_compared_is_not_an_entrance_that_disagrees(s
     assert not cne2, f"{len(cne2)} agreement rows on a house with no drawn front door"
     case = [n for n in ent2 if n["what"] == "the doorcase"
             and "no door on the entrance front" in n["why"]]
-    assert len(case) == 1, f"good-02: {[(n['what'], n['why'][:60]) for n in ent2]}"
+    assert len(case) == 1, f"{specimen}: {[(n['what'], n['why'][:60]) for n in ent2]}"
     assert not any("apart" in n["why"] for n in ent2), (
         "a house with no drawn front door filed a DISAGREEMENT about it")
 

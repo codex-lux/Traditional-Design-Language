@@ -523,7 +523,26 @@ def test_the_search_draws_fewer_rooms_outside_their_band_than_it_scores_for():
     #
     # A RISE here that is NOT accompanied by a change to `geometry`'s candidate acceptance IS the
     # ranking failing, and that is still what this guard is for.
-    _PIN = (28, 219)
+    # WP-19.1 (30 Nov 2026): (28, 219) -> (30, 203). The total falls by sixteen because the
+    # sixteen entry-porch rooms take no rectangle in the block and are not placed rooms any more.
+    # The count RISES by two, and it is the second cause the message names: something new
+    # constrains the pool before the ranking runs. The room behind a porch is anchored on the
+    # entrance front, and a through room is laid as a strip, so a class of candidate is no longer
+    # generated. WP-11.8's key is untouched. Re-derived per plan against a worktree of the parent
+    # commit `32de6a2`, whose tree this harness reproduces at (28, 219): the five plans with no
+    # entry-porch room are unmoved, and over the other eleven sixteen rooms joined and fourteen
+    # left.
+    #
+    #   joined  spec bed2/dining, tidewater library, bad-01 bedroom2, bad-02 dinette/flex-rm,
+    #           bad-04 upper-hall, bad-05 bedroom2/den/master-suite, bad-07 living/mbedrm,
+    #           good-01 cabana, good-02 guest-bedroom, good-04 gbath/parlor
+    #   left    spec primary/study, tidewater chamber3/drawing, bad-01 laundry/master-bedroom,
+    #           bad-05 bathroom4/mbath/upper-hall, bad-07 dinette, good-01 alcove,
+    #           good-02 library, good-04 enclosed-porch/guest-bedroom
+    #
+    # No porch was among the rooms out of band on the parent, so none of the fall in the total is
+    # a fall in the count. It is a real cost and is not netted off.
+    _PIN = (30, 203)
     assert (out, tot) == _PIN, (
         f"the search draws {out} of {tot} rooms outside their own band against a pinned "
         f"{_PIN[0]} of {_PIN[1]}. An improvement is welcome -- lower it here and say what "

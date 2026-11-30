@@ -56,16 +56,32 @@ def test_solved_fixture_hard_facts_hold_exactly():
         "the solver is softening without proof"
     g = res["best"]["ground"]
     H = res["fpd"]["H"]
-    px, py, pw, ph = g["porch"]
-    assert py == 0, "the entry porch must sit ON the S front (hard, not scored)"
-    kx, ky, kw, kh = g["kitchen"]
-    assert abs((ky + kh) - H) < 0.01, "kitchen's declared N wall is a hard pin"
-    plx, ply, plw, plh = g["parlor"]
-    assert plx == 0 and ply == 0, "parlor's declared S+W corner is a hard pin"
+    # WP-19.1 (30 Nov 2026): re-cut with the fixture. The entry porch is appended outside the
+    # block and is not in the model, so there is no porch rectangle to hold to the front. The
+    # hard entrance fact is stated of the room behind it: the hall the porch doors into stands
+    # on the S front. The fixture's declared walls changed with it (the parlor N and W, the
+    # kitchen W, where they were S and W, and N): with the hall on the front the old three
+    # could not all hold. Each assertion below is the same kind of fact as before, a declared
+    # wall on its boundary and a declared door on a shared wall, on the walls now declared.
+    assert "porch" not in g, "the entry porch took a rectangle in the block"
     hx, hy, hw, hh = g["hall"]
-    touching = (abs(px + pw - hx) < 0.01 or abs(hx + hw - px) < 0.01
-                or abs(py + ph - hy) < 0.01 or abs(hy + hh - py) < 0.01)
-    assert touching, "a declared door is a hard touching constraint"
+    assert hy == 0, "the hall behind the porch must sit ON the S front (hard, not scored)"
+    kx, ky, kw, kh = g["kitchen"]
+    assert kx == 0, "kitchen's declared W wall is a hard pin"
+    plx, ply, plw, plh = g["parlor"]
+    assert plx == 0 and abs((ply + plh) - H) < 0.01, "parlor's declared N+W corner is a hard pin"
+
+    def _share(a, b):
+        ax, ay, aw, ah = a
+        bx, by, bw, bh = b
+        if abs(ax + aw - bx) < 0.01 or abs(bx + bw - ax) < 0.01:
+            return min(ay + ah, by + bh) - max(ay, by)
+        if abs(ay + ah - by) < 0.01 or abs(by + bh - ay) < 0.01:
+            return min(ax + aw, bx + bw) - max(ax, bx)
+        return 0.0
+    for other in ("parlor", "kitchen"):
+        assert _share(g["hall"], g[other]) > 0.01, (
+            f"a declared door is a hard touching constraint: hall and {other} share no wall")
 
 
 def test_footprint_and_rects_agree():

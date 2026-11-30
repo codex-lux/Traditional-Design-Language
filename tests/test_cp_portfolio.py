@@ -283,7 +283,19 @@ def test_a_pass_with_no_time_left_says_so_on_the_record(monkeypatch):
     monkeypatch.setattr(GC, "LINE_GRID", False)
     monkeypatch.setattr(GC.GEO, "BUDGET_SHARE_POLISH", 1.0)
     monkeypatch.setattr(GC.GEO, "BUDGET_SHARE_REINSTATE", 0.0)
-    sv = _placed(GC.solve_cp(_two_storey(), None, time_limit_s=40, candidates=80), 1)
+    # WP-19.1 (30 Nov 2026): driven. `geometry_cp._feasible_fixture` was re-cut in that package
+    # (its porch is outside the block, which is 50 x 11 ft under this massing where it was
+    # 50 x 12), and on the re-cut fixture the ladder releases the shape pins and the walls and
+    # then holds all four type facts, so the premise at the foot of this test had no subject.
+    # Both chambers are declared over the kitchen here, 376 sf of bedroom over a 168 sf room,
+    # which the two cannot both land on: the ladder releases the stacks on a core that names
+    # them, and with no window nothing offers them back. Measured on one worker, three rounds:
+    # shape, wall, stack.
+    plan = _two_storey()
+    upper = {r["id"]: r for r in plan["levels"][1]["rooms"]}
+    assert upper["chamber2"]["stacks_over"] == "kitchen"
+    upper["chamber"]["stacks_over"] = "kitchen"
+    sv = _placed(GC.solve_cp(plan, None, time_limit_s=40, candidates=80), 1)
     assert not [a for a in sv["attempts"] if a[1].startswith("R:")], "the pass ran a restore"
     lines = [r for r in sv["downgrade_rounds"] if r.startswith(GC.REINSTATE_NOTE_PREFIX)]
     assert len(lines) == 1, sv["downgrade_rounds"]

@@ -755,7 +755,16 @@ class TestACompromiseAppearsOnTheDrawingAtItsLocation:
         # six cuts are in the wing, four on the upper floor. Paid for against fatal 10 -> 6 and the
         # hearth fact downgraded -> held on the same record; both halves stated, neither netted.
         # `test_site.py` and `test_geometry.py` carry copies of this number.
-        assert out["geometry_report"]["relaxations"]["count"] == 6
+        # WP-19.1 (30 Nov 2026): 6 -> 1. The porch is appended outside the block and the
+        # passage is laid as a strip from the front wall to the rear, so the block is sliced as
+        # two slabs either side of it and five fewer cuts land off the bay grid. The count was
+        # swept over all sixteen plans on a worktree of the parent `32de6a2` and on this tree:
+        # the five plans with no entry-porch room read the same on both (4, 2, 4, 7, 4), the
+        # meter still reads 1 through 10 across the corpus, and the total goes 86 -> 68. Fewer
+        # is the better direction. It is paid for on this record by a dining room drawn
+        # 9.5 x 12 ft and one new fatal on the front's parity (the package's report, section
+        # III), and neither is netted off here.
+        assert out["geometry_report"]["relaxations"]["count"] == 1
 
     def test_the_renderer_draws_one_mark_per_relaxation(self, geometry_module):
         """P6 and P7 together: the drawing is a render of the data, so the number of marks on

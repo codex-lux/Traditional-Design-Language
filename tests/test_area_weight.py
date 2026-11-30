@@ -94,8 +94,23 @@ def test_a_parti_with_no_weights_behaves_exactly_as_before():
     """Eleven of twenty-one partis state no weights at all, and this ruling must not move them."""
     c, plan, log, parti, rooms = sized("centre-passage-single-pile", "georgian-colonial-american", 2300)
     assert not any(r.get("area_weight") for r in parti["rooms"])
+    # WP-19.1 (30 Nov 2026): the sum is over the rooms inside the block. An entry porch is
+    # appended outside the block now and its area is no longer counted against the brief's
+    # target, so the walled rooms are scaled to 2,300 sf by themselves and the porch keeps the
+    # size its own record gives it. The old sum counted the porch (its class is `threshold`,
+    # not `outdoor`) and reads 2,476 sf on this tree: 2,300 of block and 176 of porch. The
+    # control read 2,300 with the porch inside it. Which rooms are outside is read off each
+    # room record's own `void.within_footprint`, not off the composer.
+    def outside_the_block(r):
+        rec = c.C["rooms"].get(r["type"], {})
+        return (rec.get("function_class") == "outdoor"
+                or (rec.get("void") or {}).get("within_footprint") is False)
+
+    porch = [r for r in rooms.values() if r["type"] == "entry-porch"]
+    assert porch and all(outside_the_block(r) for r in porch), (
+        "premise: this parti has an entry porch and its record puts it outside the block")
     heated = sum(r["width_ft"] * r["length_ft"] for r in rooms.values()
-                 if c.C["rooms"].get(r["type"], {}).get("function_class") != "outdoor")
+                 if not outside_the_block(r))
     assert abs(heated - 2300) / 2300 < 0.02, heated
 
 

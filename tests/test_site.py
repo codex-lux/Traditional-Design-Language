@@ -302,7 +302,19 @@ class TestGeometrySolverHonoursLotWidth:
         # fifteen of sixteen unmoved, corpus total 81 -> 86, the whole movement this record's. Reported
         # rather than netted off against what the same placement buys (fatal 10 -> 6, the hearth HELD).
         # `test_geometry` and `test_measurement_honesty` carry the same quantity and move with it.
-        assert result["geometry_report"]["relaxations"]["count"] == 6
+        #
+        # WP-19.1 (30 Nov 2026): 6 -> 1. The entry porch is appended outside the block, so the
+        # main block is sliced without it (45 x 36.02 ft where it was 45 x 37.24) and the
+        # passage is laid as a strip from the front wall to the rear before the guillotine
+        # runs. Five fewer cuts are taken off the bay line. A count that falls this far is
+        # what a meter going blind looks like, so it was swept over all sixteen plans on the
+        # search against a worktree of the parent `32de6a2`: the five plans with no
+        # entry-porch room are identical (4, 2, 4, 7, 4), the eleven that moved are exactly
+        # the eleven with one, the meter still reads 1 to 10 across the corpus, and three of
+        # the eleven read MORE than before (bad-02 9 -> 10, bad-07 7 -> 9, good-06 2 -> 3).
+        # Corpus total 86 -> 68. Fewer is the better direction. `test_geometry` and
+        # `test_measurement_honesty` carry the same quantity and must move with it.
+        assert result["geometry_report"]["relaxations"]["count"] == 1
 
     def test_lot_too_narrow_for_even_two_bays_errors_honestly(self, geometry_module):
         plan = {

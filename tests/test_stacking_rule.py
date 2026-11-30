@@ -291,7 +291,18 @@ class TestTheRuleWhenItIsOn:
         # Pinning 11 and 65 would assert a difference that no longer exists; pinning `<= 20`
         # would pass on a plan where the rule does nothing. What is asserted is the EQUALITY,
         # with the message saying that a difference in EITHER direction is news.
-        assert off["rooms"] and max(r["short_by_pct"] for r in off["rooms"]) == 11
+        # WP-19.1 (30 Nov 2026): the OFF baseline is another room and another figure, and the
+        # trade is still inert. Measured on a worktree of the parent `32de6a2` and here:
+        #     parent    off [porch 11]     on [porch 11]
+        #     WP-19.1   off [garage 37]    on [garage 37]
+        # The porch is appended outside the block and takes no rectangle from the placer, so it
+        # is no longer a room that can be under its band. The foyer behind it is anchored on
+        # the N front, which re-places this house, and the garage is drawn 128 sf against a
+        # 204 sf floor. WP-19.1's brief records that as a known cost of the package. The rule
+        # ON and the rule OFF still leave the same room short by the same amount, which is what
+        # the equality below asserts. The baseline is named with its room so that a different
+        # room going short is not read as this one.
+        assert [(r["room"], r["short_by_pct"]) for r in off["rooms"]] == [("garage", 37)], off
         assert [(r["room"], r["short_by_pct"]) for r in on["rooms"]] == \
                [(r["room"], r["short_by_pct"]) for r in off["rooms"]], (
             f"the rooms half of the trade is no longer inert: off={off['rooms']} "
@@ -341,9 +352,12 @@ class TestTheRuleWhenItIsOn:
             f"BETTER is the rule becoming affordable again -- restore the `<= 20` ceiling and "
             f"say which layer did it. WORSE is the cost returning. Either way it belongs in "
             f"`oq/the-measurement-that-defaulted-the-stacking-rule-has-inverted`.")
-        assert _off_sf == 4, (
+        # WP-19.1 (30 Nov 2026): 76 sf, from 4. It is the garage's 204 sf floor less the 128 sf
+        # it is drawn at, where it was the porch's 34 less 30. Re-derived on both settings and
+        # on the parent, as the message below asks; see the table above.
+        assert _off_sf == 76, (
             f"the OFF baseline moved to {_off_sf} sf, so the equality above is about a different "
-            f"placement from the one the merge measured -- re-derive both before trusting it")
+            f"placement from the one WP-19.1 measured -- re-derive both before trusting it")
         if _on_sf > _off_sf:
             assert _off_sf < 20, (
                 f"the rule-off state is {_off_sf} sf short as well, so this plan no longer "
