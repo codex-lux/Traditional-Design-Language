@@ -505,8 +505,14 @@ const BASELINE = {
       "· worst {…} ft — each is a joist run that does not land on a bearing wall"],
     ["surfaces/PlanWorkbench.jsx", "disclosure",
       "this critique is of an earlier evaluation — the record has changed; run it again"],
-    ["surfaces/PlanWorkbench.jsx", "voice",
+    // 30 Nov 2026: moved, word for word, into critiqueOf.js, beside the two sentences the panel
+    // now says where the critique did not judge the sheet's placement, or cannot tell
+    ["critiqueOf.js", "voice",
       "each finding row carries its class; a move answers it, or it is the engine's, the critic's own, or the architect's. Nothing here calls the plan good."],
+    ["critiqueOf.js", "disclosure",
+      "this critique judged a fresh placement of the record, not the one the sheet draws: its counts are of that placement, and a row's class is matched by the finding's id. Nothing here calls the plan good."],
+    ["critiqueOf.js", "disclosure",
+      "whether this critique judged the placement the sheet draws cannot be told here: one of the two routes named no placement. Its counts are its own. Nothing here calls the plan good."],
     ["surfaces/PlanWorkbench.jsx", "disclosure",
       "A working sketch is drawn below it because a wall drag asked for the fast search by name and a gesture cannot wait for a proof. It is a sketch, not a drawing, and it may not be exported."],
     ["surfaces/PlanWorkbench.jsx", "voice",

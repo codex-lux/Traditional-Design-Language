@@ -827,19 +827,38 @@ check('relaxations counted', /cut\(s\) off the bay line/i.test(body));
       const p = document.querySelector('[data-panel="critique"]');
       if (!p) return null;
       return { text: p.textContent, classified: +p.getAttribute('data-classified'),
-        findings: +p.getAttribute('data-findings') };
+        findings: +p.getAttribute('data-findings'), of: p.getAttribute('data-critique-of'),
+        own: p.getAttribute('data-critique-findings') };
     });
     check('the critique names every class', !!sums && /by class/i.test(sums.text));
-    // classified (from /api/plan/critique) against the non-info findings shown (from
-    // /api/plan/evaluate): two routes, one placement through the solve cache — a real
-    // cross-check, and zero findings would pass nothing
-    check(`the class counts sum to the findings the sheet shows (${sums?.classified} of ${sums?.findings})`,
-      !!sums && sums.findings > 0 && sums.classified === sums.findings);
-    // ... and the rows CARRY their class, not only the strip its counts (WP-9.4: nothing
-    // asserted the tags, so dropping them from the row left every check green)
-    const tagged = await page.locator('[data-class-tag]').count();
-    check(`every classified finding row carries its class tag (${tagged} of ${sums?.classified})`,
-      !!sums && tagged === sums.classified);
+    /* CORRECTED 30 Nov 2026. This compared the critique's class counts (from /api/plan/critique)
+       with the non-info findings the sheet shows (from /api/plan/evaluate) on the comment's word
+       that the solve cache made them one placement. They need not be: the bench posts the
+       declared record and the critique places it again, an undecided CP answer is not cached,
+       and an explicit solve runs corrective rounds the critique does not. CI read 81 against 79
+       on 86fd925, and the panel was presenting another house's counts beside the sheet without
+       saying so -- a defect on the page, not in the instrument. Both routes now name the
+       placement they judged (`rooms_digest`) and the panel says which it is (critiqueOf.js). */
+    // on EVERY run: the critique classes every finding of its own check (one route, one house)
+    const own = sums && sums.own !== '' && sums.own != null ? +sums.own : null;
+    check(`the class counts sum to the critique's own findings (${sums?.classified} of ${own})`,
+      !!sums && own != null && own > 0 && sums.classified === own);
+    if (sums?.of === 'same') {
+      // one placement: the critique and the sheet must agree, and every row carry its class
+      // (WP-9.4: nothing asserted the tags, so dropping them from the row left every check green)
+      check(`the class counts sum to the findings the sheet shows (${sums.classified} of ${sums.findings})`,
+        sums.findings > 0 && sums.classified === sums.findings);
+      const tagged = await page.locator('[data-class-tag]').count();
+      check(`every classified finding row carries its class tag (${tagged} of ${sums.classified})`,
+        tagged === sums.classified);
+    } else if (sums?.of === 'other') {
+      // two placements: the panel must say its counts are not the sheet's
+      check('a critique of another placement says so beside its counts',
+        /not the one the sheet draws/.test(sums.text));
+    } else {
+      unjudged.push('the class counts sum to the findings the sheet shows — the panel cannot '
+        + `tell whether the critique judged the sheet's placement (data-critique-of: ${sums?.of})`);
+    }
     const drawn = await page.locator('[data-layer="drawn"]').count();
     if (!drawn) {
       check('every drawn finding carries the engine that placed it — COULD NOT EVALUATE '

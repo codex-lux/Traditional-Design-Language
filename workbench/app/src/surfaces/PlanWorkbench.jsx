@@ -5,6 +5,7 @@
    derived keys. Unjudged is not passed: the could-not-evaluate panel draws from three
    kept-distinct sources and is styled as neither verdict. */
 import React from 'react';
+import { critiqueOf, ownFindings, OF_WORDS } from '../critiqueOf.js';
 import { api, jobEvents } from '../api/client.js';
 import { useStyles } from '../api/useStyles.js';
 import { planDoc, mutations } from '../state/planDoc.js';
@@ -241,8 +242,8 @@ export function PlanWorkbench({ onCite, selection, lastEval, setLastEval, go }) 
   /* WP-9.3: the analyst, on demand. Not per edit: evaluate is this server's bound (the
      infrastructure audit), and a classification is asked for the way a proof is. `auto`
      rather than the last evaluation's engine: the route accepts heuristic|cp|auto and the
-     placement reports cp-sat, and the solve cache makes the critique's placement the
-     sheet's when both asked for auto at the same candidate count. */
+     placement reports cp-sat. This said the solve cache made the critique's placement the
+     sheet's; it need not (critiqueOf.js), and the panel now says which it judged. */
   const runCritique = React.useCallback(() => {
     const forSeq = appliedSeqRef.current;
     setCritiquing(true);
@@ -252,6 +253,8 @@ export function PlanWorkbench({ onCite, selection, lastEval, setLastEval, go }) 
         forSeq, byId: classesById(res.assessment), counts: res.counts_by_class || {},
         engine: res.engine?.ran, key: res.key,
         couldNot: res.could_not_evaluate?.findings?.length || 0,
+        rooms: res.rooms_digest || null,
+        own: ownFindings(res.check_summary?.counts),
       }))
       .catch((e) => setReviseError('critique: ' + (e.body?.detail?.error || e.message || 'failed')))
       .finally(() => setCritiquing(false));
@@ -915,9 +918,12 @@ export function PlanWorkbench({ onCite, selection, lastEval, setLastEval, go }) 
           )}
           {/* WP-9.3: the analyst's summary. DISPLAY ONLY -- a clickable class filter would be
               per-surface filter state, which lives in the URL or not at all. data-classified
-              and data-findings are two routes' counts of one placement, for the walk. */}
+              and data-findings are two routes' counts, for the walk; data-critique-of says whether
+              the two routes judged one placement (critiqueOf.js), and only then may they agree. */}
           {assessment && (
             <div data-panel="critique" data-classified={classified} data-findings={nonInfo}
+              data-critique-of={critiqueOf(assessment.rooms, placement?.rooms_digest)}
+              data-critique-findings={assessment.own ?? ''}
               style={{ maxWidth: 1000, border: '1px solid var(--border-hairline)',
                 borderLeft: `3px solid ${assessmentStale ? 'var(--border-hairline)' : 'var(--gilt-deep)'}`,
                 padding: '10px 14px', margin: '0 0 14px', opacity: assessmentStale ? 0.7 : 1 }}>
@@ -937,7 +943,7 @@ export function PlanWorkbench({ onCite, selection, lastEval, setLastEval, go }) 
               <p style={{ font: 'var(--type-data-s)', color: assessmentStale ? 'var(--sev-serious)' : 'var(--text-secondary)', margin: '8px 0 0' }}>
                 {assessmentStale
                   ? 'this critique is of an earlier evaluation — the record has changed; run it again'
-                  : 'each finding row carries its class; a move answers it, or it is the engine\'s, the critic\'s own, or the architect\'s. Nothing here calls the plan good.'}
+                  : OF_WORDS[critiqueOf(assessment.rooms, placement?.rooms_digest)]}
               </p>
             </div>
           )}

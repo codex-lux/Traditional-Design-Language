@@ -2118,6 +2118,32 @@ def place_plan(plan, parti=None, candidates=250, svg_path=None, engine="auto"):
     return placement_summary(out)
 
 
+def rooms_digest(record):
+    """A short fingerprint of WHERE a placed record's rooms are: level, id and rectangle, nothing
+    else. Both the evaluate route (through `placement_summary`) and the critique route publish it,
+    so the bench can tell whether the critique judged the placement the sheet draws.
+
+    It exists because that was assumed and stopped being true (30 Nov 2026). The bench posts the
+    DECLARED record to the critique, which places it again; the panel's comment said the solve
+    cache made that placement the sheet's. Since Phase 17 an undecided CP answer is not cached, and
+    since WP-13.9 an explicit solve runs corrective rounds the critique does not, so the two can be
+    two houses -- CI's walk read a critique of 81 findings beside a sheet of 79. None where no room
+    is placed: an unplaced record has no placement to compare."""
+    import hashlib
+    rows = []
+    for lv in (record or {}).get("levels") or []:
+        for r in lv.get("rooms") or []:
+            g = r.get("geometry") if isinstance(r, dict) else None
+            if isinstance(g, dict) and "x_ft" in g:
+                rows.append([lv.get("index"), r.get("id")]
+                            + [round(float(g.get(k) or 0.0), 3)
+                               for k in ("x_ft", "y_ft", "width_ft", "depth_ft")])
+    if not rows:
+        return None
+    rows.sort(key=lambda x: json.dumps(x))
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()[:16]
+
+
 def placement_summary(out):
     """The placement payload, projected off a SOLVED record (WP-9.1 split this out of
     place_plan so workbench/server/evaluate.py can solve the full record ONCE, judge THAT
@@ -2130,6 +2156,7 @@ def placement_summary(out):
     # it already held. The stair and the fixture layout are here for the same reason: they
     # are placement facts, and there is nowhere else for a reader to get them.
     return {"footprint": out["footprint"], "geometry_report": out["geometry_report"],
+            "rooms_digest": rooms_digest(out),
             # WP-11.1: what this placement GAVE UP, computed once in build/disclosures.py and
             # rendered by both surfaces -- the printed plate draws these lines and the bench
             # shows the same list, so the two cannot drift the way the citation grammar's three
@@ -2241,6 +2268,8 @@ def critique_plan(plan, engine="auto", candidates=250, place=True, parti=None,
     res = CR.critique(plan, engine=engine, candidates=candidates, parti=parti, place=bool(place),
                       trusted_placement=trusted_placement is True)
     out = {k: v for k, v in res.items() if k not in ("plan", "check")}
+    # which placement was judged, in the evaluate route's own spelling (`rooms_digest` above)
+    out["rooms_digest"] = rooms_digest(res.get("plan")) if place else None
     if bounded:
         out["bounded"] = bounded
     out["check_summary"] = {k: res["check"].get(k) for k in
