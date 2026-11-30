@@ -88,6 +88,21 @@ named dimension. Eight were found this way in WP-4.6; that is OQ 48. Useful whil
 
 ## Where the work stands (30 Nov 2026)
 
+**PHASE 19 -- THE HOUSE A FLUENT READER ACCEPTS -- IS PLANNED AND NOTHING IS BUILT (30 Nov 2026).**
+Lucas read a composed Georgian Revival sheet and circled a stair with no landing and no upper
+plate, a portico enclosed in the block beside a passage running along the long axis, a wall meeting
+a doorway, and furniture set without circulation. Read `PLAN-OF-ACTION.md`'s Phase 19 section
+before touching `openings.stair_pass`, `openings._place_interior`, `furniture.arrange_room`, a
+porch's placement or a parti's schema.
+- **Three rulings, asked as three questions and answered as one act, all as recommended:**
+  - a parti gains an authored, editorial arrangement grid quoting its own exemplars;
+  - the phase's gate rows are pinned in `tests/fixtures/known_red.json` when written, which amends
+    "the list may only shrink" for those rows, once;
+  - furniture is arranged as groups with clear routes, and fewer drawn pieces is accepted. This
+    re-rules WP-13.6's refusal of clearance as a prohibition.
+- **The wall-in-the-doorway cause is a hypothesis.** The house was not re-run. WP-19.0 reproduces
+  it and writes the gate before anything is fixed.
+
 **CI'S KNOWN REDS ARE PINNED BY NAME, AND TWO STANDING RULINGS WERE REVERSED TO DO IT (30 Nov
 2026).** Lucas asked why so many CI checks fail and then: *"proceed with what would make CI green
 and ask me any questions directly as needed"*. Three questions were put to him as one act and

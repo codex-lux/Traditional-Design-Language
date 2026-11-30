@@ -30,3 +30,11 @@ drawn beside every candidate would be a second answer to the question the placer
 The parti record page (`#/parti/<id>`, WP-14.23) states the topology as a table: rooms, doors and
 declared walls. No diagram is drawn. This follows ruling default 5 in
 `docs/prd/phase-14-tranche-2.md` §0.3.
+
+## Ruled in part, 30 Nov 2026
+
+Lucas ruled option 3 for the PLACER, in Phase 19 (`PLAN-OF-ACTION.md`, ruling R1): a parti gains a
+stated schematic arrangement, authored, marked editorial, and quoting the parti's own exemplars.
+Nothing is built yet, and the entry stays open until WP-19.2 lands. The ruling was asked about the
+placer; whether the record pages then draw that arrangement as a diagram was not asked.
+
