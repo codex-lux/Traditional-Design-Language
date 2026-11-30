@@ -1,5 +1,5 @@
 {
-  "ruled": "Lucas, 30 Nov 2026. Asked whether CI should stay red on the Phase 13 coherence gate until the placer holds the type's facts (the 15 Sep ruling: no xfail, no known-failures list), or pin today's failing rows so CI is green and only a NEW failing row turns it red, he chose to pin. This REVERSES the 15 Sep ruling for these rows. Phase 19, R2 (Lucas, 30 Nov 2026): the at-a-glance gate rows are pinned when written, so the list grows by those rows once.",
+  "ruled": "Lucas, 30 Nov 2026. Asked whether CI should stay red on the Phase 13 coherence gate until the placer holds the type's facts (the 15 Sep ruling: no xfail, no known-failures list), or pin today's failing rows so CI is green and only a NEW failing row turns it red, he chose to pin. This REVERSES the 15 Sep ruling for these rows. Phase 19, R2 (Lucas, 30 Nov 2026): the at-a-glance gate rows are pinned when written, so the list grows by those rows once. AMENDED TWICE MORE ON 30 NOV 2026, AT WP-19.1, EACH BY A DIRECT QUESTION: \"Fix four, pin one\" (one elevation row), and \"Pin all four\" (four rows that are costs of putting the porch outside the block, each naming the package that removes it).",
   "how": "tests/conftest.py reads this list. A pinned row that fails is reported as XFAIL with its reason, never as a pass; a pinned row that passes is named in the summary so it can be removed. Any test NOT listed fails the build as before. Search-engine rows are pinned exactly as they fail today, because the search is deterministic; prover rows are pinned for the seven type facts the placer is known not to hold, because CP-SAT under a wall clock passes and fails the same row on different runs.",
   "rows": [
     {
@@ -188,9 +188,29 @@
       "why": "no route between a room's doors is modelled. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
     },
     {
-      "id": "tests/test_sheet_coherence.py::test_declared_stacks_land_by_containment[candidate-heuristic]",
+      "id": "tests/test_sheet_coherence.py::test_the_elevations_openings_are_the_plans_placed_openings[candidate-heuristic]",
       "kind": "gate-search",
-      "why": "the placer does not hold the record's declared stacks (the landing over the stair, the upper passage). The search is deterministic: this row fails on every run."
+      "why": "the elevation draws the main block's face and not the dependency's openings (oq/the-elevation-draws-the-main-blocks-face-and-not-the-buildings). Since WP-19.1 the composer's candidate on the search is the double pile with an east wing, whose wing openings are not on the main block's face. Pinned on Lucas's answer of 30 Nov 2026 to a direct question: \"Fix four, pin one\". The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_element_awareness.py::TestTheFlankIsStatedRatherThanSearchedFor::test_THE_SHIPPED_RECORD_DRAWS_ITS_PANTRY_AT_ITS_DECLARED_SIZE_ON_THE_BAND",
+      "kind": "wp-19.1-cost",
+      "why": "on the search the shipped Tidewater butler's pantry shares 2.0 ft with the hyphen where its door needs 3.5: a pantry centred on the hyphen's band needs a room on each side and one behind it, and the slab beside a centred through passage holds three rooms. WP-19.2 states the arrangement. Pinned on Lucas's answer of 30 Nov 2026 to a direct question about four costs of WP-19.1: \"Pin all four\". The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_openings.py::test_the_passage_takes_its_rear_door",
+      "kind": "wp-19.1-cost",
+      "why": "on the prover the centre passage stops short of the rear on some runs, and its rear door is then refused by name (oq/the-prover-draws-a-centre-passage-that-does-not-go-through). Measured alone: 3 of 7 solves stopped short. WP-19.2 states the arrangement. Pinned on Lucas's answer of 30 Nov 2026 to a direct question about four costs of WP-19.1: \"Pin all four\"."
+    },
+    {
+      "id": "tests/test_furniture_drawn.py::test_drawn_furniture_shortfalls_are_ratcheted",
+      "kind": "wp-19.1-cost",
+      "why": "furniture that does not fit its drawn room rose in walled rooms when 11 houses were re-placed with the porch outside: 72 to 85 on the long axis at the second whole build. The ceiling is not raised. WP-19.5 arranges furniture as groups with routes. Pinned on Lucas's answer of 30 Nov 2026 to a direct question about four costs of WP-19.1: \"Pin all four\". The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_a_clear_route_joins_every_pair_of_a_rooms_doors[candidate-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "furniture blocks the 3 ft route between a room's doors on the composer's candidate on the search, as it already does on both prover sheets. WP-19.5. Pinned on Lucas's answer of 30 Nov 2026 to a direct question about four costs of WP-19.1: \"Pin all four\". The search is deterministic: this row fails on every run."
     }
   ]
 }

@@ -6197,6 +6197,15 @@ act: *"Fix four, pin one (Recommended)"*. So the opening seater's change is pull
 WP-19.4 into WP-19.1, and the one elevation row is pinned with its cause
 (`oq/the-elevation-draws-the-main-blocks-face-and-not-the-buildings`).
 
+**Asked and answered a second time at WP-19.1, 30 Nov 2026.** Four existing tests were red as
+direct costs of the finished package: the Tidewater pantry's door through the hyphen (2 ft of
+shared wall where it needs 3.5), the prover's passage stopping short of the rear on some runs,
+furniture that does not fit its drawn room (72 to 85 on the long axis in walled rooms), and the
+route gate row on the composer's candidate on the search. Three options were put: pin all four,
+leave them red, or keep the pantry door by giving up the centred passage on that record. His
+answer, as a separate act: *"Pin all four (Recommended)"*. Each pin names the package that removes
+it: WP-19.2 for the first two, WP-19.5 for the other two.
+
 | WP | Package | Status |
 |---|---|---|
 | 19.0 | **Reproduce and gate.** Re-run the house Lucas read; confirm or refute the doorway hypothesis and the passage mechanism on it. Write the at-a-glance rows red, on both engines: no wall end within a jamb's width of an opening; a stair has a landing at each end and is drawn on the level it arrives at; no porch inside the block where the kit states a projecting one; the through-axis room spans the pile; no furniture inside another piece's clearance; a clear route between every pair of a room's doors. Pin them (R2) | **COMPLETE (30 Nov 2026).** Six rows on the gate's four sheets and a seventh on a frozen prover compose; 18 ids pinned at introduction. The doorway hypothesis is refuted and its real form measured. Lucas ruled a fresh compose of the stock brief may stand for the house he read. Report: `docs/reports/wp-19.0-the-sheet-read-at-a-glance.md` |

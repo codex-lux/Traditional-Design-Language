@@ -149,6 +149,11 @@ THE FRONT WALL TO THE REAR (30 Nov 2026).** Read
   another room stands against (`openings.adjoining_spans`), which WP-19.4 had planned. The frozen
   prover house's kitchen door is refused by name, citing the mudroom. The one elevation row was
   pinned on that answer and unpinned again when it passed.
+- **Asked and answered again when the package was built: pin all four.** Four existing tests were
+  red as its direct costs: the pantry's door through the hyphen, the prover's passage stopping
+  short of the rear on some runs, furniture that does not fit its drawn room (72 to 85 on the long
+  axis in walled rooms), and the route gate row on the composer's candidate on the search. Each
+  pin names the package that removes it. `known_red.json` names 42 ids.
 BUILD-LINE-PLACEHOLDER
 
 **PHASE 19 -- THE HOUSE A FLUENT READER ACCEPTS -- IS OPEN: WP-19.0 AND WP-19.1 ARE BUILT (30 Nov
