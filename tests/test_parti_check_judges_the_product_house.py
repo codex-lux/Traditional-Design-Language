@@ -121,11 +121,26 @@ def test_only_a_fatal_unjudged_fault_counts():
 
 
 def test_a_fatal_finding_is_still_an_error_of_the_parti_and_counts_as_one():
-    fatal = {"severity": "fatal", "layer": "fault", "rule": "even-bay-front", "room": None,
+    # A fault nobody pinned. This test drove the side hall's own `even-bay-front` until 30 Nov
+    # 2026, when Lucas ruled that exact failure pinned known red (check_partis.KNOWN_RED); its
+    # subject is that a fatal is an error of the parti, which the pin must not change for any
+    # other fault, so it is driven on one the pin does not name.
+    fatal = {"severity": "fatal", "layer": "fault", "rule": "a-fault-nobody-pinned", "room": None,
              "statement": "The Front With No Centre: 1 against between 3 and 7."}
     rep, counts, unjudged = _run({"side-hall-townhouse": ([fatal], [])})
     assert counts["side-hall-townhouse"] == 1 and unjudged["side-hall-townhouse"] == {}
     assert any("FATAL against its own style" in m for _w, m in rep.errors), rep.errors
+
+
+def test_the_pinned_fatal_is_counted_reported_under_known_red_and_not_an_error():
+    """The pinned one is still counted against the parti and still printed, under its own
+    heading: a pin moves a failure, it does not pass it."""
+    fatal = {"severity": "fatal", "layer": "fault", "rule": "even-bay-front", "room": None,
+             "statement": "The Front With No Centre: 1 against between 3 and 7."}
+    rep, counts, _unjudged = _run({"side-hall-townhouse": ([fatal], [])})
+    assert counts["side-hall-townhouse"] == 1
+    assert not any("FATAL against its own style" in m for _w, m in rep.errors), rep.errors
+    assert any("FATAL against its own style" in m for _w, m, _y in rep.known), rep.known
 
 
 # ---------------------------------------------------------------- the shipped catalogue, run for real
