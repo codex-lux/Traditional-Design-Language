@@ -101,14 +101,18 @@ porch's placement or a parti's schema.
   - furniture is arranged as groups with clear routes, and fewer drawn pieces is accepted. This
     re-rules WP-13.6's refusal of clearance as a prohibition.
 - **WP-19.0 is part-built: six at-a-glance rows in `tests/test_sheet_coherence.py`.** On their
-  first whole run 17 of 24 are red, and those 17 are pinned by id (`known_red.json` names 43 ids).
+  first whole run 17 of 24 are red, and those 17 are pinned by id.
   - Red on all four sheets: the stair, the enclosed porch and the loose furniture. The passage row
     is red on three, and the route row on both prover sheets.
   - The outward-opening row and the search engine's route rows pass, so each is driven by a
     hand-built record.
-- **The wall-thickness hypothesis for the doorway is refuted.** 0 of 214 interior doors have a wall
-  body in their clear zone. One search-engine compose of the stock brief seated 4 of 32 outward
-  openings on a wall an adjoining wing stands against. That is not yet seen on the prover.
+- **The wall in the doorway is an outward opening seated against an adjoining wing.** The
+  wall-thickness hypothesis is refuted: 0 of 214 interior doors have a wall body in their clear zone.
+  - A prover compose of the stock brief returned the native double pile first and not refused. Its
+    kitchen's outside door opens onto the mudroom, whose wall ends inside the door's width.
+  - 4 of its 28 outward openings face another room. A search-engine compose read 4 of 32.
+  - That placement is frozen as `tests/fixtures/phase19/double-pile-prover.json` and one pinned row
+    reads it. `known_red.json` names 44 ids.
 - **`ortools` was not installed in the container the work began in**, so the first compose and the
   first run of the rows were the search engine's. Check `import ortools` before reading an `auto`
   result as the prover's.

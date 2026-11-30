@@ -216,6 +216,11 @@
       "id": "tests/test_sheet_coherence.py::test_a_clear_route_joins_every_pair_of_a_rooms_doors[candidate-cp]",
       "kind": "phase-19-gate",
       "why": "no route between a room's doors is modelled. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_composed_double_pile_seats_no_outward_opening_against_another_room",
+      "kind": "phase-19-gate",
+      "why": "an outward door or window is seated on a wall an adjoining wing stands against: 4 of 28 on the frozen prover placement, the kitchen's outside door among them. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). The fixture is frozen, so this row fails on every run."
     }
   ]
 }

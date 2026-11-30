@@ -1,0 +1,5600 @@
+{
+ "adjacencies": [
+  {
+   "a": "stair",
+   "b": "landing",
+   "relation": "below"
+  },
+  {
+   "a": "landing",
+   "b": "stair",
+   "relation": "above"
+  },
+  {
+   "a": "primarybath",
+   "b": "hallbath",
+   "relation": "shared-wall"
+  }
+ ],
+ "appendages": {
+  "note": "No at-grade appendage on this plan.",
+  "placed": [],
+  "rules": [
+   {
+    "basis": "rooms/terrace.json adjacency.should_adjoin[breakfast-room].why: \"The summer extension of the informal eating room, and the reason for a door.\" The record makes the door the relation, so the door is what says which room the terrace is appended to.",
+    "grade": "reading",
+    "id": "ap-hangs-on-the-room-it-opens-to",
+    "statement": "An at-grade appendage hangs on a room it declares a door to, and on no other. Where it declares none, it is not placed."
+   },
+   {
+    "basis": "rooms/terrace.json void.note: \"is appended at grade, and the building would be the same shape without it.\" Appended at grade is a relation to ONE face of the house, and `exterior_walls` is the only field on the record that names faces.",
+    "grade": "reading",
+    "id": "ap-the-face-both-readings-admit",
+    "statement": "The face is a wall the appendage declares exterior whose opposite it does not, intersected with the faces the placement put on the outside of the served room's own massing element. Unique, or UNJUDGED."
+   },
+   {
+    "basis": "rooms/terrace.json dimensions.critical_dimension: \"Depth. A terrace under 10 ft cannot hold a table and a passage behind the chairs\" -- the record names depth as the dimension that matters, and its own bands put width_ft [10, 30] against length_ft [12, 40].",
+    "grade": "reading",
+    "id": "ap-the-record-says-which-is-depth",
+    "statement": "`width_ft` is the depth measured out from the wall and `length_ft` is the run along it; the run is clamped to the element's face and the clamp is disclosed."
+   }
+  ],
+  "unplaced": []
+ },
+ "context": {
+  "budget_tier": "custom",
+  "climate_zone": "3A",
+  "entrance_faces": "S",
+  "garage_bays": 2,
+  "jurisdiction": "IRC model text, advisory",
+  "lot_width_ft": 120
+ },
+ "declared": {
+  "construction_type": "solid-masonry-two-wythe",
+  "shutter": "none"
+ },
+ "flank_laying": "rear",
+ "footprint": {
+  "area_sf": 1710,
+  "bay_module_ft": 9,
+  "bays": 5,
+  "blocks": [
+   {
+    "area_sf": 1710,
+    "depth_ft": 38.0,
+    "id": "main",
+    "role": "main",
+    "width_ft": 45.0,
+    "x_ft": 0.0,
+    "y_ft": 0.0
+   },
+   {
+    "area_sf": 80,
+    "attached_to": "main",
+    "depth_ft": 16.0,
+    "id": "service-hyphen",
+    "note": "stands against the main block's rear wall: the one range on a flank does not sit on the entrance elevation (groupings/dependency-and-hyphen.json)",
+    "role": "hyphen",
+    "width_ft": 5.0,
+    "x_ft": 45.0,
+    "y_ft": 20.0
+   },
+   {
+    "area_sf": 420,
+    "attached_to": "main",
+    "depth_ft": 20.0,
+    "id": "service",
+    "note": "stands against the main block's rear wall: the one range on a flank does not sit on the entrance elevation (groupings/dependency-and-hyphen.json); its box is the smallest the prover found in which its own rooms tile inside their bands with their doors; it is off the bay module and does not grow with the house",
+    "role": "dependency",
+    "width_ft": 21.0,
+    "x_ft": 50.0,
+    "y_ft": 18.0
+   },
+   {
+    "area_sf": 84,
+    "attached_to": "service",
+    "depth_ft": 12.0,
+    "id": "garage-hyphen",
+    "note": "stands against the main block's rear wall: the one range on a flank does not sit on the entrance elevation (groupings/dependency-and-hyphen.json)",
+    "role": "hyphen",
+    "width_ft": 7.0,
+    "x_ft": 71.0,
+    "y_ft": 22.0
+   },
+   {
+    "area_sf": 440,
+    "attached_to": "service",
+    "depth_ft": 20.0,
+    "id": "garage",
+    "note": "stands against the main block's rear wall: the one range on a flank does not sit on the entrance elevation (groupings/dependency-and-hyphen.json)",
+    "role": "dependency",
+    "width_ft": 22.0,
+    "x_ft": 78.0,
+    "y_ft": 18.0
+   }
+  ],
+  "depth_ft": 38.0,
+  "lot_usable_width_ft": 120,
+  "slack_sf": 6,
+  "wall": {
+   "bearing": "load-bearing-masonry",
+   "bearing_interior_in": 11.0,
+   "construction_type": "solid-masonry-two-wythe",
+   "exterior_in": 15.5,
+   "note": null,
+   "partition_in": 4.5
+  },
+  "width_ft": 45
+ },
+ "geometry_report": {
+  "bay_module": {
+   "ft": 9,
+   "note": "The bay module the footprint, the bay grid and the bearing walls are laid on. `stated_by` names the parti that states it; null means no parti states a module and this is the placer's own default.",
+   "stated_by": "centre-passage-double-pile"
+  },
+  "bays_grown": [],
+  "ground_score": 391.4,
+  "lot": {
+   "built_extent_ft": 100.0,
+   "flanking_ft": 55.0,
+   "main_block_ft": 45,
+   "note": "The built extent is 100.0 ft (45.0 ft of main block and 55.0 ft of flanking element(s) and hyphen(s)) within 120.0 ft of usable lot width.",
+   "over_ft": 0.0,
+   "usable_width_ft": 120
+  },
+  "lot_capped": false,
+  "lot_extent": {
+   "built_extent_width_ft": 100.0,
+   "elements": 5,
+   "fits_lot": true,
+   "lot_usable_width_ft": 120,
+   "note": "The built extent is the union of the massing elements' widths, gap excluded -- open ground between two detached elements is not the building. `lot_capped` beside this reports only that the MAIN block's bay count was reduced, which is a different question.",
+   "union_bbox_ft": [
+    0.0,
+    0.0,
+    100.0,
+    38.0
+   ]
+  },
+  "multi_element": {
+   "built_extent_width_ft": 100.0,
+   "element_capacity": [
+    {
+     "coverage_needed_stated": 0.997,
+     "fits_on_the_proving_grid": null,
+     "fits_stated": true,
+     "grid_box_sf": null,
+     "grid_unjudged_because": "the proving engine snaps the footprint integral before it builds elements, so the rounded box is not one it ever works in",
+     "id": "main",
+     "role": "main",
+     "rooms": 7,
+     "rooms_declared_sf": 1704.1,
+     "stated_box_sf": 1710.0
+    },
+    {
+     "coverage_needed_on_the_proving_grid": 0.944,
+     "coverage_needed_stated": 0.944,
+     "fits_on_the_proving_grid": true,
+     "fits_stated": true,
+     "grid_box_sf": 80.0,
+     "id": "service-hyphen",
+     "role": "hyphen",
+     "rooms": 1,
+     "rooms_declared_sf": 75.5,
+     "stated_box_sf": 80.0
+    },
+    {
+     "coverage_needed_on_the_proving_grid": 0.83,
+     "coverage_needed_stated": 0.83,
+     "fits_on_the_proving_grid": true,
+     "fits_stated": true,
+     "grid_box_sf": 420.0,
+     "id": "service",
+     "role": "dependency",
+     "rooms": 4,
+     "rooms_declared_sf": 348.4,
+     "stated_box_sf": 420.0
+    },
+    {
+     "coverage_needed_on_the_proving_grid": 0.925,
+     "coverage_needed_stated": 0.925,
+     "fits_on_the_proving_grid": true,
+     "fits_stated": true,
+     "grid_box_sf": 84.0,
+     "id": "garage-hyphen",
+     "role": "hyphen",
+     "rooms": 1,
+     "rooms_declared_sf": 77.7,
+     "stated_box_sf": 84.0
+    },
+    {
+     "coverage_needed_on_the_proving_grid": 1.0,
+     "coverage_needed_stated": 1.0,
+     "fits_on_the_proving_grid": true,
+     "fits_stated": true,
+     "grid_box_sf": 440.0,
+     "id": "garage",
+     "role": "dependency",
+     "rooms": 1,
+     "rooms_declared_sf": 440.0,
+     "stated_box_sf": 440.0
+    }
+   ],
+   "elements": 5,
+   "not_element_aware": [],
+   "note": "This placement has more than one massing element. Every layer below the placer that used to read footprint.width_ft/depth_ft as the whole building now reads the room's own element (WP-11.6): openings, structure, vertical_score, the lot cap, plan_check's drawn layer and export_ifc's slabs -- and `engine=\"cp\"` places each element in its own rectangle rather than refusing the plan, so the engine that PROVES is available here. TWO THINGS ARE STILL TRUE and neither is a layer: the roof is derived for the main block alone, with no stated ridge relation per element; and the abutment between two adjacent elements is nobody's rule -- a door across a gap is refused with its reason on both engines, which is not the same as knowing when two elements ought to touch.",
+   "union_bbox_ft": [
+    0.0,
+    0.0,
+    100.0,
+    38.0
+   ]
+  },
+  "over_band": {
+   "count": 6,
+   "declared_over_ceiling": 5,
+   "note": "Rooms placed above the ceiling of their own catalogue band. This is REPORTED and deliberately not charged: the slicer tiles the footprint exactly, so an over-band charge is an under-band charge plus a constant (measured: three formulations, not one room changed size), and `level_score` already bills area error symmetrically. Where `declared_over_ceiling` is true the room was over its ceiling AS DECLARED and the placement is not the author of it. See over_band()'s own docstring for the identity and the measurements.",
+   "rooms": [
+    {
+     "band_ceiling_sf": 24,
+     "declared_over_ceiling": true,
+     "name": "Closet 2",
+     "over_by_pct": 50,
+     "placed_sf": 36,
+     "room": "chambercl1",
+     "type": "closet"
+    },
+    {
+     "band_ceiling_sf": 24,
+     "declared_over_ceiling": true,
+     "name": "Closet 4",
+     "over_by_pct": 46,
+     "placed_sf": 35,
+     "room": "chambercl3",
+     "type": "closet"
+    },
+    {
+     "band_ceiling_sf": 60,
+     "declared_over_ceiling": false,
+     "name": "Stair Landing",
+     "over_by_pct": 30,
+     "placed_sf": 78,
+     "room": "landing",
+     "type": "landing"
+    },
+    {
+     "band_ceiling_sf": 24,
+     "declared_over_ceiling": true,
+     "name": "Closet 3",
+     "over_by_pct": 25,
+     "placed_sf": 30,
+     "room": "chambercl2",
+     "type": "closet"
+    },
+    {
+     "band_ceiling_sf": 90,
+     "declared_over_ceiling": true,
+     "name": "Butler's Pantry",
+     "over_by_pct": 20,
+     "placed_sf": 108,
+     "room": "butlers",
+     "type": "butlers-pantry"
+    },
+    {
+     "band_ceiling_sf": 120,
+     "declared_over_ceiling": true,
+     "name": "Dressing Room",
+     "over_by_pct": 13,
+     "placed_sf": 136,
+     "room": "dressing",
+     "type": "walk-in-closet"
+    }
+   ]
+  },
+  "reading": "The score is a DEMERIT TOTAL: lower is better, no ceiling, and the best placement is the smallest number. It is not the candidate score compose.py publishes, which is out of 100 and runs the other way. Ground and upper were solved together and scored as a pair, so an upper layout that would score LOWER alone is rejected when it leaves walls unsupported.",
+  "refused": null,
+  "relaxations": {
+   "count": 7,
+   "marks": [
+    {
+     "at_ft": 54.0,
+     "axis": "x",
+     "level": 0,
+     "off_ft": 4.0,
+     "runs": [
+      [
+       30.0,
+       38.0
+      ]
+     ]
+    },
+    {
+     "at_ft": 30.0,
+     "axis": "y",
+     "level": 0,
+     "off_ft": 3.0,
+     "runs": [
+      [
+       50.0,
+       71.0
+      ]
+     ]
+    },
+    {
+     "at_ft": 32.0,
+     "axis": "x",
+     "level": 1,
+     "off_ft": 4.0,
+     "runs": [
+      [
+       0.0,
+       38.0
+      ]
+     ]
+    },
+    {
+     "at_ft": 33.0,
+     "axis": "x",
+     "level": 1,
+     "off_ft": 3.0,
+     "runs": [
+      [
+       6.0,
+       9.0
+      ]
+     ]
+    },
+    {
+     "at_ft": 6.0,
+     "axis": "y",
+     "level": 1,
+     "off_ft": 3.0,
+     "runs": [
+      [
+       8.0,
+       18.0
+      ],
+      [
+       32.0,
+       45.0
+      ]
+     ]
+    },
+    {
+     "at_ft": 24.0,
+     "axis": "y",
+     "level": 1,
+     "off_ft": 3.0,
+     "runs": [
+      [
+       18.0,
+       32.0
+      ]
+     ]
+    },
+    {
+     "at_ft": 33.0,
+     "axis": "y",
+     "level": 1,
+     "off_ft": 3.0,
+     "runs": [
+      [
+       32.0,
+       45.0
+      ]
+     ]
+    }
+   ],
+   "max_off_grid_ft": 4.0,
+   "note": "Cuts taken off the bay line to make a room fit. Each one is a joist run that does not land on a bearing line and a window bay that will not centre."
+  },
+  "score": 703.9,
+  "shape_band": {
+   "note": "Every placed room is inside the proportion band its own record states.",
+   "rooms_outside_their_band": 0
+  },
+  "solver": {
+   "all_facts": {
+    "steps": [
+     {
+      "grown_ft": 0.0,
+      "status": "OPTIMAL"
+     }
+    ],
+    "verdict": "held"
+   },
+   "attempts": [
+    [
+     "5b hard0 4w",
+     "H:INFEASIBLE"
+    ],
+    [
+     "5b hard1 4w",
+     "H:OPTIMAL"
+    ],
+    [
+     "restore wall x16",
+     "R:INFEASIBLE"
+    ],
+    [
+     "restore axis L0 passage",
+     "R:INFEASIBLE"
+    ],
+    [
+     "restore L0 butlers N",
+     "R:OPTIMAL"
+    ],
+    [
+     "restore L0 dining N",
+     "R:OPTIMAL"
+    ],
+    [
+     "restore L0 dining W",
+     "R:INFEASIBLE"
+    ],
+    [
+     "restore L0 drawing S",
+     "R:UNKNOWN"
+    ],
+    [
+     "restore L0 drawing W",
+     "R:OPTIMAL"
+    ],
+    [
+     "restore L0 pantry N",
+     "R:OPTIMAL"
+    ],
+    [
+     "restore L0 passage N",
+     "R:INFEASIBLE"
+    ],
+    [
+     "restore L0 passage S",
+     "R:OPTIMAL"
+    ],
+    [
+     "restore L0 stair N",
+     "R:INFEASIBLE"
+    ],
+    [
+     "restore L1 dressing W",
+     "R:OPTIMAL"
+    ],
+    [
+     "polish-a",
+     "B:FEASIBLE"
+    ],
+    [
+     "polish-h",
+     "B:FEASIBLE"
+    ]
+   ],
+   "candidates": [
+    {
+     "label": "hard-only phase A",
+     "objective": null,
+     "search_score": 774.4,
+     "status": "OPTIMAL (hard-only)"
+    },
+    {
+     "label": "polish from phase A",
+     "objective": 404.7,
+     "search_score": 703.9,
+     "status": "FEASIBLE"
+    },
+    {
+     "label": "polish from the heuristic hint",
+     "objective": 404.7,
+     "search_score": 706.5,
+     "status": "FEASIBLE"
+    }
+   ],
+   "downgrade_rounds": [
+    "portfolio (4 workers): every type fact posed HELD (tiling, stack, bearing) with the 16 authored wall pin(s) and 1 axis pin(s) released, CARRIED; the reinstatement pass offers them back where its window has time, and its own line says how many it reached; no fire is stated, so the hearth is not posed",
+    "reinstatement: 17 released pin(s) down when the pass began at 16.3 s of the 60 s budget, with 9.0 s left in its window; offered back 17 of 17 (6 restored, 4 refuted alone, 7 still carried)"
+   ],
+   "downgraded_axis_pins": [
+    "L0 passage"
+   ],
+   "downgraded_shape_pins": [],
+   "downgraded_wall_pins": [
+    "L0 dining W",
+    "L0 drawing S",
+    "L0 passage N",
+    "L0 stair N",
+    "L1 hallbath N",
+    "L1 landing N",
+    "L1 primary S",
+    "L1 primary W",
+    "L1 primarybath N",
+    "L1 upperpassage S"
+   ],
+   "engine": "cp-sat",
+   "facts": {
+    "bearing": {
+     "carried": [],
+     "downgraded": [],
+     "held": [
+      "element 0 x",
+      "element 0 y",
+      "element 1 x",
+      "element 1 y",
+      "element 2 x",
+      "element 2 y",
+      "element 3 x",
+      "element 3 y",
+      "element 4 x",
+      "element 4 y"
+     ],
+     "proven": [],
+     "status": "held",
+     "unjudged": []
+    },
+    "hearth": {
+     "carried": [],
+     "downgraded": [],
+     "held": [],
+     "proven": [],
+     "status": "unjudged",
+     "unjudged": []
+    },
+    "stack": {
+     "carried": [],
+     "downgraded": [],
+     "held": [
+      "L1 landing",
+      "L1 primary",
+      "L1 upperpassage"
+     ],
+     "proven": [],
+     "status": "held",
+     "unjudged": []
+    },
+    "tiling": {
+     "carried": [],
+     "downgraded": [],
+     "held": [
+      "L0 element 0",
+      "L0 element 1",
+      "L0 element 2",
+      "L0 element 3",
+      "L0 element 4",
+      "L1 element 0"
+     ],
+     "proven": [],
+     "status": "held",
+     "unjudged": []
+    }
+   },
+   "hard": "no-overlap; containment; coverage; declared doors share wall enough for their own leaf and jambs; the entry on its front; rooms at or above program size (the post-solve absorb pass grows them into leftover floor, capped, so the drawn size is a floor and not an equality); declared exterior walls (until a set is proven unable to co-hold \u2014 then downgraded, stated)",
+   "input_digest": "f73429313908de42",
+   "line_grid": {
+    "cells": 234,
+    "groups": 3,
+    "lines": 54
+   },
+   "mode": "portfolio",
+   "note": "the compositional terms are constraints and weighted objectives here, not search preferences",
+   "objective": 404.7,
+   "refinements": [
+    "Back Hall: E/N corner is contested (Back Hall, Kitchen) \u2014 the massing likely has a wing the flat footprint cannot hold",
+    "Breakfast Room: E/S corner is contested (Breakfast Room, Library) \u2014 the massing likely has a wing the flat footprint cannot hold",
+    "Centre Passage's declared N wall could not co-hold with the other declared facts (proven \u2014 restored alone, no placement exists) \u2014 read as exposure in the massing, scored, not forced",
+    "Centre Passage's through-axis could not co-hold with the other declared facts \u2014 downgraded, so it may be drawn across the house rather than through it",
+    "Chamber 2: E/N corner is contested (Chamber 2, Chamber 3, Chamber 4) \u2014 the massing likely has a wing the flat footprint cannot hold",
+    "Chamber 3: E/N corner is contested (Chamber 2, Chamber 3, Chamber 4) \u2014 the massing likely has a wing the flat footprint cannot hold",
+    "Chamber 4: E/N corner is contested (Chamber 2, Chamber 3, Chamber 4) \u2014 the massing likely has a wing the flat footprint cannot hold",
+    "Chamber Bath's declared N wall could not co-hold with the other declared facts (carried \u2014 off a conflict core or an undecided round, not individually re-proven in budget) \u2014 read as exposure in the massing, scored, not forced",
+    "Dining Room's declared W wall could not co-hold with the other declared facts (proven \u2014 restored alone, no placement exists) \u2014 read as exposure in the massing, scored, not forced",
+    "Drawing Room's declared S wall could not co-hold with the other declared facts (carried \u2014 off a conflict core or an undecided round, not individually re-proven in budget) \u2014 read as exposure in the massing, scored, not forced",
+    "Kitchen: E/N corner is contested (Back Hall, Kitchen) \u2014 the massing likely has a wing the flat footprint cannot hold",
+    "Library: E/S corner is contested (Breakfast Room, Library) \u2014 the massing likely has a wing the flat footprint cannot hold",
+    "Principal Bath's declared N wall could not co-hold with the other declared facts (carried \u2014 off a conflict core or an undecided round, not individually re-proven in budget) \u2014 read as exposure in the massing, scored, not forced",
+    "Principal Chamber's declared S wall could not co-hold with the other declared facts (carried \u2014 off a conflict core or an undecided round, not individually re-proven in budget) \u2014 read as exposure in the massing, scored, not forced",
+    "Principal Chamber's declared W wall could not co-hold with the other declared facts (carried \u2014 off a conflict core or an undecided round, not individually re-proven in budget) \u2014 read as exposure in the massing, scored, not forced",
+    "Stair Hall's declared N wall could not co-hold with the other declared facts (proven \u2014 restored alone, no placement exists) \u2014 read as exposure in the massing, scored, not forced",
+    "Stair Landing's declared N wall could not co-hold with the other declared facts (carried \u2014 off a conflict core or an undecided round, not individually re-proven in budget) \u2014 read as exposure in the massing, scored, not forced",
+    "Upper Passage's declared S wall could not co-hold with the other declared facts (carried \u2014 off a conflict core or an undecided round, not individually re-proven in budget) \u2014 read as exposure in the massing, scored, not forced"
+   ],
+   "reinstatement": {
+    "never_reached": 0,
+    "offered": 17,
+    "pending": 17,
+    "refuted": 4,
+    "restored": 6
+   },
+   "status": "FEASIBLE \u2014 kept polish from phase A by the CP objective (2 of 3 hard-valid placements carried one)",
+   "wall_time_s": 60.58,
+   "wing_sizing": {
+    "service": {
+     "boxes_in_window": 50,
+     "derived_ft": [
+      18,
+      20
+     ],
+     "past_the_lot": 0,
+     "seconds": 3.63,
+     "taken_ft": [
+      21,
+      20
+     ],
+     "tried": 10,
+     "undecided": 0
+    }
+   },
+   "wing_sizing_note": "WING SIZING \u2014 wing service: sized for its door set at 21 x 20 ft, the smallest box posed that held (10 posed from the derived 18 x 20 ft, 0 undecided) [3.63 s]",
+   "workers": 4,
+   "workers_available": 4
+  },
+  "span_capacity": {
+   "charge": 107.0,
+   "marks": [
+    {
+     "axis": "y",
+     "from_ft": 9.0,
+     "level": 0,
+     "max_span_ft": 20.0,
+     "member": "hewn joist on the bay module",
+     "note": "Exceeds the 20 ft hand-framed bay-module capacity -- this construction type cannot span it on the bay module alone.",
+     "ok": false,
+     "span_ft": 29.0,
+     "to_ft": 38.0
+    },
+    {
+     "axis": "x",
+     "from_ft": 78.0,
+     "level": 0,
+     "max_span_ft": 20.0,
+     "member": "hewn joist on the bay module",
+     "note": "Exceeds the 20 ft hand-framed bay-module capacity -- this construction type cannot span it on the bay module alone.",
+     "ok": false,
+     "span_ft": 22.0,
+     "to_ft": 100.0
+    },
+    {
+     "axis": "x",
+     "from_ft": 18.0,
+     "level": 1,
+     "max_span_ft": 20.0,
+     "member": "hewn joist on the bay module",
+     "note": "Exceeds the 20 ft hand-framed bay-module capacity -- this construction type cannot span it on the bay module alone.",
+     "ok": false,
+     "span_ft": 27.0,
+     "to_ft": 45.0
+    },
+    {
+     "axis": "y",
+     "from_ft": 9.0,
+     "level": 1,
+     "max_span_ft": 20.0,
+     "member": "hewn joist on the bay module",
+     "note": "Exceeds the 20 ft hand-framed bay-module capacity -- this construction type cannot span it on the bay module alone.",
+     "ok": false,
+     "span_ft": 29.0,
+     "to_ft": 38.0
+    }
+   ],
+   "note": "4 clear span(s) exceed the capacity their framing tradition states; build/structure.py's section report names them individually.",
+   "over_capacity": 4,
+   "understated": "A bearing line is credited across the whole plate however short the wall actually runs (OQ 98), so this count is a floor and not a ceiling.",
+   "weight": 20.0,
+   "worst_span_ft": 29.0
+  },
+  "stacking": {
+   "broken": [],
+   "claims": 3,
+   "kept": [
+    {
+     "field": "stacks_over",
+     "level": 1,
+     "over": "stair",
+     "room": "landing"
+    },
+    {
+     "field": "stacks_over",
+     "level": 1,
+     "over": "passage",
+     "room": "upperpassage"
+    },
+    {
+     "field": "stacks_over",
+     "level": 1,
+     "over": "drawing",
+     "room": "primary"
+    }
+   ],
+   "note": "3 of 3 declared stack(s) land (the smaller room at least 90% inside the larger); 0 are drawn clear of the room they name; 0 could not be evaluated and are named individually. Unjudged is not kept.",
+   "unjudged": [],
+   "weight": 40.0,
+   "wet": {
+    "broken": [
+     {
+      "field": "wet_stack_with",
+      "level": 1,
+      "room": "primarybath",
+      "with": "butlers"
+     }
+    ],
+    "claims": 1,
+    "kept": [],
+    "note": "0 of 1 declared wet stack(s) can share a chase (plans overlapping by at least 1 ft each way across levels, a shared wall on one level); 1 cannot; 0 could not be evaluated. Servicing, not structure: none of these refuses a drawing.",
+    "unjudged": []
+   }
+  },
+  "type_facts": {
+   "bearing": {
+    "bearing_lines": {
+     "0": [
+      [
+       "x",
+       18.0
+      ],
+      [
+       "x",
+       27.0
+      ],
+      [
+       "x",
+       36.0
+      ],
+      [
+       "x",
+       54.0
+      ],
+      [
+       "y",
+       9.0
+      ]
+     ],
+     "1": [
+      [
+       "x",
+       18.0
+      ],
+      [
+       "y",
+       9.0
+      ]
+     ]
+    },
+    "capacity_refuses": false,
+    "capacity_status": "downgraded",
+    "detail": "every one of the 2 upper bearing line(s) stands on a ground bearing line, within 0.75 ft; reported, and it does not refuse (ruled 16 Sep 2026): 4 clear span(s) exceed the capacity the framing tradition states (structure.span_check's own count)",
+    "extents": {
+     "detail": "every upper bearing wall stands on a ground bearing wall over its whole run",
+     "lines": [
+      {
+       "axis": "x",
+       "fraction": 1.0,
+       "position_ft": 18.0,
+       "run_ft": 38.0,
+       "supported_ft": 38.0,
+       "whole_run": true
+      },
+      {
+       "axis": "y",
+       "fraction": 1.0,
+       "position_ft": 9.0,
+       "run_ft": 13.0,
+       "supported_ft": 13.0,
+       "whole_run": true
+      }
+     ],
+     "status": "held"
+    },
+    "grid_tol_ft": 0.75,
+    "halves": {
+     "capacity": "downgraded",
+     "continuity": "held"
+    },
+    "spans_over_capacity": 4,
+    "status": "held",
+    "unsupported_upper_lines": []
+   },
+   "hearth": {
+    "detail": "this record states no hearth, so there is nothing to hold",
+    "fires": [],
+    "flue_walls": [
+     "E",
+     "W"
+    ],
+    "massing_unreadable": null,
+    "status": "unjudged"
+   },
+   "note": "The type's facts, measured on the placed record, each held, downgraded or unjudged -- and unjudged is never held. `tiling` is the residual void per placed level (`null` means it could not be evaluated); `stacks` reads stacking.judge's verdict and adds the containment fraction; `bearing` measures continuity and reads structure.span_check's count; `hearth` holds each stated fire's wall to its element's face. No fact is downgraded. Unjudged: hearth.",
+   "stacks": {
+    "claims": [
+     {
+      "fraction": 1.0,
+      "level": 1,
+      "over": "stair",
+      "room": "landing",
+      "shared_sf": 78.0,
+      "verdict": "kept"
+     },
+     {
+      "fraction": 0.9231,
+      "level": 1,
+      "over": "passage",
+      "room": "upperpassage",
+      "shared_sf": 216.0,
+      "verdict": "kept"
+     },
+     {
+      "fraction": 1.0,
+      "level": 1,
+      "over": "drawing",
+      "room": "primary",
+      "shared_sf": 378.0,
+      "verdict": "kept"
+     }
+    ],
+    "detail": "every declared stack lands (3 of 3)",
+    "status": "held",
+    "unjudged": []
+   },
+   "status": {
+    "bearing": "held",
+    "hearth": "unjudged",
+    "stacks": "held",
+    "tiling": "held"
+   },
+   "tiling": {
+    "levels": [
+     {
+      "blocks": [
+       {
+        "block": "main",
+        "depth_ft": 38.0,
+        "rooms": 7,
+        "strips": [],
+        "uncovered_sf": 0.0,
+        "width_ft": 45.0,
+        "x_ft": 0.0,
+        "y_ft": 0.0
+       },
+       {
+        "block": "hyphen",
+        "depth_ft": 16.0,
+        "rooms": 1,
+        "strips": [],
+        "uncovered_sf": 0.0,
+        "width_ft": 5.0,
+        "x_ft": 45.0,
+        "y_ft": 20.0
+       },
+       {
+        "block": "dependency",
+        "depth_ft": 20.0,
+        "rooms": 4,
+        "strips": [],
+        "uncovered_sf": 0.0,
+        "width_ft": 21.0,
+        "x_ft": 50.0,
+        "y_ft": 18.0
+       },
+       {
+        "block": "hyphen",
+        "depth_ft": 12.0,
+        "rooms": 1,
+        "strips": [],
+        "uncovered_sf": 0.0,
+        "width_ft": 7.0,
+        "x_ft": 71.0,
+        "y_ft": 22.0
+       },
+       {
+        "block": "dependency",
+        "depth_ft": 20.0,
+        "rooms": 1,
+        "strips": [],
+        "uncovered_sf": 0.0,
+        "width_ft": 22.0,
+        "x_ft": 78.0,
+        "y_ft": 18.0
+       }
+      ],
+      "id": "ground",
+      "level": 0,
+      "uncovered_sf": 0.0
+     },
+     {
+      "blocks": [
+       {
+        "block": "main",
+        "depth_ft": 38.0,
+        "rooms": 13,
+        "strips": [],
+        "uncovered_sf": 0.0,
+        "width_ft": 45.0,
+        "x_ft": 0.0,
+        "y_ft": 0.0
+       }
+      ],
+      "id": "upper",
+      "level": 1,
+      "uncovered_sf": 0.0
+     }
+    ],
+    "note": "Square feet of each placed level's massing block(s) lying inside no room rectangle, rasterised at the stated step -- the same raster the gate reads. A reserved void paints as a room; this is floor no record accounts for. Every judged level tiles its block.",
+    "status": "held",
+    "step_ft": 0.1,
+    "tolerance_sf": 0.05,
+    "uncovered_sf": 0.0
+   }
+  },
+  "under_band": {
+   "count": 0,
+   "note": "Every room was placed at or above the floor of its own catalogue band.",
+   "rooms": []
+  },
+  "upper_score": 120.9,
+  "vertical": [
+   "29 upper wall line(s) do not continue to a wall below; each is a transfer beam.",
+   "Principal Bath sits over no wet room; its stack has nowhere to land.",
+   "Chamber Bath sits over no wet room; its stack has nowhere to land."
+  ],
+  "vertical_score": 74.0,
+  "voids": {
+   "count": 0,
+   "note": "No reserved voids on this plan.",
+   "reserved_sf": 0,
+   "ring_layout": null,
+   "rooms": []
+  }
+ },
+ "groupings": [
+  "centre-passage-core",
+  "entry-sequence",
+  "public-enfilade",
+  "stair-and-landing-core",
+  "secondary-bedroom-cluster",
+  "garage-and-hyphen"
+ ],
+ "hearths": {
+  "breasts": [],
+  "flues": [],
+  "hearth_rooms": null,
+  "hearth_rooms_note": "NOT INFERRED. Which rooms take a hearth is stated in no record in this corpus -- `hearth_position.rule` says the end rooms and nothing says which rooms those are on a placed plan (oq/which-rooms-take-the-hearth), so no room that states no fire is given one. The fires a room STATES are read: `breasts` is each one judged against the placement and `flues` is where their stacks stand (WP-13.2).",
+  "hearths_unreadable": null,
+  "placed_from": "centre-line",
+  "side": "exterior",
+  "source": "kit hearth_position slot: exterior-end, gable-end-paired",
+  "stacks": [],
+  "unplaced": [
+   {
+    "grade": "reading",
+    "reason": "the roof form georgian-colonial-american's kit makes canonical is 'hip', which has no full gable-end wall to run a stack through -- the same refusal build/roof.py makes, and for the same reason",
+    "rule": "th-stack-at-the-gable-end",
+    "what": "the stacks"
+   }
+  ]
+ },
+ "id": "centre-passage-double-pile-family-georgian",
+ "levels": [
+  {
+   "floor_to_ceiling_ft": 11.0,
+   "id": "ground",
+   "index": 0,
+   "rooms": [
+    {
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 5.0,
+       "rank": "principal",
+       "swing_into": "passage",
+       "to": "passage",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 3.43
+      },
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 9.0,
+       "rank": "principal",
+       "swing_into": "porch",
+       "to": "exterior",
+       "type": "swing",
+       "wall": "S",
+       "width_ft": 3.43
+      }
+     ],
+     "exterior_walls": [
+      "S",
+      "E",
+      "W"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 2.167,
+       "grade": "editorial",
+       "item": "rocking chair",
+       "marks": [
+        {
+         "rect": [
+          7.75,
+          3.917,
+          2.5,
+          2.167
+         ]
+        },
+        {
+         "line": [
+          7.9,
+          4.394,
+          10.1,
+          4.394
+         ]
+        }
+       ],
+       "rule": "fg-freestanding",
+       "symbol": "seat",
+       "width_ft": 2.5,
+       "x_ft": 7.75,
+       "y_ft": 3.917
+      },
+      {
+       "depth_ft": 2.0,
+       "grade": "editorial",
+       "item": "porch swing, hung",
+       "marks": [
+        {
+         "rect": [
+          11.5,
+          4.0,
+          5.0,
+          2.0
+         ]
+        }
+       ],
+       "rule": "fg-freestanding",
+       "symbol": "block",
+       "width_ft": 5.0,
+       "x_ft": 11.5,
+       "y_ft": 4.0
+      },
+      {
+       "depth_ft": 2.5,
+       "grade": "editorial",
+       "item": "two chairs and a small table",
+       "marks": [
+        {
+         "rect": [
+          0.5,
+          3.75,
+          6.0,
+          2.5
+         ]
+        },
+        {
+         "line": [
+          0.86,
+          4.3,
+          6.14,
+          4.3
+         ]
+        }
+       ],
+       "rule": "fg-freestanding",
+       "symbol": "seat",
+       "width_ft": 6.0,
+       "x_ft": 0.5,
+       "y_ft": 3.75
+      }
+     ],
+     "geometry": {
+      "area_sf": 180,
+      "depth_ft": 10.0,
+      "width_ft": 18.0,
+      "x_ft": 0.0,
+      "y_ft": 0.0
+     },
+     "id": "porch",
+     "length_ft": 20.5,
+     "name": "Entrance Portico",
+     "type": "entry-porch",
+     "width_ft": 8.6,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 3.62,
+       "operable": true,
+       "positions_ft": [
+        2.199,
+        15.801
+       ],
+       "role": "lit",
+       "role_rule": "wg-window-default",
+       "unit_type": "double-hung",
+       "wall": "S",
+       "width_ft": 1.67
+      },
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 3.62,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-window-default",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "E",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "E",
+       "width_ft": 1.67
+      },
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 3.62,
+       "operable": true,
+       "positions_ft": [
+        2.658,
+        6.667
+       ],
+       "role": "lit",
+       "role_rule": "wg-window-default",
+       "unit_type": "double-hung",
+       "wall": "W",
+       "width_ft": 1.67
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 5.0,
+       "rank": "principal",
+       "swing_into": "passage",
+       "to": "porch",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 3.43
+      },
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 22.5,
+       "rank": "principal",
+       "swing_into": "passage",
+       "to": "exterior",
+       "type": "swing",
+       "wall": "S",
+       "width_ft": 3.43
+      },
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 18.0,
+       "rank": "principal",
+       "swing_into": "drawing",
+       "to": "drawing",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 3.25
+      },
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 22.5,
+       "rank": "principal",
+       "swing_into": "dining",
+       "to": "dining",
+       "type": "swing",
+       "wall": "N",
+       "width_ft": 3.25
+      },
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 20.67,
+       "rank": "principal",
+       "swing_into": "library",
+       "to": "library",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 3.25
+      },
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 4.5,
+       "rank": "principal",
+       "swing_into": "stair",
+       "to": "stair",
+       "type": "open",
+       "wall": "E",
+       "width_ft": 5.75
+      }
+     ],
+     "exterior_walls": [
+      "S",
+      "N"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 1.667,
+       "grade": "editorial",
+       "item": "hall chairs in a row down one side",
+       "marks": [
+        {
+         "rect": [
+          25.333,
+          8.375,
+          1.667,
+          1.667
+         ]
+        },
+        {
+         "line": [
+          26.633,
+          9.942,
+          26.633,
+          8.475
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "seat",
+       "wall": "E",
+       "width_ft": 1.667,
+       "x_ft": 25.333,
+       "y_ft": 8.375
+      },
+      {
+       "depth_ft": 5.0,
+       "grade": "editorial",
+       "item": "settee or bench",
+       "marks": [
+        {
+         "rect": [
+          25.0,
+          10.042,
+          2.0,
+          5.0
+         ]
+        },
+        {
+         "line": [
+          26.56,
+          14.742,
+          26.56,
+          10.342
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "seat",
+       "wall": "E",
+       "width_ft": 2.0,
+       "x_ft": 25.0,
+       "y_ft": 10.042
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "side table between the room doors",
+       "marks": [
+        {
+         "rect": [
+          25.667,
+          15.042,
+          1.333,
+          3.0
+         ]
+        },
+        {
+         "rect": [
+          25.734,
+          15.192,
+          1.2,
+          2.7
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "table",
+       "wall": "E",
+       "width_ft": 1.333,
+       "x_ft": 25.667,
+       "y_ft": 15.042
+      },
+      {
+       "depth_ft": 1.833,
+       "grade": "editorial",
+       "item": "tall case clock",
+       "marks": [
+        {
+         "rect": [
+          26.0,
+          23.295,
+          1.0,
+          1.833
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "block",
+       "wall": "E",
+       "width_ft": 1.0,
+       "x_ft": 26.0,
+       "y_ft": 23.295
+      }
+     ],
+     "geometry": {
+      "area_sf": 234,
+      "depth_ft": 26.0,
+      "width_ft": 9.0,
+      "x_ft": 18.0,
+      "y_ft": 0.0
+     },
+     "id": "passage",
+     "length_ft": 25.6,
+     "name": "Centre Passage",
+     "type": "centre-passage",
+     "width_ft": 10.0,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 4.09,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "have": {
+         "units_placed": 0
+        },
+        "needs": {
+         "free_run_ft": 3.89,
+         "units": 2
+        },
+        "reason": "the wall has no clear run left beside its doors"
+       },
+       "wall": "S",
+       "width_ft": 1.89
+      },
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 4.09,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "N",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "N",
+       "width_ft": 1.89
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 4.5,
+       "rank": "principal",
+       "swing_into": "stair",
+       "to": "passage",
+       "type": "open",
+       "wall": "W",
+       "width_ft": 5.75
+      }
+     ],
+     "exterior_walls": [
+      "N"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 1.0,
+       "grade": "editorial",
+       "item": "hall clock or tall case",
+       "marks": [
+        {
+         "rect": [
+          39.0,
+          0.0,
+          1.833,
+          1.0
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "block",
+       "wall": "S",
+       "width_ft": 1.833,
+       "x_ft": 39.0,
+       "y_ft": 0.0
+      },
+      {
+       "depth_ft": 1.667,
+       "grade": "editorial",
+       "item": "window seat or chair on the half landing",
+       "marks": [
+        {
+         "rect": [
+          40.833,
+          0.0,
+          4.0,
+          1.667
+         ]
+        },
+        {
+         "line": [
+          41.073,
+          0.367,
+          44.593,
+          0.367
+         ]
+        }
+       ],
+       "rule": "fg-built-in",
+       "symbol": "seat",
+       "wall": "S",
+       "width_ft": 4.0,
+       "x_ft": 40.833,
+       "y_ft": 0.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 162,
+      "depth_ft": 9.0,
+      "width_ft": 18.0,
+      "x_ft": 27.0,
+      "y_ft": 0.0
+     },
+     "id": "stair",
+     "length_ft": 16.4,
+     "name": "Stair Hall",
+     "type": "stair-hall",
+     "width_ft": 10.2,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 4.92,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "N",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "N",
+       "width_ft": 2.27
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 18.0,
+       "rank": "principal",
+       "swing_into": "drawing",
+       "to": "passage",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 3.25
+      },
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 32.0,
+       "rank": "principal",
+       "swing_into": "dining",
+       "to": "dining",
+       "type": "double",
+       "wall": "E",
+       "width_ft": 5.5
+      }
+     ],
+     "exterior_walls": [
+      "S",
+      "W"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 6.0,
+       "grade": "editorial",
+       "item": "grand piano",
+       "marks": [
+        {
+         "rect": [
+          0.0,
+          10.0,
+          4.833,
+          6.0
+         ]
+        },
+        {
+         "rect": [
+          0.0,
+          10.0,
+          4.833,
+          0.96
+         ]
+        },
+        {
+         "line": [
+          0.0,
+          10.96,
+          4.833,
+          10.96
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "piano",
+       "wall": "S",
+       "width_ft": 4.833,
+       "x_ft": 0.0,
+       "y_ft": 10.0
+      },
+      {
+       "depth_ft": 1.33,
+       "grade": "editorial-from-prose",
+       "item": "pier tables and glasses between the windows",
+       "rule": "fg-between-the-windows",
+       "symbol": "table",
+       "unplaced": {
+        "reason": "fg-between-the-windows: no wall of this room has a pier between two placed sashes 3.5 ft long and clear"
+       },
+       "width_ft": 3.5
+      },
+      {
+       "back": "E",
+       "by": "the room's centre line",
+       "depth_ft": 7.0,
+       "grade": "reading",
+       "item": "sofas, pair, facing",
+       "marks": [
+        {
+         "rect": [
+          14.0,
+          20.5,
+          2.833,
+          7.0
+         ]
+        },
+        {
+         "line": [
+          16.04,
+          27.5,
+          16.04,
+          20.5
+         ]
+        },
+        {
+         "line": [
+          16.04,
+          26.52,
+          14.0,
+          26.52
+         ]
+        },
+        {
+         "line": [
+          16.04,
+          21.48,
+          14.0,
+          21.48
+         ]
+        }
+       ],
+       "of": 2,
+       "piece": 1,
+       "rule": "fg-pair-facing",
+       "symbol": "sofa",
+       "width_ft": 2.833,
+       "x_ft": 14.0,
+       "y_ft": 20.5
+      },
+      {
+       "back": "W",
+       "by": "the room's centre line",
+       "depth_ft": 7.0,
+       "grade": "reading",
+       "item": "sofas, pair, facing",
+       "marks": [
+        {
+         "rect": [
+          1.167,
+          20.5,
+          2.833,
+          7.0
+         ]
+        },
+        {
+         "line": [
+          1.96,
+          20.5,
+          1.96,
+          27.5
+         ]
+        },
+        {
+         "line": [
+          1.96,
+          21.48,
+          4.0,
+          21.48
+         ]
+        },
+        {
+         "line": [
+          1.96,
+          26.52,
+          4.0,
+          26.52
+         ]
+        }
+       ],
+       "of": 2,
+       "piece": 2,
+       "rule": "fg-pair-facing",
+       "symbol": "sofa",
+       "width_ft": 2.833,
+       "x_ft": 1.167,
+       "y_ft": 20.5
+      },
+      {
+       "depth_ft": 2.167,
+       "grade": "editorial",
+       "item": "eight to twelve chairs, movable",
+       "marks": [
+        {
+         "rect": [
+          8.0,
+          22.917,
+          2.0,
+          2.167
+         ]
+        },
+        {
+         "line": [
+          8.12,
+          23.394,
+          9.88,
+          23.394
+         ]
+        }
+       ],
+       "rule": "fg-freestanding",
+       "symbol": "seat",
+       "width_ft": 2.0,
+       "x_ft": 8.0,
+       "y_ft": 22.917
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "card tables, pair",
+       "marks": [
+        {
+         "circle": [
+          9.0,
+          29.5,
+          1.44
+         ]
+        }
+       ],
+       "of": 2,
+       "piece": 1,
+       "rule": "fg-freestanding",
+       "symbol": "table-round",
+       "width_ft": 3.0,
+       "x_ft": 7.5,
+       "y_ft": 28.0
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "card tables, pair",
+       "marks": [
+        {
+         "circle": [
+          9.0,
+          18.5,
+          1.44
+         ]
+        }
+       ],
+       "of": 2,
+       "piece": 2,
+       "rule": "fg-freestanding",
+       "symbol": "table-round",
+       "width_ft": 3.0,
+       "x_ft": 7.5,
+       "y_ft": 17.0
+      },
+      {
+       "depth_ft": 3.5,
+       "grade": "editorial",
+       "item": "tea table",
+       "marks": [
+        {
+         "circle": [
+          9.0,
+          36.0,
+          1.2
+         ]
+        }
+       ],
+       "rule": "fg-freestanding",
+       "symbol": "table-round",
+       "width_ft": 2.5,
+       "x_ft": 7.75,
+       "y_ft": 34.25
+      }
+     ],
+     "geometry": {
+      "area_sf": 504,
+      "depth_ft": 28.0,
+      "width_ft": 18.0,
+      "x_ft": 0.0,
+      "y_ft": 10.0
+     },
+     "id": "drawing",
+     "length_ft": 26.3,
+     "name": "Drawing Room",
+     "type": "drawing-room",
+     "width_ft": 17.5,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 8.3,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "S",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "S",
+       "width_ft": 3.89
+      },
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 8.3,
+       "operable": true,
+       "positions_ft": [
+        19.333,
+        28.67
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "wall": "W",
+       "width_ft": 3.89
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 22.5,
+       "rank": "principal",
+       "swing_into": "dining",
+       "to": "passage",
+       "type": "swing",
+       "wall": "S",
+       "width_ft": 3.25
+      },
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 32.0,
+       "rank": "principal",
+       "swing_into": "dining",
+       "to": "drawing",
+       "type": "double",
+       "wall": "W",
+       "width_ft": 5.5
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 34.67,
+       "rank": "service",
+       "swing_into": "butlers",
+       "to": "butlers",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.8
+      }
+     ],
+     "exterior_walls": [
+      "N",
+      "W"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 1.667,
+       "grade": "reading",
+       "item": "sideboard",
+       "marks": [
+        {
+         "rect": [
+          25.125,
+          26.0,
+          5.5,
+          1.667
+         ]
+        },
+        {
+         "line": [
+          25.345,
+          27.2,
+          30.405,
+          27.2
+         ]
+        }
+       ],
+       "rule": "fg-wall-run",
+       "symbol": "case",
+       "wall": "S",
+       "width_ft": 5.5,
+       "x_ft": 25.125,
+       "y_ft": 26.0
+      },
+      {
+       "corner": true,
+       "depth_ft": 1.5,
+       "grade": "editorial",
+       "item": "china cupboard or corner cupboard",
+       "marks": [
+        {
+         "rect": [
+          32.5,
+          26.0,
+          3.5,
+          1.5
+         ]
+        },
+        {
+         "line": [
+          32.64,
+          27.08,
+          35.86,
+          27.08
+         ]
+        }
+       ],
+       "rule": "fg-corner",
+       "symbol": "case",
+       "wall": "S",
+       "width_ft": 3.5,
+       "x_ft": 32.5,
+       "y_ft": 26.0
+      },
+      {
+       "depth_ft": 3.333,
+       "grade": "editorial",
+       "item": "dining table, seats 8",
+       "marks": [
+        {
+         "rect": [
+          23.0,
+          30.333,
+          8.0,
+          3.333
+         ]
+        },
+        {
+         "line": [
+          23.48,
+          31.066,
+          30.52,
+          31.066
+         ]
+        }
+       ],
+       "rule": "fg-freestanding",
+       "symbol": "seat",
+       "width_ft": 8.0,
+       "x_ft": 23.0,
+       "y_ft": 30.333
+      },
+      {
+       "back": "W",
+       "by": "dining table, seats 8",
+       "depth_ft": 1.583,
+       "grade": "editorial-from-prose",
+       "item": "dining chair",
+       "marks": [
+        {
+         "rect": [
+          21.25,
+          31.208,
+          1.75,
+          1.583
+         ]
+        },
+        {
+         "line": [
+          21.635,
+          31.303,
+          21.635,
+          32.696
+         ]
+        }
+       ],
+       "of": 8,
+       "piece": 1,
+       "rule": "fg-chairs-around-the-table",
+       "symbol": "seat",
+       "width_ft": 1.75,
+       "x_ft": 21.25,
+       "y_ft": 31.208
+      },
+      {
+       "back": "E",
+       "by": "dining table, seats 8",
+       "depth_ft": 1.583,
+       "grade": "editorial-from-prose",
+       "item": "dining chair",
+       "marks": [
+        {
+         "rect": [
+          31.0,
+          31.208,
+          1.75,
+          1.583
+         ]
+        },
+        {
+         "line": [
+          32.365,
+          32.696,
+          32.365,
+          31.303
+         ]
+        }
+       ],
+       "of": 8,
+       "piece": 2,
+       "rule": "fg-chairs-around-the-table",
+       "symbol": "seat",
+       "width_ft": 1.75,
+       "x_ft": 31.0,
+       "y_ft": 31.208
+      },
+      {
+       "back": "S",
+       "by": "dining table, seats 8",
+       "depth_ft": 1.75,
+       "grade": "editorial-from-prose",
+       "item": "dining chair",
+       "marks": [
+        {
+         "rect": [
+          26.208,
+          28.583,
+          1.583,
+          1.75
+         ]
+        },
+        {
+         "line": [
+          26.303,
+          28.968,
+          27.696,
+          28.968
+         ]
+        }
+       ],
+       "of": 8,
+       "piece": 3,
+       "rule": "fg-chairs-around-the-table",
+       "symbol": "seat",
+       "width_ft": 1.583,
+       "x_ft": 26.208,
+       "y_ft": 28.583
+      },
+      {
+       "back": "S",
+       "by": "dining table, seats 8",
+       "depth_ft": 1.75,
+       "grade": "editorial-from-prose",
+       "item": "dining chair",
+       "marks": [
+        {
+         "rect": [
+          28.875,
+          28.583,
+          1.583,
+          1.75
+         ]
+        },
+        {
+         "line": [
+          28.97,
+          28.968,
+          30.363,
+          28.968
+         ]
+        }
+       ],
+       "of": 8,
+       "piece": 4,
+       "rule": "fg-chairs-around-the-table",
+       "symbol": "seat",
+       "width_ft": 1.583,
+       "x_ft": 28.875,
+       "y_ft": 28.583
+      },
+      {
+       "back": "N",
+       "by": "dining table, seats 8",
+       "depth_ft": 1.75,
+       "grade": "editorial-from-prose",
+       "item": "dining chair",
+       "marks": [
+        {
+         "rect": [
+          23.542,
+          33.666,
+          1.583,
+          1.75
+         ]
+        },
+        {
+         "line": [
+          25.03,
+          35.031,
+          23.637,
+          35.031
+         ]
+        }
+       ],
+       "of": 8,
+       "piece": 5,
+       "rule": "fg-chairs-around-the-table",
+       "symbol": "seat",
+       "width_ft": 1.583,
+       "x_ft": 23.542,
+       "y_ft": 33.666
+      },
+      {
+       "back": "N",
+       "by": "dining table, seats 8",
+       "depth_ft": 1.75,
+       "grade": "editorial-from-prose",
+       "item": "dining chair",
+       "marks": [
+        {
+         "rect": [
+          26.208,
+          33.666,
+          1.583,
+          1.75
+         ]
+        },
+        {
+         "line": [
+          27.696,
+          35.031,
+          26.303,
+          35.031
+         ]
+        }
+       ],
+       "of": 8,
+       "piece": 6,
+       "rule": "fg-chairs-around-the-table",
+       "symbol": "seat",
+       "width_ft": 1.583,
+       "x_ft": 26.208,
+       "y_ft": 33.666
+      },
+      {
+       "back": "N",
+       "by": "dining table, seats 8",
+       "depth_ft": 1.75,
+       "grade": "editorial-from-prose",
+       "item": "dining chair",
+       "marks": [
+        {
+         "rect": [
+          28.875,
+          33.666,
+          1.583,
+          1.75
+         ]
+        },
+        {
+         "line": [
+          30.363,
+          35.031,
+          28.97,
+          35.031
+         ]
+        }
+       ],
+       "of": 8,
+       "piece": 7,
+       "rule": "fg-chairs-around-the-table",
+       "symbol": "seat",
+       "width_ft": 1.583,
+       "x_ft": 28.875,
+       "y_ft": 33.666
+      },
+      {
+       "by": "dining table, seats 8",
+       "depth_ft": 1.75,
+       "grade": "editorial-from-prose",
+       "item": "dining chair",
+       "of": 8,
+       "piece": 8,
+       "rule": "fg-chairs-around-the-table",
+       "symbol": "seat",
+       "unplaced": {
+        "reason": "fg-chairs-around-the-table: 1 of the 8 chairs the table seats have no clear floor at its edge"
+       },
+       "width_ft": 1.58
+      }
+     ],
+     "geometry": {
+      "area_sf": 216,
+      "depth_ft": 12.0,
+      "width_ft": 18.0,
+      "x_ft": 18.0,
+      "y_ft": 26.0
+     },
+     "id": "dining",
+     "length_ft": 17.7,
+     "name": "Dining Room",
+     "type": "dining-room",
+     "width_ft": 12.6,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 6.07,
+       "operable": true,
+       "positions_ft": [
+        27.0
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "wall": "N",
+       "width_ft": 2.8
+      },
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 6.07,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "W",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "W",
+       "width_ft": 2.8
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 20.67,
+       "rank": "principal",
+       "swing_into": "library",
+       "to": "passage",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 3.25
+      }
+     ],
+     "exterior_walls": [
+      "S",
+      "E"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 1.0,
+       "grade": "editorial",
+       "item": "bookcases, wall-hung or built-in",
+       "marks": [
+        {
+         "rect": [
+          27.0,
+          9.0,
+          12.0,
+          1.0
+         ]
+        },
+        {
+         "line": [
+          27.48,
+          9.72,
+          38.52,
+          9.72
+         ]
+        }
+       ],
+       "rule": "fg-built-in",
+       "symbol": "case",
+       "wall": "S",
+       "width_ft": 12.0,
+       "x_ft": 27.0,
+       "y_ft": 9.0
+      },
+      {
+       "depth_ft": 2.833,
+       "grade": "editorial",
+       "item": "sofa",
+       "marks": [
+        {
+         "rect": [
+          27.0,
+          23.167,
+          6.5,
+          2.833
+         ]
+        },
+        {
+         "line": [
+          33.5,
+          25.207,
+          27.0,
+          25.207
+         ]
+        },
+        {
+         "line": [
+          32.59,
+          25.207,
+          32.59,
+          23.167
+         ]
+        },
+        {
+         "line": [
+          27.91,
+          25.207,
+          27.91,
+          23.167
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "sofa",
+       "wall": "N",
+       "width_ft": 6.5,
+       "x_ft": 27.0,
+       "y_ft": 23.167
+      },
+      {
+       "depth_ft": 2.5,
+       "grade": "editorial",
+       "item": "globe, atlas stand, map table",
+       "marks": [
+        {
+         "rect": [
+          33.5,
+          23.5,
+          2.5,
+          2.5
+         ]
+        },
+        {
+         "rect": [
+          33.625,
+          23.625,
+          2.25,
+          2.25
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "table",
+       "wall": "N",
+       "width_ft": 2.5,
+       "x_ft": 33.5,
+       "y_ft": 23.5
+      },
+      {
+       "depth_ft": 3.333,
+       "grade": "editorial",
+       "item": "library table or partners' desk",
+       "marks": [
+        {
+         "rect": [
+          33.0,
+          15.833,
+          6.0,
+          3.333
+         ]
+        },
+        {
+         "rect": [
+          33.3,
+          16.0,
+          5.4,
+          3.0
+         ]
+        }
+       ],
+       "rule": "fg-freestanding",
+       "symbol": "table",
+       "width_ft": 6.0,
+       "x_ft": 33.0,
+       "y_ft": 15.833
+      },
+      {
+       "depth_ft": 2.833,
+       "grade": "editorial",
+       "item": "two easy chairs and a reading lamp",
+       "marks": [
+        {
+         "rect": [
+          39.833,
+          16.083,
+          3.0,
+          2.833
+         ]
+        },
+        {
+         "line": [
+          40.013,
+          16.706,
+          42.653,
+          16.706
+         ]
+        }
+       ],
+       "of": 2,
+       "piece": 1,
+       "rule": "fg-freestanding",
+       "symbol": "seat",
+       "width_ft": 3.0,
+       "x_ft": 39.833,
+       "y_ft": 16.083
+      },
+      {
+       "depth_ft": 2.833,
+       "grade": "editorial",
+       "item": "two easy chairs and a reading lamp",
+       "marks": [
+        {
+         "rect": [
+          29.167,
+          16.083,
+          3.0,
+          2.833
+         ]
+        },
+        {
+         "line": [
+          29.347,
+          16.706,
+          31.987,
+          16.706
+         ]
+        }
+       ],
+       "of": 2,
+       "piece": 2,
+       "rule": "fg-freestanding",
+       "symbol": "seat",
+       "width_ft": 3.0,
+       "x_ft": 29.167,
+       "y_ft": 16.083
+      },
+      {
+       "depth_ft": 2.0,
+       "grade": "editorial",
+       "item": "library steps or ladder",
+       "rule": "fg-freestanding",
+       "symbol": "block",
+       "unplaced": {
+        "reason": "the room has no clear floor at its centre for a 2.0 x 2.0 ft item that does not foul a door swing, a fixture or something already placed"
+       },
+       "width_ft": 2.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 306,
+      "depth_ft": 17.0,
+      "width_ft": 18.0,
+      "x_ft": 27.0,
+      "y_ft": 9.0
+     },
+     "id": "library",
+     "length_ft": 20.4,
+     "name": "Library",
+     "type": "library",
+     "width_ft": 15.7,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 7.56,
+       "operable": true,
+       "role": "bay",
+       "role_rule": "wg-library-bay",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "S",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "S",
+       "width_ft": 3.49
+      },
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 7.56,
+       "operable": true,
+       "positions_ft": [
+        17.5
+       ],
+       "role": "bay",
+       "role_rule": "wg-library-bay",
+       "unit_type": "double-hung",
+       "wall": "E",
+       "width_ft": 3.49
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 34.67,
+       "rank": "service",
+       "swing_into": "butlers",
+       "to": "dining",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.8
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 31.0,
+       "rank": "secondary",
+       "swing_into": "backhall",
+       "to": "backhall",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.9
+      }
+     ],
+     "exterior_walls": [
+      "N"
+     ],
+     "fixture_layout": [
+      {
+       "depth_ft": 1.333,
+       "item": "small sink",
+       "wall": "S",
+       "width_ft": 1.5,
+       "x_ft": 36.0,
+       "y_ft": 26.0
+      }
+     ],
+     "fixtures": [
+      "sink"
+     ],
+     "geometry": {
+      "area_sf": 108,
+      "depth_ft": 12.0,
+      "width_ft": 9.0,
+      "x_ft": 36.0,
+      "y_ft": 26.0
+     },
+     "id": "butlers",
+     "length_ft": 11.1,
+     "name": "Butler's Pantry",
+     "type": "butlers-pantry",
+     "width_ft": 9.1,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 3.62,
+       "operable": true,
+       "positions_ft": [
+        40.5
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-service",
+       "unit_type": "double-hung",
+       "wall": "N",
+       "width_ft": 1.67
+      }
+     ]
+    },
+    {
+     "block": "service",
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 31.0,
+       "rank": "secondary",
+       "swing_into": "backhall",
+       "to": "butlers",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.9
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 25.0,
+       "rank": "secondary",
+       "swing_into": "kitchen",
+       "to": "kitchen",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.9
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 33.67,
+       "rank": "chamber",
+       "swing_into": "powder",
+       "to": "powder",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.45
+      },
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 47.5,
+       "rank": "principal",
+       "swing_into": "backhall",
+       "to": "exterior",
+       "type": "swing",
+       "wall": "N",
+       "width_ft": 3.43
+      }
+     ],
+     "exterior_walls": [
+      "N",
+      "E"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 3.5,
+       "grade": "editorial",
+       "item": "bench",
+       "marks": [
+        {
+         "rect": [
+          45.0,
+          20.0,
+          1.5,
+          3.5
+         ]
+        },
+        {
+         "line": [
+          45.33,
+          20.21,
+          45.33,
+          23.29
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "seat",
+       "wall": "W",
+       "width_ft": 1.5,
+       "x_ft": 45.0,
+       "y_ft": 20.0
+      },
+      {
+       "depth_ft": 4.0,
+       "grade": "editorial",
+       "item": "hook rail",
+       "marks": [
+        {
+         "rect": [
+          45.0,
+          23.5,
+          0.833,
+          4.0
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "block",
+       "wall": "W",
+       "width_ft": 0.833,
+       "x_ft": 45.0,
+       "y_ft": 23.5
+      },
+      {
+       "depth_ft": 2.0,
+       "grade": "editorial",
+       "item": "broom cupboard",
+       "marks": [
+        {
+         "rect": [
+          46.5,
+          20.0,
+          2.0,
+          2.0
+         ]
+        },
+        {
+         "line": [
+          46.58,
+          21.44,
+          48.42,
+          21.44
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "S",
+       "width_ft": 2.0,
+       "x_ft": 46.5,
+       "y_ft": 20.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 80,
+      "depth_ft": 16.0,
+      "width_ft": 5.0,
+      "x_ft": 45.0,
+      "y_ft": 20.0
+     },
+     "hyphen": true,
+     "id": "backhall",
+     "length_ft": 15.1,
+     "name": "Back Hall",
+     "type": "back-hall",
+     "width_ft": 5.0,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 3.62,
+       "operable": true,
+       "positions_ft": [
+        21.715,
+        28.285
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "wall": "E",
+       "width_ft": 1.67
+      }
+     ]
+    },
+    {
+     "block": "service",
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 33.67,
+       "rank": "chamber",
+       "swing_into": "powder",
+       "to": "backhall",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.45
+      }
+     ],
+     "fixture_layout": [
+      {
+       "depth_ft": 1.667,
+       "item": "water closet",
+       "wall": "E",
+       "width_ft": 2.333,
+       "x_ft": 51.667,
+       "y_ft": 30.0
+      },
+      {
+       "depth_ft": 2.0,
+       "item": "small basin, wall-hung or console",
+       "wall": "E",
+       "width_ft": 1.5,
+       "x_ft": 52.5,
+       "y_ft": 31.667
+      }
+     ],
+     "fixtures": [
+      "wc",
+      "lavatory"
+     ],
+     "geometry": {
+      "area_sf": 32,
+      "depth_ft": 8.0,
+      "width_ft": 4.0,
+      "x_ft": 50.0,
+      "y_ft": 30.0
+     },
+     "id": "powder",
+     "length_ft": 6.4,
+     "name": "Powder Room",
+     "type": "powder-room",
+     "width_ft": 3.7
+    },
+    {
+     "block": "service",
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 25.0,
+       "rank": "secondary",
+       "swing_into": "kitchen",
+       "to": "backhall",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.9
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 56.5,
+       "rank": "service",
+       "swing_into": "pantry",
+       "to": "pantry",
+       "type": "swing",
+       "wall": "N",
+       "width_ft": 2.8
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 65.0,
+       "rank": "secondary",
+       "swing_into": "breakfast",
+       "to": "breakfast",
+       "type": "cased-opening",
+       "wall": "N",
+       "width_ft": 4.5
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 23.67,
+       "rank": "service",
+       "swing_into": "kitchen",
+       "to": "exterior",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 3.0
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 27.67,
+       "rank": "service",
+       "swing_into": "garage-mudroom",
+       "to": "garage-mudroom",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 3.0
+      }
+     ],
+     "exterior_walls": [
+      "N",
+      "E"
+     ],
+     "fixture_layout": [
+      {
+       "depth_ft": 1.833,
+       "item": "sink, 30-33 in",
+       "wall": "S",
+       "width_ft": 2.75,
+       "x_ft": 50.0,
+       "y_ft": 18.0
+      },
+      {
+       "depth_ft": 2.0,
+       "item": "dishwasher, 24 in",
+       "wall": "S",
+       "width_ft": 2.0,
+       "x_ft": 52.75,
+       "y_ft": 18.0
+      }
+     ],
+     "fixtures": [
+      "sink",
+      "dishwasher"
+     ],
+     "geometry": {
+      "area_sf": 252,
+      "depth_ft": 12.0,
+      "width_ft": 21.0,
+      "x_ft": 50.0,
+      "y_ft": 18.0
+     },
+     "id": "kitchen",
+     "length_ft": 16.2,
+     "name": "Kitchen",
+     "type": "kitchen",
+     "width_ft": 11.6,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 5.59,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-service",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "N",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "N",
+       "width_ft": 2.58
+      },
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 5.59,
+       "operable": true,
+       "positions_ft": [
+        19.88
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-service",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "have": {
+         "units_placed": 1
+        },
+        "needs": {
+         "free_run_ft": 4.58,
+         "pier_over_the_wider_window": 1.0,
+         "units": 2
+        },
+        "reason": "1 of 2 unit(s) would leave a wall below 1 x the wider window beside the window next to it",
+        "rule": "pier"
+       },
+       "wall": "E",
+       "width_ft": 2.58
+      }
+     ]
+    },
+    {
+     "block": "service",
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 56.5,
+       "rank": "service",
+       "swing_into": "pantry",
+       "to": "kitchen",
+       "type": "swing",
+       "wall": "S",
+       "width_ft": 2.8
+      }
+     ],
+     "exterior_walls": [
+      "N"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 5.0,
+       "grade": "editorial",
+       "item": "shelf, 14 in deep",
+       "marks": [
+        {
+         "rect": [
+          54.0,
+          33.0,
+          1.167,
+          5.0
+         ]
+        },
+        {
+         "line": [
+          54.84,
+          33.2,
+          54.84,
+          37.8
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "W",
+       "width_ft": 1.167,
+       "x_ft": 54.0,
+       "y_ft": 33.0
+      },
+      {
+       "depth_ft": 4.0,
+       "grade": "editorial",
+       "item": "bottom shelf or floor zone for sacks and cases",
+       "marks": [
+        {
+         "rect": [
+          57.333,
+          33.0,
+          1.667,
+          4.0
+         ]
+        },
+        {
+         "line": [
+          57.8,
+          36.84,
+          57.8,
+          33.16
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "E",
+       "width_ft": 1.667,
+       "x_ft": 57.333,
+       "y_ft": 33.0
+      },
+      {
+       "depth_ft": 2.08,
+       "grade": "editorial",
+       "item": "counter, in a large pantry",
+       "rule": "fg-built-in",
+       "symbol": "counter",
+       "unplaced": {
+        "have": {
+         "E": 8.0,
+         "N": 0.66,
+         "S": 0.1,
+         "W": 8.0
+        },
+        "needs": {
+         "depth_ft": 2.08,
+         "width_ft": 4.0
+        },
+        "reason": "no wall of this room has a clear run left for a 4.0 x 2.1 ft item that does not overlap what is already placed. All four were tried (W 8.0 ft clear of 8.0, E 8.0 ft clear of 8.0, N 0.7 ft clear of 5.0, S 0.1 ft clear of 5.0); furniture already placed take 7.0 ft of the E wall"
+       },
+       "width_ft": 4.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 40,
+      "depth_ft": 8.0,
+      "width_ft": 5.0,
+      "x_ft": 54.0,
+      "y_ft": 30.0
+     },
+     "id": "pantry",
+     "length_ft": 6.6,
+     "name": "Pantry",
+     "type": "pantry",
+     "width_ft": 4.7,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 3.62,
+       "operable": true,
+       "positions_ft": [
+        56.5
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-service",
+       "unit_type": "double-hung",
+       "wall": "N",
+       "width_ft": 1.67
+      }
+     ]
+    },
+    {
+     "block": "service",
+     "ceiling_ft": 11.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 65.0,
+       "rank": "secondary",
+       "swing_into": "breakfast",
+       "to": "kitchen",
+       "type": "cased-opening",
+       "wall": "S",
+       "width_ft": 4.5
+      }
+     ],
+     "exterior_walls": [
+      "E",
+      "S"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 2.0,
+       "grade": "editorial",
+       "item": "banquette",
+       "marks": [
+        {
+         "rect": [
+          59.0,
+          36.0,
+          6.0,
+          2.0
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "block",
+       "wall": "N",
+       "width_ft": 6.0,
+       "x_ft": 59.0,
+       "y_ft": 36.0
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "table, seats 4",
+       "marks": [
+        {
+         "rect": [
+          63.0,
+          32.5,
+          4.0,
+          3.0
+         ]
+        },
+        {
+         "line": [
+          63.24,
+          33.16,
+          66.76,
+          33.16
+         ]
+        }
+       ],
+       "rule": "fg-freestanding",
+       "symbol": "seat",
+       "width_ft": 4.0,
+       "x_ft": 63.0,
+       "y_ft": 32.5
+      }
+     ],
+     "geometry": {
+      "area_sf": 96,
+      "depth_ft": 8.0,
+      "width_ft": 12.0,
+      "x_ft": 59.0,
+      "y_ft": 30.0
+     },
+     "id": "breakfast",
+     "length_ft": 11.5,
+     "name": "Breakfast Room",
+     "type": "breakfast-room",
+     "width_ft": 9.2,
+     "window_head_ft": 9.8,
+     "windows": [
+      {
+       "count": 3,
+       "egress": false,
+       "height_ft": 4.42,
+       "operable": true,
+       "positions_ft": [
+        32.0,
+        36.897
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "have": {
+         "units_placed": 2
+        },
+        "needs": {
+         "free_run_ft": 4.04,
+         "pier_over_the_wider_window": 1.0,
+         "units": 3
+        },
+        "reason": "1 of 3 unit(s) would leave a wall below 1 x the wider window beside the window next to it",
+        "rule": "pier"
+       },
+       "wall": "E",
+       "width_ft": 2.04
+      },
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 4.42,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "S",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "S",
+       "width_ft": 2.04
+      }
+     ]
+    },
+    {
+     "block": "garage",
+     "ceiling_ft": 8.5,
+     "doors": [
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 27.67,
+       "rank": "service",
+       "swing_into": "garage-mudroom",
+       "to": "kitchen",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 3.0
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 30.34,
+       "rank": "service",
+       "swing_into": "garage",
+       "to": "garage",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.9
+      }
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 1.5,
+       "grade": "editorial",
+       "item": "bench with boot storage under",
+       "marks": [
+        {
+         "rect": [
+          71.0,
+          22.0,
+          5.0,
+          1.5
+         ]
+        },
+        {
+         "line": [
+          71.3,
+          22.33,
+          75.7,
+          22.33
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "seat",
+       "wall": "S",
+       "width_ft": 5.0,
+       "x_ft": 71.0,
+       "y_ft": 22.0
+      },
+      {
+       "depth_ft": 1.167,
+       "grade": "editorial",
+       "item": "hook rail or lockers",
+       "marks": [
+        {
+         "rect": [
+          71.0,
+          32.833,
+          5.0,
+          1.167
+         ]
+        },
+        {
+         "line": [
+          75.8,
+          33.16,
+          71.2,
+          33.16
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "N",
+       "width_ft": 5.0,
+       "x_ft": 71.0,
+       "y_ft": 32.833
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "boot tray / drip zone",
+       "marks": [
+        {
+         "rect": [
+          76.333,
+          22.0,
+          1.667,
+          3.0
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "block",
+       "wall": "E",
+       "width_ft": 1.667,
+       "x_ft": 76.333,
+       "y_ft": 22.0
+      },
+      {
+       "depth_ft": 2.5,
+       "grade": "editorial",
+       "item": "broom, vacuum, sports kit cupboard",
+       "marks": [
+        {
+         "rect": [
+          76.0,
+          25.0,
+          2.0,
+          2.5
+         ]
+        },
+        {
+         "line": [
+          76.56,
+          27.4,
+          76.56,
+          25.1
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "E",
+       "width_ft": 2.0,
+       "x_ft": 76.0,
+       "y_ft": 25.0
+      },
+      {
+       "depth_ft": 2.5,
+       "grade": "editorial",
+       "item": "dog bowls and crate",
+       "rule": "fg-freestanding",
+       "symbol": "block",
+       "unplaced": {
+        "reason": "the room has no clear floor at its centre for a 3.5 x 2.5 ft item that does not foul a door swing, a fixture or something already placed"
+       },
+       "width_ft": 3.5
+      }
+     ],
+     "geometry": {
+      "area_sf": 84,
+      "depth_ft": 12.0,
+      "width_ft": 7.0,
+      "x_ft": 71.0,
+      "y_ft": 22.0
+     },
+     "hyphen": true,
+     "id": "garage-mudroom",
+     "length_ft": 11.1,
+     "name": "Mudroom",
+     "note": "Added with the garage, as the link between the kitchen's wing and the garage's own mass (ruled 26 Nov 2026). It doors the kitchen and the garage and nothing else: the wing stands between it and the back hall. Its 7 ft is the gap between the two masses, short of the 12 to 20 ft garage-and-hyphen states.",
+     "type": "mudroom",
+     "width_ft": 7.0
+    },
+    {
+     "block": "garage",
+     "ceiling_ft": 9.0,
+     "doors": [
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 30.34,
+       "rank": "service",
+       "swing_into": "garage",
+       "to": "garage-mudroom",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 3.0
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "note": "Turned off the principal elevation; two 9 ft openings with a pier between them rather than one wide door.",
+       "position_ft": 89.0,
+       "rank": "service",
+       "swing_into": "garage",
+       "to": "exterior",
+       "type": "garage",
+       "wall": "N",
+       "width_ft": 9.0
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "note": "Turned off the principal elevation; two 9 ft openings with a pier between them rather than one wide door.",
+       "position_ft": 28.0,
+       "rank": "service",
+       "swing_into": "garage",
+       "to": "exterior",
+       "type": "garage",
+       "wall": "E",
+       "width_ft": 9.0
+      }
+     ],
+     "exterior_walls": [
+      "N",
+      "E",
+      "S"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 2.5,
+       "grade": "editorial",
+       "item": "refuse bins",
+       "marks": [
+        {
+         "rect": [
+          78.0,
+          18.0,
+          5.0,
+          2.5
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "block",
+       "wall": "S",
+       "width_ft": 5.0,
+       "x_ft": 78.0,
+       "y_ft": 18.0
+      },
+      {
+       "depth_ft": 6.0,
+       "grade": "editorial",
+       "item": "car",
+       "marks": [
+        {
+         "rect": [
+          81.0,
+          25.0,
+          16.0,
+          6.0
+         ]
+        }
+       ],
+       "rule": "fg-freestanding",
+       "symbol": "block",
+       "width_ft": 16.0,
+       "x_ft": 81.0,
+       "y_ft": 25.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 440,
+      "depth_ft": 20.0,
+      "width_ft": 22.0,
+      "x_ft": 78.0,
+      "y_ft": 18.0
+     },
+     "id": "garage",
+     "length_ft": 20,
+     "name": "2-Car Garage",
+     "note": "Placed as a dependency on the four-over-four massing (one flank or the rear, off the service corner), not by adjacency. Linked to the kitchen's wing by the mudroom, a room 7 ft across and the gap between the two masses \u2014 short of garage-and-hyphen's own 12-20 ft rule, and said so. Ridge 60-80% of the main ridge, per the same grouping. Authored, not retrieved \u2014 no traditional style has a rule for this room.",
+     "type": "garage",
+     "width_ft": 22.0,
+     "window_head_ft": 7.5,
+     "windows": [
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 3.6,
+       "operable": true,
+       "positions_ft": [
+        21.1
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-service",
+       "unit_type": "double-hung",
+       "wall": "E",
+       "width_ft": 2.8
+      },
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 3.6,
+       "operable": true,
+       "positions_ft": [
+        82.1
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-service",
+       "unit_type": "double-hung",
+       "wall": "N",
+       "width_ft": 2.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "floor_to_ceiling_ft": 10.0,
+   "id": "upper",
+   "index": 1,
+   "rooms": [
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 3.0,
+       "rank": "principal",
+       "swing_into": "upperpassage",
+       "to": "upperpassage",
+       "type": "cased-opening",
+       "wall": "W",
+       "width_ft": 5.0
+      }
+     ],
+     "exterior_walls": [
+      "N"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 1.5,
+       "grade": "editorial",
+       "item": "window seat",
+       "marks": [
+        {
+         "rect": [
+          32.0,
+          0.0,
+          5.0,
+          1.5
+         ]
+        },
+        {
+         "line": [
+          32.3,
+          0.33,
+          36.7,
+          0.33
+         ]
+        }
+       ],
+       "rule": "fg-built-in",
+       "symbol": "seat",
+       "wall": "S",
+       "width_ft": 5.0,
+       "x_ft": 32.0,
+       "y_ft": 0.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 78,
+      "depth_ft": 6.0,
+      "width_ft": 13.0,
+      "x_ft": 32.0,
+      "y_ft": 0.0
+     },
+     "id": "landing",
+     "length_ft": 11.09,
+     "name": "Stair Landing",
+     "stacks_over": "stair",
+     "type": "landing",
+     "width_ft": 5.41,
+     "window_head_ft": 8.8,
+     "windows": [
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 3.62,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "N",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "N",
+       "width_ft": 1.67
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 7.0,
+       "hinge": "low",
+       "position_ft": 3.0,
+       "rank": "principal",
+       "swing_into": "upperpassage",
+       "to": "landing",
+       "type": "cased-opening",
+       "wall": "E",
+       "width_ft": 5.0
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 20.5,
+       "rank": "chamber",
+       "swing_into": "primary",
+       "to": "primary",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 3.0,
+       "rank": "chamber",
+       "swing_into": "hallbath",
+       "to": "hallbath",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.45
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 7.625,
+       "rank": "closet",
+       "swing_into": "linen",
+       "to": "linen",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.25
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 14.5,
+       "rank": "chamber",
+       "swing_into": "chamber1",
+       "to": "chamber1",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 25.0,
+       "rank": "chamber",
+       "swing_into": "chamber2",
+       "to": "chamber2",
+       "type": "swing",
+       "wall": "N",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 22.0,
+       "rank": "chamber",
+       "swing_into": "chamber3",
+       "to": "chamber3",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.75
+      }
+     ],
+     "exterior_walls": [
+      "S"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 1.667,
+       "grade": "editorial",
+       "item": "hall chairs in a row down one side",
+       "marks": [
+        {
+         "rect": [
+          18.0,
+          5.225,
+          1.667,
+          1.667
+         ]
+        },
+        {
+         "line": [
+          18.367,
+          5.325,
+          18.367,
+          6.792
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "seat",
+       "wall": "W",
+       "width_ft": 1.667,
+       "x_ft": 18.0,
+       "y_ft": 5.225
+      },
+      {
+       "depth_ft": 5.0,
+       "grade": "editorial",
+       "item": "settee or bench",
+       "marks": [
+        {
+         "rect": [
+          18.0,
+          6.892,
+          2.0,
+          5.0
+         ]
+        },
+        {
+         "line": [
+          18.44,
+          7.192,
+          18.44,
+          11.592
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "seat",
+       "wall": "W",
+       "width_ft": 2.0,
+       "x_ft": 18.0,
+       "y_ft": 6.892
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "side table between the room doors",
+       "marks": [
+        {
+         "rect": [
+          18.0,
+          11.892,
+          1.333,
+          3.0
+         ]
+        },
+        {
+         "rect": [
+          18.067,
+          12.042,
+          1.2,
+          2.7
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "table",
+       "wall": "W",
+       "width_ft": 1.333,
+       "x_ft": 18.0,
+       "y_ft": 11.892
+      },
+      {
+       "depth_ft": 1.833,
+       "grade": "editorial",
+       "item": "tall case clock",
+       "marks": [
+        {
+         "rect": [
+          18.0,
+          14.892,
+          1.0,
+          1.833
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "block",
+       "wall": "W",
+       "width_ft": 1.0,
+       "x_ft": 18.0,
+       "y_ft": 14.892
+      }
+     ],
+     "geometry": {
+      "area_sf": 336,
+      "depth_ft": 24.0,
+      "width_ft": 14.0,
+      "x_ft": 18.0,
+      "y_ft": 0.0
+     },
+     "id": "upperpassage",
+     "length_ft": 25.6,
+     "name": "Upper Passage",
+     "stacks_over": "passage",
+     "type": "centre-passage",
+     "width_ft": 10.0,
+     "window_head_ft": 8.8,
+     "windows": [
+      {
+       "count": 2,
+       "egress": false,
+       "height_ft": 4.09,
+       "operable": true,
+       "positions_ft": [
+        22.5,
+        27.333
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-public",
+       "unit_type": "double-hung",
+       "wall": "S",
+       "width_ft": 1.89
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 20.5,
+       "rank": "chamber",
+       "swing_into": "primary",
+       "to": "upperpassage",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 4.0,
+       "rank": "chamber",
+       "swing_into": "dressing",
+       "to": "dressing",
+       "type": "swing",
+       "wall": "S",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 13.0,
+       "rank": "chamber",
+       "swing_into": "primarybath",
+       "to": "primarybath",
+       "type": "swing",
+       "wall": "S",
+       "width_ft": 2.75
+      }
+     ],
+     "exterior_walls": [
+      "S",
+      "W"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 7.167,
+       "grade": "editorial",
+       "item": "king bed",
+       "marks": [
+        {
+         "rect": [
+          2.5,
+          30.833,
+          6.667,
+          7.167
+         ]
+        },
+        {
+         "rect": [
+          3.033,
+          36.71,
+          5.6,
+          1.147
+         ]
+        },
+        {
+         "line": [
+          9.167,
+          35.563,
+          2.5,
+          35.563
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "bed",
+       "wall": "N",
+       "width_ft": 6.667,
+       "x_ft": 2.5,
+       "y_ft": 30.833
+      },
+      {
+       "depth_ft": 1.667,
+       "grade": "editorial",
+       "item": "chest of drawers or dresser",
+       "marks": [
+        {
+         "rect": [
+          11.667,
+          36.333,
+          5.0,
+          1.667
+         ]
+        },
+        {
+         "line": [
+          16.467,
+          36.8,
+          11.867,
+          36.8
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "N",
+       "width_ft": 5.0,
+       "x_ft": 11.667,
+       "y_ft": 36.333
+      },
+      {
+       "by": "king bed",
+       "depth_ft": 1.5,
+       "grade": "editorial-from-prose",
+       "item": "nightstands, pair",
+       "marks": [
+        {
+         "rect": [
+          9.167,
+          36.5,
+          2.0,
+          1.5
+         ]
+        }
+       ],
+       "of": 2,
+       "piece": 1,
+       "rule": "fg-beside-the-bed",
+       "symbol": "block",
+       "wall": "N",
+       "width_ft": 2.0,
+       "x_ft": 9.167,
+       "y_ft": 36.5
+      },
+      {
+       "by": "king bed",
+       "depth_ft": 1.5,
+       "grade": "editorial-from-prose",
+       "item": "nightstands, pair",
+       "marks": [
+        {
+         "rect": [
+          0.5,
+          36.5,
+          2.0,
+          1.5
+         ]
+        }
+       ],
+       "of": 2,
+       "piece": 2,
+       "rule": "fg-beside-the-bed",
+       "symbol": "block",
+       "wall": "N",
+       "width_ft": 2.0,
+       "x_ft": 0.5,
+       "y_ft": 36.5
+      },
+      {
+       "back": "N",
+       "by": "king bed",
+       "depth_ft": 1.5,
+       "grade": "editorial-from-prose",
+       "item": "bench or blanket chest at the foot",
+       "marks": [
+        {
+         "rect": [
+          3.583,
+          29.333,
+          4.5,
+          1.5
+         ]
+        },
+        {
+         "line": [
+          7.813,
+          30.503,
+          3.853,
+          30.503
+         ]
+        }
+       ],
+       "rule": "fg-at-the-foot",
+       "symbol": "seat",
+       "width_ft": 4.5,
+       "x_ft": 3.583,
+       "y_ft": 29.333
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "two chairs and a table",
+       "rule": "fg-freestanding",
+       "symbol": "seat",
+       "unplaced": {
+        "reason": "the room has no clear floor at its centre for a 6.0 x 3.0 ft item that does not foul a door swing, a fixture or something already placed"
+       },
+       "width_ft": 6.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 378,
+      "depth_ft": 21.0,
+      "width_ft": 18.0,
+      "x_ft": 0.0,
+      "y_ft": 17.0
+     },
+     "id": "primary",
+     "length_ft": 22,
+     "name": "Principal Chamber",
+     "stacks_over": "drawing",
+     "type": "primary-bedroom",
+     "width_ft": 17.5,
+     "window_head_ft": 8.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": true,
+       "height_ft": 7.3,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-sleeping",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "S",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "S",
+       "width_ft": 3.89
+      },
+      {
+       "count": 1,
+       "egress": true,
+       "height_ft": 7.3,
+       "operable": true,
+       "positions_ft": [
+        28.67
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-sleeping",
+       "unit_type": "double-hung",
+       "wall": "W",
+       "width_ft": 3.89
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 4.0,
+       "rank": "chamber",
+       "swing_into": "dressing",
+       "to": "primary",
+       "type": "swing",
+       "wall": "N",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 11.5,
+       "rank": "chamber",
+       "swing_into": "primarybath",
+       "to": "primarybath",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.75
+      }
+     ],
+     "exterior_walls": [
+      "W"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 8.0,
+       "grade": "editorial",
+       "item": "hanging, single-loaded wall",
+       "marks": [
+        {
+         "rect": [
+          6.0,
+          0.0,
+          2.0,
+          8.0
+         ]
+        },
+        {
+         "line": [
+          6.56,
+          7.68,
+          6.56,
+          0.32
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "E",
+       "width_ft": 2.0,
+       "x_ft": 6.0,
+       "y_ft": 0.0
+      },
+      {
+       "depth_ft": 4.0,
+       "grade": "editorial",
+       "item": "island or bench",
+       "marks": [
+        {
+         "rect": [
+          0.0,
+          0.0,
+          2.0,
+          4.0
+         ]
+        },
+        {
+         "line": [
+          0.44,
+          0.24,
+          0.44,
+          3.76
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "seat",
+       "wall": "W",
+       "width_ft": 2.0,
+       "x_ft": 0.0,
+       "y_ft": 0.0
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "drawer bank / built-in chest",
+       "marks": [
+        {
+         "rect": [
+          0.0,
+          8.502,
+          1.833,
+          3.0
+         ]
+        },
+        {
+         "line": [
+          1.32,
+          8.622,
+          1.32,
+          11.382
+         ]
+        }
+       ],
+       "rule": "fg-built-in",
+       "symbol": "case",
+       "wall": "W",
+       "width_ft": 1.833,
+       "x_ft": 0.0,
+       "y_ft": 8.502
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "shoes",
+       "marks": [
+        {
+         "rect": [
+          0.0,
+          11.502,
+          1.0,
+          3.0
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "block",
+       "wall": "W",
+       "width_ft": 1.0,
+       "x_ft": 0.0,
+       "y_ft": 11.502
+      }
+     ],
+     "geometry": {
+      "area_sf": 136,
+      "depth_ft": 17.0,
+      "width_ft": 8.0,
+      "x_ft": 0.0,
+      "y_ft": 0.0
+     },
+     "id": "dressing",
+     "length_ft": 14.1,
+     "name": "Dressing Room",
+     "type": "walk-in-closet",
+     "width_ft": 10.1,
+     "window_head_ft": 8.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 3.62,
+       "operable": true,
+       "positions_ft": [
+        6.667
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-service",
+       "unit_type": "double-hung",
+       "wall": "W",
+       "width_ft": 1.67
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 11.5,
+       "rank": "chamber",
+       "swing_into": "primarybath",
+       "to": "dressing",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 13.0,
+       "rank": "chamber",
+       "swing_into": "primarybath",
+       "to": "primary",
+       "type": "swing",
+       "wall": "N",
+       "width_ft": 2.75
+      }
+     ],
+     "exterior_walls": [
+      "N"
+     ],
+     "fixture_layout": [
+      {
+       "depth_ft": 3.0,
+       "item": "water closet compartment",
+       "wall": "E",
+       "width_ft": 5.5,
+       "x_ft": 12.5,
+       "y_ft": 6.0
+      },
+      {
+       "depth_ft": 6.0,
+       "item": "double vanity",
+       "wall": "E",
+       "width_ft": 1.75,
+       "x_ft": 16.25,
+       "y_ft": 9.0
+      },
+      {
+       "depth_ft": 2.67,
+       "item": "freestanding tub",
+       "unplaced": {
+        "have": {
+         "E": 11.0,
+         "N": 2.62,
+         "S": 10.0,
+         "W": 3.12
+        },
+        "needs": {
+         "depth_ft": 2.67,
+         "width_ft": 5.5
+        },
+        "reason": "no wall of this room has a clear run left for a 5.5 x 2.7 ft item that does not overlap what is already placed. All four were tried (E 11.0 ft clear of 11.0, S 10.0 ft clear of 10.0, W 3.1 ft clear of 11.0, N 2.6 ft clear of 10.0); fixtures already placed take 9.0 ft of the E wall"
+       },
+       "width_ft": 5.5
+      },
+      {
+       "depth_ft": 5.0,
+       "item": "shower with bench",
+       "wall": "S",
+       "width_ft": 3.5,
+       "x_ft": 8.0,
+       "y_ft": 6.0
+      }
+     ],
+     "fixtures": [
+      "wc",
+      "lavatory",
+      "tub",
+      "shower"
+     ],
+     "geometry": {
+      "area_sf": 110,
+      "depth_ft": 11.0,
+      "width_ft": 10.0,
+      "x_ft": 8.0,
+      "y_ft": 6.0
+     },
+     "id": "primarybath",
+     "length_ft": 12.7,
+     "name": "Principal Bath",
+     "type": "primary-bathroom",
+     "wet_stack_with": "butlers",
+     "width_ft": 9.1,
+     "window_head_ft": 8.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 4.38,
+       "operable": true,
+       "role": "obscured",
+       "role_rule": "wg-bath-wet-wall",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "N",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "N",
+       "width_ft": 2.02
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 3.0,
+       "rank": "chamber",
+       "swing_into": "hallbath",
+       "to": "upperpassage",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.45
+      }
+     ],
+     "exterior_walls": [
+      "N"
+     ],
+     "fixture_layout": [
+      {
+       "depth_ft": 2.5,
+       "item": "water closet",
+       "wall": "S",
+       "width_ft": 1.667,
+       "x_ft": 8.0,
+       "y_ft": 0.0
+      },
+      {
+       "depth_ft": 1.75,
+       "item": "lavatory or vanity",
+       "wall": "S",
+       "width_ft": 2.5,
+       "x_ft": 9.667,
+       "y_ft": 0.0
+      },
+      {
+       "depth_ft": 2.5,
+       "item": "alcove bathtub",
+       "wall": "S",
+       "width_ft": 5.0,
+       "x_ft": 12.167,
+       "y_ft": 0.0
+      }
+     ],
+     "fixtures": [
+      "wc",
+      "lavatory",
+      "tub"
+     ],
+     "geometry": {
+      "area_sf": 60,
+      "depth_ft": 6.0,
+      "width_ft": 10.0,
+      "x_ft": 8.0,
+      "y_ft": 0.0
+     },
+     "id": "hallbath",
+     "length_ft": 8.6,
+     "name": "Chamber Bath",
+     "type": "bathroom",
+     "width_ft": 5.5,
+     "window_head_ft": 8.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": false,
+       "height_ft": 3.62,
+       "operable": true,
+       "role": "obscured",
+       "role_rule": "wg-bath-wet-wall",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "N",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "N",
+       "width_ft": 1.67
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 7.625,
+       "rank": "closet",
+       "swing_into": "linen",
+       "to": "upperpassage",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.25
+      }
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 1.17,
+       "grade": "editorial",
+       "item": "shelf, 14 in deep",
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "unplaced": {
+        "have": {
+         "E": 3.0,
+         "N": 1.0,
+         "S": 1.0,
+         "W": 0.0
+        },
+        "needs": {
+         "depth_ft": 1.17,
+         "width_ft": 3.0
+        },
+        "reason": "no wall of this room has a clear run left for a 3.0 x 1.2 ft item that does not overlap what is already placed. All four were tried (E 3.0 ft clear of 3.0, S 1.0 ft clear of 1.0, N 1.0 ft clear of 1.0, W 0.0 ft clear of 3.0); furniture already placed take 0.0 ft of the E wall"
+       },
+       "width_ft": 3.0
+      },
+      {
+       "depth_ft": 2.0,
+       "grade": "editorial",
+       "item": "hot water cylinder, where the room is an airing cupboard",
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "unplaced": {
+        "have": {
+         "E": 3.0,
+         "N": 1.0,
+         "S": 1.0,
+         "W": 0.0
+        },
+        "needs": {
+         "depth_ft": 2.0,
+         "width_ft": 2.0
+        },
+        "reason": "no wall of this room has a clear run left for a 2.0 x 2.0 ft item that does not overlap what is already placed. All four were tried (E 3.0 ft clear of 3.0, S 1.0 ft clear of 1.0, N 1.0 ft clear of 1.0, W 0.0 ft clear of 3.0); furniture already placed take 0.0 ft of the E wall"
+       },
+       "width_ft": 2.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 3,
+      "depth_ft": 3.0,
+      "width_ft": 1.0,
+      "x_ft": 32.0,
+      "y_ft": 6.0
+     },
+     "id": "linen",
+     "length_ft": 3.0,
+     "name": "Linen Press",
+     "type": "linen-press",
+     "width_ft": 1.3
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 14.5,
+       "rank": "chamber",
+       "swing_into": "chamber1",
+       "to": "upperpassage",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 39.0,
+       "rank": "closet",
+       "swing_into": "chambercl1",
+       "to": "chambercl1",
+       "type": "swing",
+       "wall": "S",
+       "width_ft": 2.25
+      }
+     ],
+     "exterior_walls": [
+      "N",
+      "E"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 7.167,
+       "grade": "editorial",
+       "item": "queen bed",
+       "marks": [
+        {
+         "rect": [
+          37.0,
+          12.833,
+          5.333,
+          7.167
+         ]
+        },
+        {
+         "rect": [
+          37.427,
+          18.71,
+          4.48,
+          1.147
+         ]
+        },
+        {
+         "line": [
+          42.333,
+          17.563,
+          37.0,
+          17.563
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "bed",
+       "wall": "N",
+       "width_ft": 5.333,
+       "x_ft": 37.0,
+       "y_ft": 12.833
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "chest of drawers",
+       "marks": [
+        {
+         "rect": [
+          43.333,
+          9.0,
+          1.667,
+          3.0
+         ]
+        },
+        {
+         "line": [
+          43.8,
+          11.88,
+          43.8,
+          9.12
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "E",
+       "width_ft": 1.667,
+       "x_ft": 43.333,
+       "y_ft": 9.0
+      },
+      {
+       "depth_ft": 4.0,
+       "grade": "reading",
+       "item": "desk (any bedroom occupied by anyone under twenty-five)",
+       "marks": [
+        {
+         "rect": [
+          43.0,
+          12.0,
+          2.0,
+          4.0
+         ]
+        },
+        {
+         "rect": [
+          43.1,
+          12.2,
+          1.8,
+          3.6
+         ]
+        }
+       ],
+       "rule": "fg-wall-run",
+       "symbol": "table",
+       "wall": "E",
+       "width_ft": 2.0,
+       "x_ft": 43.0,
+       "y_ft": 12.0
+      },
+      {
+       "by": "queen bed",
+       "depth_ft": 1.5,
+       "grade": "editorial-from-prose",
+       "item": "nightstand",
+       "marks": [
+        {
+         "rect": [
+          42.333,
+          18.5,
+          1.833,
+          1.5
+         ]
+        }
+       ],
+       "rule": "fg-beside-the-bed",
+       "symbol": "block",
+       "wall": "N",
+       "width_ft": 1.833,
+       "x_ft": 42.333,
+       "y_ft": 18.5
+      }
+     ],
+     "geometry": {
+      "area_sf": 143,
+      "depth_ft": 11.0,
+      "width_ft": 13.0,
+      "x_ft": 32.0,
+      "y_ft": 9.0
+     },
+     "id": "chamber1",
+     "length_ft": 13.0,
+     "name": "Chamber 2",
+     "type": "bedroom",
+     "width_ft": 11.1,
+     "window_head_ft": 8.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": true,
+       "height_ft": 5.35,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-sleeping",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "N",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "N",
+       "width_ft": 2.47
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 25.0,
+       "rank": "chamber",
+       "swing_into": "chamber2",
+       "to": "upperpassage",
+       "type": "swing",
+       "wall": "S",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 35.5,
+       "rank": "closet",
+       "swing_into": "chambercl2",
+       "to": "chambercl2",
+       "type": "swing",
+       "wall": "E",
+       "width_ft": 2.25
+      }
+     ],
+     "exterior_walls": [
+      "N",
+      "E"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 5.333,
+       "grade": "editorial",
+       "item": "queen bed",
+       "marks": [
+        {
+         "rect": [
+          18.0,
+          29.0,
+          7.167,
+          5.333
+         ]
+        },
+        {
+         "rect": [
+          18.143,
+          29.427,
+          1.147,
+          4.48
+         ]
+        },
+        {
+         "line": [
+          20.437,
+          29.0,
+          20.437,
+          34.333
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "bed",
+       "wall": "W",
+       "width_ft": 7.167,
+       "x_ft": 18.0,
+       "y_ft": 29.0
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "chest of drawers",
+       "marks": [
+        {
+         "rect": [
+          30.333,
+          24.0,
+          1.667,
+          3.0
+         ]
+        },
+        {
+         "line": [
+          30.8,
+          26.88,
+          30.8,
+          24.12
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "E",
+       "width_ft": 1.667,
+       "x_ft": 30.333,
+       "y_ft": 24.0
+      },
+      {
+       "depth_ft": 4.0,
+       "grade": "reading",
+       "item": "desk (any bedroom occupied by anyone under twenty-five)",
+       "marks": [
+        {
+         "rect": [
+          30.0,
+          27.0,
+          2.0,
+          4.0
+         ]
+        },
+        {
+         "rect": [
+          30.1,
+          27.2,
+          1.8,
+          3.6
+         ]
+        }
+       ],
+       "rule": "fg-wall-run",
+       "symbol": "table",
+       "wall": "E",
+       "width_ft": 2.0,
+       "x_ft": 30.0,
+       "y_ft": 27.0
+      },
+      {
+       "by": "queen bed",
+       "depth_ft": 1.833,
+       "grade": "editorial-from-prose",
+       "item": "nightstand",
+       "marks": [
+        {
+         "rect": [
+          18.0,
+          34.333,
+          1.5,
+          1.833
+         ]
+        }
+       ],
+       "rule": "fg-beside-the-bed",
+       "symbol": "block",
+       "wall": "W",
+       "width_ft": 1.5,
+       "x_ft": 18.0,
+       "y_ft": 34.333
+      }
+     ],
+     "geometry": {
+      "area_sf": 196,
+      "depth_ft": 14.0,
+      "width_ft": 14.0,
+      "x_ft": 18.0,
+      "y_ft": 24.0
+     },
+     "id": "chamber2",
+     "length_ft": 13.0,
+     "name": "Chamber 3",
+     "type": "bedroom",
+     "width_ft": 11.1,
+     "window_head_ft": 8.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": true,
+       "height_ft": 5.35,
+       "operable": true,
+       "positions_ft": [
+        27.0
+       ],
+       "role": "lit",
+       "role_rule": "wg-class-sleeping",
+       "unit_type": "double-hung",
+       "wall": "N",
+       "width_ft": 2.47
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.67,
+       "hinge": "low",
+       "position_ft": 22.0,
+       "rank": "chamber",
+       "swing_into": "chamber3",
+       "to": "upperpassage",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.75
+      },
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 41.5,
+       "rank": "closet",
+       "swing_into": "chambercl3",
+       "to": "chambercl3",
+       "type": "swing",
+       "wall": "N",
+       "width_ft": 2.25
+      }
+     ],
+     "exterior_walls": [
+      "N",
+      "E"
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 7.167,
+       "grade": "editorial",
+       "item": "queen bed",
+       "marks": [
+        {
+         "rect": [
+          37.0,
+          20.0,
+          5.333,
+          7.167
+         ]
+        },
+        {
+         "rect": [
+          37.427,
+          20.143,
+          4.48,
+          1.147
+         ]
+        },
+        {
+         "line": [
+          37.0,
+          22.437,
+          42.333,
+          22.437
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "bed",
+       "wall": "S",
+       "width_ft": 5.333,
+       "x_ft": 37.0,
+       "y_ft": 20.0
+      },
+      {
+       "depth_ft": 3.0,
+       "grade": "editorial",
+       "item": "chest of drawers",
+       "marks": [
+        {
+         "rect": [
+          43.333,
+          20.0,
+          1.667,
+          3.0
+         ]
+        },
+        {
+         "line": [
+          43.8,
+          22.88,
+          43.8,
+          20.12
+         ]
+        }
+       ],
+       "rule": "fg-against-wall",
+       "symbol": "case",
+       "wall": "E",
+       "width_ft": 1.667,
+       "x_ft": 43.333,
+       "y_ft": 20.0
+      },
+      {
+       "depth_ft": 4.0,
+       "grade": "reading",
+       "item": "desk (any bedroom occupied by anyone under twenty-five)",
+       "marks": [
+        {
+         "rect": [
+          43.0,
+          23.0,
+          2.0,
+          4.0
+         ]
+        },
+        {
+         "rect": [
+          43.1,
+          23.2,
+          1.8,
+          3.6
+         ]
+        }
+       ],
+       "rule": "fg-wall-run",
+       "symbol": "table",
+       "wall": "E",
+       "width_ft": 2.0,
+       "x_ft": 43.0,
+       "y_ft": 23.0
+      },
+      {
+       "by": "queen bed",
+       "depth_ft": 1.5,
+       "grade": "editorial-from-prose",
+       "item": "nightstand",
+       "marks": [
+        {
+         "rect": [
+          35.167,
+          20.0,
+          1.833,
+          1.5
+         ]
+        }
+       ],
+       "rule": "fg-beside-the-bed",
+       "symbol": "block",
+       "wall": "S",
+       "width_ft": 1.833,
+       "x_ft": 35.167,
+       "y_ft": 20.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 169,
+      "depth_ft": 13.0,
+      "width_ft": 13.0,
+      "x_ft": 32.0,
+      "y_ft": 20.0
+     },
+     "id": "chamber3",
+     "length_ft": 13.0,
+     "name": "Chamber 4",
+     "type": "bedroom",
+     "width_ft": 11.1,
+     "window_head_ft": 8.8,
+     "windows": [
+      {
+       "count": 1,
+       "egress": true,
+       "height_ft": 5.35,
+       "operable": true,
+       "role": "lit",
+       "role_rule": "wg-class-sleeping",
+       "unit_type": "double-hung",
+       "unplaced": {
+        "declared_wall": "N",
+        "reason": "the placement puts this room on no such boundary wall"
+       },
+       "wall": "N",
+       "width_ft": 2.47
+      }
+     ]
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 39.0,
+       "rank": "closet",
+       "swing_into": "chambercl1",
+       "to": "chamber1",
+       "type": "swing",
+       "wall": "N",
+       "width_ft": 2.25
+      }
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 2.0,
+       "grade": "editorial",
+       "item": "hanging rod, single, with shelf over",
+       "marks": [
+        {
+         "rect": [
+          33.0,
+          6.0,
+          3.0,
+          2.0
+         ]
+        },
+        {
+         "line": [
+          33.12,
+          7.44,
+          35.88,
+          7.44
+         ]
+        }
+       ],
+       "rule": "fg-built-in",
+       "symbol": "case",
+       "wall": "S",
+       "width_ft": 3.0,
+       "x_ft": 33.0,
+       "y_ft": 6.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 36,
+      "depth_ft": 3.0,
+      "width_ft": 12.0,
+      "x_ft": 33.0,
+      "y_ft": 6.0
+     },
+     "id": "chambercl1",
+     "length_ft": 5.5,
+     "name": "Closet 2",
+     "type": "closet",
+     "width_ft": 5.2
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 35.5,
+       "rank": "closet",
+       "swing_into": "chambercl2",
+       "to": "chamber2",
+       "type": "swing",
+       "wall": "W",
+       "width_ft": 2.25
+      }
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 2.0,
+       "grade": "editorial",
+       "item": "hanging rod, single, with shelf over",
+       "marks": [
+        {
+         "rect": [
+          34.5,
+          33.0,
+          3.0,
+          2.0
+         ]
+        },
+        {
+         "line": [
+          34.62,
+          34.44,
+          37.38,
+          34.44
+         ]
+        }
+       ],
+       "rule": "fg-built-in",
+       "symbol": "case",
+       "wall": "S",
+       "width_ft": 3.0,
+       "x_ft": 34.5,
+       "y_ft": 33.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 30,
+      "depth_ft": 5.0,
+      "width_ft": 6.0,
+      "x_ft": 32.0,
+      "y_ft": 33.0
+     },
+     "id": "chambercl2",
+     "length_ft": 5.5,
+     "name": "Closet 3",
+     "type": "closet",
+     "width_ft": 5.2
+    },
+    {
+     "ceiling_ft": 10.0,
+     "doors": [
+      {
+       "height_ft": 6.5,
+       "hinge": "low",
+       "position_ft": 41.5,
+       "rank": "closet",
+       "swing_into": "chambercl3",
+       "to": "chamber3",
+       "type": "swing",
+       "wall": "S",
+       "width_ft": 2.25
+      }
+     ],
+     "furniture_layout": [
+      {
+       "depth_ft": 2.0,
+       "grade": "editorial",
+       "item": "hanging rod, single, with shelf over",
+       "marks": [
+        {
+         "rect": [
+          38.0,
+          36.0,
+          3.0,
+          2.0
+         ]
+        },
+        {
+         "line": [
+          40.88,
+          36.56,
+          38.12,
+          36.56
+         ]
+        }
+       ],
+       "rule": "fg-built-in",
+       "symbol": "case",
+       "wall": "N",
+       "width_ft": 3.0,
+       "x_ft": 38.0,
+       "y_ft": 36.0
+      }
+     ],
+     "geometry": {
+      "area_sf": 35,
+      "depth_ft": 5.0,
+      "width_ft": 7.0,
+      "x_ft": 38.0,
+      "y_ft": 33.0
+     },
+     "id": "chambercl3",
+     "length_ft": 5.5,
+     "name": "Closet 4",
+     "type": "closet",
+     "width_ft": 5.2
+    }
+   ]
+  }
+ ],
+ "massing": "four-over-four",
+ "name": "Centre Passage, Double Pile for Family house, Tidewater Georgian",
+ "note": "Composed from the Centre Passage, Double Pile parti. Circulation area \u2014 the passage is roughly a tenth of the plan and holds no furniture. In exchange it buys reception without intrusion, cross ventilation, and a facade that composes itself.",
+ "opening_report": {
+  "appendages_placed": 0,
+  "appendages_unplaced": 0,
+  "axis": [],
+  "doorcase": {
+   "casing_in": 7.017,
+   "composed_for": {
+    "date": null,
+    "style": "tidewater-georgian"
+   },
+   "leaf_ft": 3.43,
+   "position_ft": 9.0,
+   "reserved": true,
+   "residual": "half the ordinary pier each side, facade-classical's door_surround rule, at the 9 ft bay the parti states",
+   "room": "porch",
+   "rooms_touched": [
+    "porch"
+   ],
+   "run_ft": [
+    6.7,
+    11.3
+   ],
+   "sidelights_in": null,
+   "sidelights_refused": {
+    "date": null,
+    "date_unstated": true,
+    "dated": [
+     [
+      1700,
+      1780
+     ]
+    ],
+    "rows": [
+     "sidelights"
+    ],
+    "whole_slot": false,
+    "writers": [
+     "georgian-colonial-american"
+    ]
+   },
+   "source": "doorcase.composition (opening-proportion's leaf and casing, facade-classical's width cap and sidelights) and doorcase.residual_pier_ft",
+   "wall": "S"
+  },
+  "fixtures_placed": 11,
+  "fixtures_unplaced": 1,
+  "furniture_not_reached": 11,
+  "furniture_placed": 74,
+  "furniture_skipped": {
+   "fg-not-an-object": 25,
+   "fg-too-thin-to-draw": 2
+  },
+  "furniture_unplaced": 8,
+  "hearths_refused": 0,
+  "offset": [
+   {
+    "pair": [
+     "passage",
+     "library"
+    ],
+    "rule": "op-doors-must-not-align"
+   },
+   {
+    "pair": [
+     "dining",
+     "butlers"
+    ],
+    "rule": "op-doors-must-not-align"
+   },
+   {
+    "pair": [
+     "backhall",
+     "powder"
+    ],
+    "rule": "op-doors-must-not-align"
+   },
+   {
+    "pair": [
+     "kitchen",
+     "garage-mudroom"
+    ],
+    "rule": "op-doors-must-not-align"
+   },
+   {
+    "pair": [
+     "garage-mudroom",
+     "garage"
+    ],
+    "rule": "op-doors-must-not-align"
+   }
+  ],
+  "placed": 33,
+  "stacks_placed": 0,
+  "stacks_unplaced": 1,
+  "threshold_steps": 2,
+  "threshold_unplaced": 5,
+  "unplaced": [],
+  "window_centre": [
+   {
+    "across_ft": 0.0,
+    "along_ft": 9.0,
+    "source": "the entrance door's axis (porch)",
+    "wall": "S"
+   }
+  ],
+  "window_pier": "the wall between two windows at least 1 x the wider (faults/pier-narrower-than-the-opening.json#test.threshold), aiming at opening_width * 1.4 where the wall allows (proportions/modules/sash-light.json (window_grouping_rule, minimum_solid_between_openings))",
+  "window_seating": [
+   {
+    "across_ft": 45.0,
+    "centre": "the face's centre",
+    "centre_ft": 19.0,
+    "level": 0,
+    "mode": "pier",
+    "refused": {},
+    "seated": {
+     "aim": 1
+    },
+    "wall": "E"
+   },
+   {
+    "across_ft": 50.0,
+    "centre": "the face's centre",
+    "centre_ft": 28.0,
+    "level": 0,
+    "mode": "pier",
+    "refused": {},
+    "seated": {
+     "aim": 2
+    },
+    "wall": "E"
+   },
+   {
+    "across_ft": 71.0,
+    "centre": "the face's centre",
+    "centre_ft": 28.0,
+    "level": 0,
+    "mode": "pier",
+    "refused": {
+     "pier": 2
+    },
+    "seated": {
+     "aim": 3
+    },
+    "wall": "E"
+   },
+   {
+    "across_ft": 100.0,
+    "centre": "the face's centre",
+    "centre_ft": 28.0,
+    "level": 0,
+    "mode": "pier",
+    "refused": {},
+    "seated": {
+     "aim": 1
+    },
+    "wall": "E"
+   },
+   {
+    "across_ft": 38.0,
+    "centre": "the face's centre",
+    "centre_ft": 22.5,
+    "level": 0,
+    "mode": "pier",
+    "refused": {},
+    "seated": {
+     "aim": 4
+    },
+    "wall": "N"
+   },
+   {
+    "across_ft": 0.0,
+    "centre": "the entrance door's axis (porch)",
+    "centre_ft": 9.0,
+    "level": 0,
+    "mode": "pier",
+    "refused": {
+     "run": 2
+    },
+    "seated": {
+     "aim": 2
+    },
+    "wall": "S"
+   },
+   {
+    "across_ft": 0.0,
+    "centre": "the face's centre",
+    "centre_ft": 19.0,
+    "level": 0,
+    "mode": "pier",
+    "refused": {},
+    "seated": {
+     "aim": 4
+    },
+    "wall": "W"
+   },
+   {
+    "across_ft": 38.0,
+    "centre": "the face's centre",
+    "centre_ft": 22.5,
+    "level": 1,
+    "mode": "pier",
+    "refused": {},
+    "seated": {
+     "aligned": 1
+    },
+    "wall": "N"
+   },
+   {
+    "across_ft": 0.0,
+    "centre": "the entrance door's axis (porch)",
+    "centre_ft": 9.0,
+    "level": 1,
+    "mode": "pier",
+    "refused": {},
+    "seated": {
+     "aim": 1,
+     "aligned": 1
+    },
+    "wall": "S"
+   },
+   {
+    "across_ft": 0.0,
+    "centre": "the face's centre",
+    "centre_ft": 19.0,
+    "level": 1,
+    "mode": "pier",
+    "refused": {},
+    "seated": {
+     "aligned": 2
+    },
+    "wall": "W"
+   }
+  ],
+  "windows_placed": 22,
+  "windows_unplaced": 25
+ },
+ "parti": "centre-passage-double-pile",
+ "site": {},
+ "stair": {
+  "flights": [
+   {
+    "depth_ft": 3.5,
+    "direction": "E",
+    "treads": 9,
+    "width_ft": 7.5,
+    "x_ft": 27.0,
+    "y_ft": 0.0
+   },
+   {
+    "depth_ft": 3.5,
+    "direction": "W",
+    "treads": 10,
+    "width_ft": 8.333,
+    "x_ft": 27.0,
+    "y_ft": 4.0
+   }
+  ],
+  "form": "dog-leg",
+  "landing_depth_ft": 3.5,
+  "level": 0,
+  "note": "Derived from the storey height by storey-graduation's own riser rule; the form is chosen by whether the run fits, per rooms/stair-hall.json's critical_dimension.",
+  "riser_in": 7.367,
+  "risers": 20,
+  "room": "stair",
+  "run_ft": 15.833,
+  "tread_in": 10.0,
+  "treads": 19,
+  "up_direction": "E",
+  "well": {
+   "depth_ft": 7.5,
+   "width_ft": 11.833,
+   "x_ft": 27.0,
+   "y_ft": 0.0
+  },
+  "width_ft": 3.5
+ },
+ "style": "tidewater-georgian",
+ "threshold": {
+  "figures": {
+   "platform_width_in": {
+    "grade": "reading",
+    "kind": "derived",
+    "rule": "th-platform-width",
+    "value": 122.4
+   },
+   "riser_count": {
+    "band": [
+     3,
+     6
+    ],
+    "grade": "editorial-from-prose",
+    "kind": "editorial",
+    "reduced_from_a_band": "low",
+    "rule": "th-riser-count",
+    "value": 3
+   },
+   "riser_height_in": {
+    "grade": "reading",
+    "kind": "derived",
+    "rule": "th-riser-height",
+    "value": 6.875
+   },
+   "stoop_depth_ft": {
+    "grade": "editorial-from-prose",
+    "kind": "editorial",
+    "rule": "th-platform-depth",
+    "stated": [
+     "platform_depth_in [36, 60] in",
+     "stoop_depth_ft [4, 6] ft",
+     "stoop_min_depth_in 48 in"
+    ],
+    "value": 4.0
+   },
+   "tread_depth_in": {
+    "band": [
+     12,
+     14
+    ],
+    "grade": "editorial-from-prose",
+    "kind": "editorial",
+    "reduced_from_a_band": "mid",
+    "rule": "th-tread-depth",
+    "value": 13.0
+   }
+  },
+  "steps": [
+   {
+    "door_position_ft": 9.0,
+    "flight": {
+     "depth_ft": 2.167,
+     "width_ft": 10.2,
+     "x_ft": 3.9,
+     "y_ft": -3.458
+    },
+    "flight_width_ft": 10.2,
+    "grade": "editorial-from-prose",
+    "nosings": [
+     {
+      "line": [
+       3.9,
+       -2.375,
+       14.1,
+       -2.375
+      ]
+     }
+    ],
+    "platform_is_the_room": true,
+    "riser_count": 3,
+    "riser_height_in": 6.875,
+    "room": "porch",
+    "rule": "th-stoop-at-the-entrance-door",
+    "tread_depth_in": 13.0,
+    "wall": "S"
+   },
+   {
+    "door_position_ft": 22.5,
+    "flight": {
+     "depth_ft": 2.167,
+     "width_ft": 9.0,
+     "x_ft": 18.0,
+     "y_ft": -7.458
+    },
+    "flight_width_ft": 9.0,
+    "grade": "editorial-from-prose",
+    "nosings": [
+     {
+      "line": [
+       18.0,
+       -6.375,
+       27.0,
+       -6.375
+      ]
+     }
+    ],
+    "platform": {
+     "depth_ft": 4.0,
+     "width_ft": 9.0,
+     "x_ft": 18.0,
+     "y_ft": -5.292
+    },
+    "platform_is_the_room": false,
+    "riser_count": 3,
+    "riser_height_in": 6.875,
+    "room": "passage",
+    "rule": "th-stoop-at-the-entrance-door",
+    "tread_depth_in": 13.0,
+    "wall": "S"
+   }
+  ],
+  "supports": [],
+  "unplaced": [
+   {
+    "grade": "reading",
+    "reason": "steps_and_stoop describes the ENTRANCE composition -- its platform is 'the entrance composition plus about 18 in of platform each side' -- and no record in this corpus states the steps at any other exterior door",
+    "rule": "th-only-the-entrance-door",
+    "what": "steps at the N door of backhall"
+   },
+   {
+    "grade": "reading",
+    "reason": "steps_and_stoop describes the ENTRANCE composition -- its platform is 'the entrance composition plus about 18 in of platform each side' -- and no record in this corpus states the steps at any other exterior door",
+    "rule": "th-only-the-entrance-door",
+    "what": "steps at the E door of kitchen"
+   },
+   {
+    "grade": "reading",
+    "reason": "steps_and_stoop describes the ENTRANCE composition -- its platform is 'the entrance composition plus about 18 in of platform each side' -- and no record in this corpus states the steps at any other exterior door",
+    "rule": "th-only-the-entrance-door",
+    "what": "steps at the N door of garage"
+   },
+   {
+    "grade": "reading",
+    "reason": "steps_and_stoop describes the ENTRANCE composition -- its platform is 'the entrance composition plus about 18 in of platform each side' -- and no record in this corpus states the steps at any other exterior door",
+    "rule": "th-only-the-entrance-door",
+    "what": "steps at the E door of garage"
+   },
+   {
+    "grade": "reading",
+    "reason": "'tidewater-georgian' states no canonical portico (canonical porch type: stoop-only), and its `portico_bays` of 1 is conditioned by its own slot rule -- 'where a portico occurs it is one bay wide' -- on a condition this node does not meet",
+    "rule": "th-a-portico-only-where-one-is-canonical",
+    "what": "the portico's columns"
+   }
+  ]
+ }
+}

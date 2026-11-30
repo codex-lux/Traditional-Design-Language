@@ -1210,3 +1210,12 @@ def test_the_route_row_convicts_a_room_cut_in_two_by_its_furniture():
     with pytest.raises(AssertionError, match="no 3.0 ft route"):
         test_a_clear_route_joins_every_pair_of_a_rooms_doors(room((0.0, 10.0)), "driven", "heuristic")
     test_a_clear_route_joins_every_pair_of_a_rooms_doors(room((0.0, 4.0)), "driven", "heuristic")
+
+
+def test_the_composed_double_pile_seats_no_outward_opening_against_another_room():
+    """The house that stands for the one Lucas read (tests/fixtures/phase19/README.md): a frozen
+    prover placement of the stock Georgian brief's native double pile. Its kitchen's outside
+    door opens onto the mudroom, whose wall ends inside the door's own width."""
+    out = json.load(open(os.path.join(ROOT, "tests", "fixtures", "phase19", "double-pile-prover.json")))
+    test_no_outward_opening_faces_another_room(lambda k, e, strict=False: (out, "", None),
+                                               "frozen-double-pile", "cp")
