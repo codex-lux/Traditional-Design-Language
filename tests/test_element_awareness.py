@@ -362,7 +362,15 @@ class TestStructureIsPerElement:
         # runs the whole depth of the house on the bay grid and the upper floor's worst clear
         # run stops at it. The capacity and the tolerance are untouched, and the span is still
         # over 20 ft and therefore judged, which is what the line is for.
-        assert round(max(s["span_ft"] for s in over), 2) == 44.45
+        # WP-19.1, round three (30 Nov 2026): 44.45 -> 54.0 ft on this fixture, and the reason
+        # given just above is true of rounds one and two only. There the strip stood at the east
+        # end, x = 51 to 63, and its west wall was near enough a bay line to bear. The passage is
+        # centred on the 63 ft front now, x = 25.5 to 37.5: a 12 ft passage in the 9 ft centre
+        # bay (27 to 36), so each of its walls is 1.5 ft off the grid, past `bearing_lines`'
+        # 0.75 ft tolerance, and neither is a bearing line. The ground floor's worst clear run is
+        # x = 0 to 54, the first bearing line the placement puts on the grid. The capacity and
+        # the tolerance are untouched, and the span is over 20 ft and therefore judged.
+        assert round(max(s["span_ft"] for s in over), 2) == 54.0
 
 
 def _forced(placed):
@@ -485,7 +493,13 @@ class TestTheCriticReadsTheRoomsOwnElement:
         # out again. The kitchen is the wing's west half over its full depth (N, S and W); the
         # breakfast room is its south-east corner (E and S). Read off the placed rectangles
         # against the wing's own box. Both are still `[]` against the main block.
-        assert by["kitchen"] == ["N", "S", "W"] and by["breakfast"] == ["E", "S"], by
+        # WP-19.1, round three (30 Nov 2026): the kitchen reads S and W, not N, S and W. The
+        # fixture's passage is centred on every candidate now, a different candidate wins and
+        # the wing is laid out again: the pantry runs the wing's whole north side (27 x 5.4 at
+        # y = 24.6), the kitchen is the south-west corner (17.7 x 15.6) and the breakfast room
+        # the south-east corner (9.3 x 15.6), E and S as before. Read off the placed rectangles
+        # against the wing's own box, 27 x 21 at (-41, 9).
+        assert by["kitchen"] == ["S", "W"] and by["breakfast"] == ["E", "S"], by
 
     def test_A_WALL_FACING_THE_GAP_IS_NAMED_exterior_to_the_weather_interior_to_the_view(
             self, placed):
@@ -811,7 +825,26 @@ class TestTheCriticReadsTheRoomsOwnElement:
                 #     The Porch Nobody Can Sit On 5.5 -> 4.0. `unreachable` 9 out and 7 in.
                 # Both watched layers unmoved at 13/18 and 11/17. Old digests:
                 # 437196390ae0f0b4 / 9865f87b726e7187.
-                ("tidewater-georgian-careful", "3f66968cf1282758", 206,
+                # WP-19.1, round three (30 Nov 2026), the Tidewater fixture alone:
+                # 3f66968cf1282758 / 206 rows -> 42941cde8b33bb85 / 199 rows. The through passage
+                # is laid in the centre on every candidate, so this untagged fixture's passage is
+                # at x = 25.5 to 37.5 on its 63 ft front and not at the east end, and the house
+                # is re-placed round it. The Tidewater paragraph above describes round two's
+                # fixture: its "bay 7 of 7" and "25.5 ft off centre" rows are both gone. Diffed
+                # row by row through this test's own fixture path, twice:
+                #   - against a `git archive` of the round-two tree `5f8a1e2`, which reproduces
+                #     3f66968cf1282758 and the spec Colonial's digest: 62 rows out (61 drawn,
+                #     1 fault) and 55 in (53 drawn, 2 fault). Faults: Blank Wall 0.14 out and
+                #     0.1375 in; The Front With No Centre in (fatal, the parity of the upper
+                #     front's placed windows). `unreachable` 13 -> 9: breakfast, cellarstair,
+                #     drawing, landing and stair leave and library joins. Fatal 13 -> 10,
+                #     serious 60 -> 63, minor 105 -> 98. The spec Colonial is unmoved, 0 rows.
+                #   - against the worktree of `32de6a2`, which reproduces 437196390ae0f0b4:
+                #     51 rows out (50 drawn, 1 fault) and 48 in, all drawn. The one fault out
+                #     is The Four-Foot Porch. `unreachable` 6 -> 9 and fatal 7 -> 10.
+                # No row outside the `drawn` and `fault` layers moves on either diff. Both
+                # watched layers unmoved at 13/18.
+                ("tidewater-georgian-careful", "42941cde8b33bb85", 199,
                  {"daylight": 13, "grouping": 18}),
                 # RE-DERIVED 3 OCT 2026 (the audit of WP-16.8's own diff), THE SPEC COLONIAL
                 # ALONE, AND BOTH ROWS ARE U16. Diffed row by row through this test's own fixture
@@ -1133,7 +1166,13 @@ class TestTheLotCapIsOnTheBuiltExtent:
                 # reads fatal 7 -> 13 and serious 66 -> 60 on the untagged Tidewater, and
                 # fatal 14 -> 12 and serious 96 -> 92 on the spec Colonial. The width and the
                 # cap, which are what this test is about, are unmoved on both.
-                ("tidewater-georgian-careful", 853.1, 63, False),
+                # WP-19.1, round three (30 Nov 2026): 853.1 -> 728.9 on the untagged Tidewater,
+                # the spec Colonial unmoved at 643.4. The through passage is centred on every
+                # candidate now, so this fixture's passage is in the middle of its 63 ft front
+                # and not at the east end. Against round two the critic reads fatal 13 -> 10,
+                # serious 60 -> 63 and minor 105 -> 98 on it (against the control: fatal 7 -> 10,
+                # serious 66 -> 63). The width and the cap are unmoved.
+                ("tidewater-georgian-careful", 728.9, 63, False),
                 ("spec-builder-colonial", 643.4, 50.0, True)):
             GEO._SOLVE_CACHE.clear()
             q = _shipped_untagged() if name == "tidewater-georgian-careful" \
@@ -1722,7 +1761,11 @@ class TestTheFlankIsStatedRatherThanSearchedFor:
         # lot-cap test above carries and for the same cause: each record has an entry porch,
         # which is appended outside the block, so each is re-placed. The widths are unmoved and
         # neither record gets a hyphen anchor, which is what this test is about.
-        for name, score, w in (("tidewater-georgian-careful", 853.1, 63),
+        # WP-19.1, round three (30 Nov 2026): 853.1 -> 728.9 on the untagged Tidewater, the same
+        # figure and the same cause as the lot-cap test's copy: the through passage is centred
+        # on every candidate. The spec Colonial is unmoved at 643.4. Widths unmoved, and still
+        # no hyphen anchor on either.
+        for name, score, w in (("tidewater-georgian-careful", 728.9, 63),
                                ("spec-builder-colonial", 643.4, 50.0)):
             GEO._SOLVE_CACHE.clear()
             q = _shipped_untagged() if name == "tidewater-georgian-careful" \

@@ -3432,7 +3432,10 @@ def solve_heuristic(plan, parti=None, candidates=250, seed=7, level_aware=True):
     # WP-19.1. A THROUGH ROOM ON THE FRONT PRESENTS ITS SHORT SIDE. The passage an appended
     # porch doors into declares the front and the rear; its run along the front is its own
     # shorter declared dimension and it takes the element's whole depth (`_through_strip`).
-    _centre_wanted = bool(wants_a_centre_bay(plan, parti, C["massings"].get(plan.get("massing")))[0])
+    # THE PARTI THE RECORD NAMES, as `derive_footprint` reads it: a composed plan names its parti
+    # and most callers pass none, and read raw the centring never fired on a composed single pile.
+    _centre_wanted = bool(wants_a_centre_bay(plan, parti_for(plan, parti),
+                                             C["massings"].get(plan.get("massing")))[0])
     _through = {rid: _centre_wanted for rid, pair in through_rooms(plan, 0).items()
                 if any(f in pair for _e in _eanchors.values() for f, (ids, _s) in _e.items()
                        if rid in ids)}

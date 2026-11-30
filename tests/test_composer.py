@@ -89,10 +89,19 @@ class TestFamilyGeorgianBrief:
         default["context"] = {k: v for k, v in plan["context"].items() if k != "entrance_faces"}
         res0 = compose_module.PC.check(default)
         single_pile = {"counts": res0["counts"], "worst": res0["findings"]}
-        assert single_pile["counts"].get("fatal", 0) == 2
+        # WP-19.1 (30 Nov 2026): ONE of the two, not both. The default-module house is re-placed
+        # with its porch outside the block, and its upper front now seats an odd count of
+        # sashes, so The Front With No Centre clears on it (present on the parent `32de6a2`).
+        # That fault reads the parity of the placed upper windows and flips with the placement:
+        # oq/the-even-bay-fault-judges-the-drawn-parity-of-an-incomplete-front. The Truss
+        # Default is the default house's own and stands, 0.4044 against 0.45 (0.3916 on the
+        # parent). The method name still says two; a test id is not renamed.
+        assert single_pile["counts"].get("fatal", 0) == 1
         rules = {w["statement"].split(":")[0] for w in single_pile["worst"] if w["severity"] == "fatal"}
-        assert any("Front With No Centre" in r for r in rules)
         assert any("Truss Default" in r for r in rules)
+        assert not any("Front With No Centre" in r for r in rules)
+        assert "even-bay-front" not in {r["fault"] for r in res0["fault_unjudged"]}, (
+            "the front fault is unjudged on the default house, which is not the same as clear")
 
     def test_centre_passage_double_pile_ranks_first(self, compose_module):
         """RE-PINNED by WP-4.5, and the move is the fix rather than a regression.

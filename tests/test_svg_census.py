@@ -2831,6 +2831,11 @@ class TestTheWindowPierCanDisagree:
     # WP-19.1, the second chamber's N sashes were refused and this pair stood at the aim,
     # 1.400. Since the slab beside the passage was filled the second chamber's N pair is
     # seated again, at the aim; the drivers stay on the S pair, which they read by room.)
+    # WP-19.1, round three (30 Nov 2026): the same pair, and it stands at the aim again, 1.400
+    # x the wider, not at the floor. The through passage is centred on every candidate, a
+    # different candidate wins and the upper floor is re-placed: the primary chamber is on the
+    # west gable, 16.5 ft wide, with both sashes west of the front door and room for the aim
+    # between them. The drivers state the gap they want, so they are unmoved.
     PIER_FACE, PIER_ROOM = "S", "primary"
 
     @classmethod
@@ -2850,8 +2855,9 @@ class TestTheWindowPierCanDisagree:
     def _narrow(cls, el, gap_over_width):
         """The Tidewater record with the right-hand sash of the pair (`PIER_FACE`, `PIER_ROOM`)
         driven along the face until the wall between its two sashes is `gap_over_width` of the
-        wider. They stand at the floor or over it as placed (1.000 on this placement), so the
-        drive is the only thing that can put one under the floor."""
+        wider. They stand at the floor or over it as placed (1.400, the aim, on this placement;
+        1.000 in round two of WP-19.1), so the drive is the only thing that can put one under
+        the floor."""
         el = copy.deepcopy(el)
         pair = cls._pair(el)
         assert len(pair) == 2, ("the premise: the pair the drivers move", cls.PIER_FACE,
@@ -2876,7 +2882,12 @@ class TestTheWindowPierCanDisagree:
         # the aim, twice: the dining room's two ground sashes and the second chamber's two
         # upper ones above them. (At the first cut of WP-19.1 these read 1.400 and 10.100, on
         # the placement before the slab beside the passage was filled.)
-        assert "narrowest 1.000" in self._one(monkeypatch, rec["elev"], rec["faces"]["S"], "S")["detail"]
+        # WP-19.1, round three (30 Nov 2026): the S front's narrowest wall is 1.400 x the wider,
+        # the aim, where round two read 1.000. It is still the primary chamber's pair; the
+        # upper floor is re-placed and the chamber has room for the aim (see `PIER_FACE`
+        # above). The S face reads 3 piers with one unit refused for the floor, N 3 piers, and
+        # both agree unplanted, which is what this test is for.
+        assert "narrowest 1.400" in self._one(monkeypatch, rec["elev"], rec["faces"]["S"], "S")["detail"]
         assert "narrowest 1.400" in self._one(monkeypatch, rec["elev"], rec["faces"]["N"], "N")["detail"]
 
     def test_v26_sees_a_pier_under_the_floor(self, monkeypatch):

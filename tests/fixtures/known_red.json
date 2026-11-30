@@ -1,5 +1,5 @@
 {
-  "ruled": "Lucas, 30 Nov 2026. Asked whether CI should stay red on the Phase 13 coherence gate until the placer holds the type's facts (the 15 Sep ruling: no xfail, no known-failures list), or pin today's failing rows so CI is green and only a NEW failing row turns it red, he chose to pin. This REVERSES the 15 Sep ruling for these rows. Phase 19, R2 (Lucas, 30 Nov 2026): the at-a-glance gate rows are pinned when written, so the list grows by those rows once. AMENDED TWICE MORE ON 30 NOV 2026, AT WP-19.1, EACH BY A DIRECT QUESTION: \"Fix four, pin one\" (one elevation row), and \"Pin all four\" (four rows that are costs of putting the porch outside the block, each naming the package that removes it).",
+  "ruled": "Lucas, 30 Nov 2026. Asked whether CI should stay red on the Phase 13 coherence gate until the placer holds the type's facts (the 15 Sep ruling: no xfail, no known-failures list), or pin today's failing rows so CI is green and only a NEW failing row turns it red, he chose to pin. This REVERSES the 15 Sep ruling for these rows. Phase 19, R2 (Lucas, 30 Nov 2026): the at-a-glance gate rows are pinned when written, so the list grows by those rows once. AMENDED TWICE MORE ON 30 NOV 2026, AT WP-19.1, EACH BY A DIRECT QUESTION: \"Fix four, pin one\" (one elevation row), and \"Pin all four\" (four rows that are costs of putting the porch outside the block, each naming the package that removes it). AND ONCE MORE THE SAME DAY: \"Pin it\" (the reinstatement pass on the shipped Tidewater record, after the through passage was centred).",
   "how": "tests/conftest.py reads this list. A pinned row that fails is reported as XFAIL with its reason, never as a pass; a pinned row that passes is named in the summary so it can be removed. Any test NOT listed fails the build as before. Search-engine rows are pinned exactly as they fail today, because the search is deterministic; prover rows are pinned for the seven type facts the placer is known not to hold, because CP-SAT under a wall clock passes and fails the same row on different runs.",
   "rows": [
     {
@@ -211,6 +211,11 @@
       "id": "tests/test_sheet_coherence.py::test_a_clear_route_joins_every_pair_of_a_rooms_doors[candidate-heuristic]",
       "kind": "phase-19-gate",
       "why": "furniture blocks the 3 ft route between a room's doors on the composer's candidate on the search, as it already does on both prover sheets. WP-19.5. Pinned on Lucas's answer of 30 Nov 2026 to a direct question about four costs of WP-19.1: \"Pin all four\". The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_reinstate_outside_the_cores.py::test_most_room_bands_come_back",
+      "kind": "wp-19.1-cost",
+      "why": "on the shipped Tidewater record the prover ends with most room proportion bands released (22 of 24 on five runs of five), where the parent won most back. With the centred through passage as its starting layout one scout step is undecided at its 3 s share, more facts are released and the reinstatement pass does not reach the bands. The search's placement is unaffected. WP-19.2 (the parti's stated arrangement gives the prover the passage) must remove this. Pinned on Lucas's answer of 30 Nov 2026 to a direct question: \"Pin it\". A prover row: it may pass on a quiet run."
     }
   ]
 }

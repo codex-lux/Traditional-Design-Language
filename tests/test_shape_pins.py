@@ -542,7 +542,17 @@ def test_the_search_draws_fewer_rooms_outside_their_band_than_it_scores_for():
     #
     # No porch was among the rooms out of band on the parent, so none of the fall in the total is
     # a fall in the count. It is a real cost and is not netted off.
-    _PIN = (30, 203)
+    # WP-19.1, round three (30 Nov 2026): (30, 203) -> (29, 203), an improvement, on one plan.
+    # The through passage is laid in the centre on every candidate, a different candidate wins
+    # on `tidewater-georgian-careful`, and its wing is re-placed: the wing's pantry is drawn
+    # 7.0 x 9.42 and leaves the list. Re-derived per plan on a `git archive` of the round-two
+    # tree `5f8a1e2`, which this harness reproduces at (30, 203): that one room left, none joined
+    # and no other plan moved. The Tidewater rows of the round-one lists above are of an earlier
+    # placement. On this tree the record's rooms out of band are `powder` and `breakfast`;
+    # against the worktree of `32de6a2` (`drawing`, `powder`, `breakfast`, `chamber3`) it has
+    # none joined and `drawing` and `chamber3` left, so over the eleven porch plans fifteen rooms
+    # joined and fourteen left. WP-11.8's key is untouched.
+    _PIN = (29, 203)
     assert (out, tot) == _PIN, (
         f"the search draws {out} of {tot} rooms outside their own band against a pinned "
         f"{_PIN[0]} of {_PIN[1]}. An improvement is welcome -- lower it here and say what "

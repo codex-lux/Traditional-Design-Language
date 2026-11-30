@@ -777,7 +777,19 @@ class TestACompromiseAppearsOnTheDrawingAtItsLocation:
         # front's parity fatal gone; the cost is these four relaxations and it is not netted
         # off. The sentence above about the dining room and the new fatal is of the earlier
         # placement. `test_site.py` and `test_geometry.py` carry copies of this number.
-        assert out["geometry_report"]["relaxations"]["count"] == 5
+        # WP-19.1, round three (30 Nov 2026): 5 -> 4, against the control's 6, and fewer is the
+        # better direction. The through passage is laid in the centre on every candidate, a
+        # different candidate wins on this record, and its wing and its upper floor are re-placed
+        # (the main block's ground floor is round two's). The four cuts off the bay grid are the
+        # wall between the drawing room and the library (y = 21.42), one in the service wing
+        # (y = 20.58, where round two had two) and two on the upper floor (x = 32.09 and
+        # x = 23.36). Swept per plan on the search on three trees, the worktree of `32de6a2`, a
+        # `git archive` of the round-two tree `5f8a1e2` and this tree: this record reads 6, 5
+        # and 4, the other fifteen read here what they read in round two, the five plans with no
+        # entry-porch room read the same on all three (4, 2, 4, 7, 4), and the corpus total
+        # goes 86 -> 72 -> 71.
+        # `test_site.py` and `test_geometry.py` carry copies of this number.
+        assert out["geometry_report"]["relaxations"]["count"] == 4
 
     def test_the_renderer_draws_one_mark_per_relaxation(self, geometry_module):
         """P6 and P7 together: the drawing is a render of the data, so the number of marks on

@@ -376,8 +376,14 @@ def test_the_shipped_terrace_really_is_refused_now():
     # wing's north-west corner where it stood on the wing's south side. The property is unmoved
     # and is asserted first: E, the one face both readings admit, is not a face the placement
     # puts outside, so the terrace is still refused by name.
+    # WP-19.1, round three (30 Nov 2026): `["N", "W"]` -> `["N"]`. The through passage is laid in
+    # the centre on every candidate now, so a different candidate wins and the wing's three rooms
+    # are re-placed with it (the main block's ground floor is the round-two one). The kitchen is
+    # on the wing's south-west (22.05 x 13.58 at (-34, 7)), the pantry is in the north-west corner
+    # and the breakfast room is beside it at (-27, 20.58), 15.05 x 9.42, reaching the wing's north
+    # face alone. The sentence above that puts it in the north-west corner describes round one's house.
     assert "E" not in ref["terrace"]["outside"]
-    assert sorted(ref["terrace"]["outside"]) == ["N", "W"]
+    assert sorted(ref["terrace"]["outside"]) == ["N"]
     # AND THE STRIP NO LONGER PUTS IT BACK, WHICH IS A FINDING AND NOT A BROKEN FIXTURE.
     # Measured on the merged tree, the one-rectangle reading refuses the terrace TOO, and by a
     # different route: it declares E/N/S, so WP-11.10's both-readings rule admits E alone (N and
@@ -391,11 +397,21 @@ def test_the_shipped_terrace_really_is_refused_now():
     # forbids.
     one = _one_rectangle_solved()
     # WP-19.1 (30 Nov 2026): the one-rectangle reading places its entry porch through this pass
-    # as the shipped one does; the terrace is the subject, and it is still not placed.
-    assert [e["room"] for e in (one.get("appendages") or {}).get("placed", [])
-            if e.get("kind") != "porch"] == []
-    assert {e["room"]: e["code"] for e in (one.get("appendages") or {}).get("unplaced", [])} \
-        == {"terrace": "no-face-both-readings-admit"}
+    # as the shipped one does; the terrace is the subject.
+    # WP-19.1, round three (30 Nov 2026): the strip puts the terrace back, so the paragraph above
+    # ("unplaceable on every reading of this record") is true of the trees up to round two and
+    # false of this one. With the passage centred on the 63 ft front (x = 25.5 to 37.5) the
+    # breakfast room is drawn in the north-east corner, at (54, 23.51), 9.0 x 13.52, and reaches
+    # the east boundary. E is the one face both readings admit, so the terrace is placed on it.
+    # Measured on the worktree of `32de6a2` and on a `git archive` of the round-two tree
+    # `5f8a1e2`, the same reading refuses it (`outside` `["N"]` and `[]`). Nothing in the pass
+    # changed between those trees and this one; the placement did. The shipped record still
+    # refuses it, which is asserted above, so the two readings differ in the terrace as well as
+    # in the footprint.
+    _placed = {e["room"]: e for e in (one.get("appendages") or {}).get("placed", [])
+               if e.get("kind") != "porch"}
+    assert sorted(_placed) == ["terrace"] and _placed["terrace"]["wall"] == "E"
+    assert (one.get("appendages") or {}).get("unplaced", []) == []
     # THE PREMISE THIS CONTROL IS ACTUALLY FOR: the strip must not be a no-op. It was asserted
     # through the terrace and cannot be any more, so it is asserted directly -- the stripped
     # record really is a different house from the shipped one.
@@ -549,7 +565,15 @@ def test_the_one_cause_of_twenty_seven_fatals_is_named_once_beside_them():
     # 10 -> 6 AT PHASE 17 (29 Oct 2026): the gridded wing (ruling 4) re-places this one record and
     # `landing`, `library`, `powder` and `stair` regain a route; none is added. The other three
     # plans are unmoved, which is the control.
-    assert per["tidewater-georgian-careful.json"] == 6, (
+    # WP-19.1, round three (30 Nov 2026): 6 -> 4. The count stood at 6 through rounds one and two
+    # (and on the control), with `chamber2`, `chamber3`, `hallbath`, `primary`, `primarybath` and
+    # `upperpassage` named. The through passage is centred on every candidate now, a different
+    # candidate wins, and the upper floor is re-placed: the landing (16.5, 20.6) stands against
+    # the upper passage (16.5, 0, 15.59 x 20.6), so `landing-upperpassage` is drawn and the upper
+    # passage and the principal chamber off it have a route. `chamber2`, `chamber3`, `hallbath`
+    # and `primarybath` are left; none is added, and `butlers` is not among them. The other three
+    # plans above are unmoved since round one.
+    assert per["tidewater-georgian-careful.json"] == 4, (
         "9 when WP-11.10 measured it and 8 after; 7 at WP-11.16, which tagged the service "
         "programme into a west dependency and cleared `library`. `breakfast` left this list at "
         "WP-11.10 by the reachability ruling and NOT by seating the terrace door, and its "
@@ -751,7 +775,17 @@ def test_derive_openings_draws_a_door_to_an_appendage_and_refuses_it_without_one
     # is refused); upper: `landing-upperpassage`, `upperpassage-chamber3`, `upperpassage-hallbath`,
     # `upperpassage-linen` and `chamber2-cl2`. Seven of the ten are on the control's list too.
     # `good-02` is unmoved since round one at 5.
-    for pf, n in ((ROOT / "plans" / "tidewater-georgian-careful.json", 10),
+    # WP-19.1, round three (30 Nov 2026): 10 -> 11 on the Tidewater record, the control's count
+    # with a different list. The passage is centred on every candidate, a different candidate
+    # wins, and the wing and the upper floor are re-placed (the main block's ground floor is
+    # round two's). Against round two's ten: `cellarstair-kitchen` and `landing-upperpassage`
+    # became drawable; `primary-dressing`, `primary-primarybath` and `upperpassage-chamber2` (no
+    # shared wall) became undrawable; and `upperpassage-chamber3` is undrawable for a different
+    # reason (2.6 ft shared, the leaf needs 3.7). Listed on this tree, ground: `drawing-dining`,
+    # `backhall-kitchen`, `butlers-backhall`, `breakfast-terrace`; upper: `chamber2-cl2`,
+    # `primary-dressing`, `primary-primarybath`, `upperpassage-chamber2`, `upperpassage-chamber3`,
+    # `upperpassage-hallbath`, `upperpassage-linen`. `good-02` is unmoved at 5.
+    for pf, n in ((ROOT / "plans" / "tidewater-georgian-careful.json", 11),
                   (ROOT / "plans" / "reference" / "good-02-portico-library-house.json", 5)):
         sol = _one_rectangle_solved() if pf is None else _solved(str(pf))
         fp = sol["footprint"]
@@ -925,7 +959,15 @@ def test_the_appendage_rect_is_inside_the_drawn_plate():
 # only shipped record whose passage runs through. Against the worktree of `32de6a2`, which
 # reproduced d35a1ff2d00dfce5: the same eleven plans with an entry-porch room differ and the
 # same five are byte-identical.
-CORPUS_PLACEMENT_SHA = "ffac22fbf727bb70"   # was 1aac081038508e91, and d35a1ff2d00dfce5 before WP-19.1
+# WP-19.1, round three (30 Nov 2026): ffac22fbf727bb70 -> 9deb48bc391bd77b, with
+# `tests/test_elements.py`'s copy. Where the diagram wants a centre bay the through passage is
+# laid in the centre on every candidate, so on the one shipped record with a through passage a
+# different candidate wins. Re-derived per plan twice. Against a `git archive` of the round-two
+# tree `5f8a1e2`, which reproduced ffac22fbf727bb70 first: one placement of sixteen differs,
+# `tidewater-georgian-careful` (its wing and its upper floor; the main block's ground floor is
+# the same). Against the worktree of `32de6a2`, which reproduced d35a1ff2d00dfce5: the same
+# eleven plans with an entry-porch room differ and the same five are byte-identical.
+CORPUS_PLACEMENT_SHA = "9deb48bc391bd77b"   # was ffac22fbf727bb70, 1aac081038508e91, and d35a1ff2d00dfce5 before WP-19.1
 
 
 def test_placing_the_terrace_moved_no_shipped_placement():

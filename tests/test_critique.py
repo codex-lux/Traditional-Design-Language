@@ -593,7 +593,18 @@ class TestTheStrandedRoomIsAnsweredOnEitherEngine:
         assertion below iterates a list that would simply be empty."""
         _CR, res = crit
         rows = self._unreachable(res)
-        assert len(rows) >= 5, f"no stranded rooms to classify: {len(rows)}"
+        # WP-19.1, round three (30 Nov 2026): the floor was `>= 5`, a round number under the ten
+        # this record stranded when the class was written. It stranded six on the control
+        # `32de6a2` and through rounds one and two, and strands four now: `chamber2`, `chamber3`,
+        # `hallbath` and `primarybath`. The through passage is centred on every candidate, a
+        # different candidate wins, the upper floor is re-placed, and the landing's door to the
+        # upper passage is drawn, so the upper passage and the principal chamber have a route.
+        # Fewer stranded rooms is the house getting better, so the floor is restated as what the
+        # class needs: some room is stranded, and some stranded room has a placed neighbour,
+        # which is the population every test below iterates. All four have one on this tree.
+        assert rows, "no stranded rooms to classify"
+        assert [f for f in rows if f.get("adjacent_placed")], (
+            "no stranded room has a placed neighbour, so the door move has no subject here")
         assert all(f["engine"] == "heuristic" for f in rows)
 
     def test_a_stranded_room_with_a_placed_neighbour_is_answered_by_the_door_move(self, crit):
@@ -631,7 +642,9 @@ class TestTheStrandedRoomIsAnsweredOnEitherEngine:
         wall that is not there, so on the search that really is the engine's to answer.
         DRIVEN, because the shipped corpus does not reach it -- all ten of this plan's
         stranded rooms have a neighbour (WP-8.11's rule: a fixture must not accidentally be
-        the corpus, and a branch the corpus cannot reach must be driven or it is untested)."""
+        the corpus, and a branch the corpus cannot reach must be driven or it is untested).
+        WP-19.1, round three (30 Nov 2026): four are stranded now, not ten, and all four have
+        a neighbour, so the branch is still reached only by the drive."""
         CR, res = crit
         f = dict(self._unreachable(res)[0])
         f["adjacent_placed"] = []

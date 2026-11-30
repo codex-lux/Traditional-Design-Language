@@ -503,6 +503,12 @@ class TestNoOpeningIsDrawnWhereAStackStands:
         # about a stack on each gable end's centre line, so a wall with no stack takes a copy
         # of the placed one, reflected to that wall. The copy is the fixture's and not the
         # roof's; the roof's own count is asserted so the drive cannot go unnoticed.
+        # WP-19.1, round three (30 Nov 2026): the paragraph above describes rounds one and two.
+        # The through passage is centred on the 63 ft front now (x = 25.5 to 37.5), the library
+        # is back on the east end with its fire on the boundary wall, and the roof places both
+        # stacks itself, over the two flues the plan states. So the loop below adds nothing on
+        # this tree. It is kept because the class needs a stack on each gable end whatever the
+        # placement does, and `stacks_the_roof_placed` says which case a run is in.
         W_out = section["footprint"]["width_ft"]
         placed_on = {"W" if c["x_ft"] < W_out / 2.0 else "E" for c in roof["chimneys"]["positions"]}
         self.stacks_the_roof_placed = len(roof["chimneys"]["positions"])
@@ -572,7 +578,15 @@ class TestNoOpeningIsDrawnWhereAStackStands:
         for face in ("E", "W"):
             judged += self._the_face_draws_nothing_on_its_stack(r, e, rec, face, tmp_path)
         assert judged >= 1, "the premise: a gable end that draws openings beside its stack"
-        on_stack = [x for x in e.opening_rects(rec, "W")["refused"] if x.get("cause") == "stack"]
+        # WP-19.1, round three (30 Nov 2026): read on both gable ends where it read W alone, and
+        # the comment above describes rounds one and two. With the passage centred the rooms on
+        # the two ends are different rooms. Both faces draw openings now (E two, the breakfast
+        # room's; W three). The window on a driven stack is the library's ground window on the E
+        # face, 16.37 to 19.87 ft against the stack at 19.80 ft, refused with cause `stack`. On
+        # W the drawing room is no longer on the gable wall, so its window there is the
+        # placer's refusal and no window stands on that stack.
+        on_stack = [(f, x) for f in ("E", "W")
+                    for x in e.opening_rects(rec, f)["refused"] if x.get("cause") == "stack"]
         assert on_stack, "the premise: a placed window stands on the driven stack and is refused"
 
     def _the_face_draws_nothing_on_its_stack(self, r, e, rec, face, tmp_path):
@@ -614,7 +628,11 @@ class TestNoOpeningIsDrawnWhereAStackStands:
         # one the fixture reflected onto the east gable (see `_rec`). The roof's own count on
         # this reading is 1, and it was 2 before the passage took the east end.
         assert m["visible_chimney_count"] == 2
-        assert self.stacks_the_roof_placed == 1, "the premise moved: re-read `_rec`'s drive"
+        # WP-19.1, round three (30 Nov 2026): 1 -> 2, the count before WP-19.1 again. The
+        # passage is centred, the library's fire is back on the east boundary wall, and the roof
+        # places both stacks; the fixture reflects none (see `_rec`). The comment above is true
+        # of rounds one and two only.
+        assert self.stacks_the_roof_placed == 2, "the premise moved: re-read `_rec`'s drive"
 
     def test_a_door_on_a_stack_axis_is_not_blinded_but_IS_reported(self):
         """The one bay the blinding rule deliberately does not touch, and the half of that
@@ -638,6 +656,9 @@ class TestNoOpeningIsDrawnWhereAStackStands:
         # (32.79 ft). The elevation takes the front door from the passage's own door now, and
         # on this one-rectangle reading that is at 58.29 ft, so a stack driven onto the
         # rhythm's bay stands on no door and the count is rightly 0.
+        # WP-19.1, round three (30 Nov 2026): the passage is centred on this reading now, so
+        # its door is at 32.79 ft again, the rhythm's own door bay, and not at 58.29 ft. The
+        # axis is still read off the drawn door, which holds wherever the passage is laid.
         doors = [r for r in e.opening_rects(base, face)["rects"]
                  if r["kind"] == "door" and r.get("entrance")]
         assert len(doors) == 1, "the premise: the front draws one entrance door"

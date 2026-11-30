@@ -428,8 +428,17 @@ def test_the_two_renderers_take_bounds_in_the_same_place():
 # is printed beside the platform where it did not fit inside and was left off. The other fourteen
 # are byte-identical to the first derivation's, read per plan on a `git archive` of `4f09b7a`,
 # where this arithmetic reproduces b986ca6f6094e774 / 8df43e969f0d5ac5 to the character.
-CORPUS_SHEET_SHA = "cd6a61884714a645"           # was 5ed78242b6838397 before WP-19.1
-CORPUS_SHEET_SHA_NO_FRAME = "9676db6dc3112c43"  # was fbedb981ee8263b2 before WP-19.1
+# WP-19.1, round three (30 Nov 2026): cd6a61884714a645 / 9676db6dc3112c43 ->
+# c0ca7e730d5a3600 / 82b6473395b4967a, one sheet. The through passage is laid in the centre on
+# every candidate, so on `tidewater-georgian-careful` a different candidate wins and its wing and
+# its upper floor are drawn where the new placement puts them; no renderer changed. This test's
+# arithmetic was run per plan on a `git archive` of the round-two tree `5f8a1e2`, where it
+# reproduces cd6a61884714a645 / 9676db6dc3112c43 to the character: fifteen sheets are
+# byte-identical and the sixteenth is that record. Against the worktree of `32de6a2`, where it
+# reproduces 5ed78242b6838397 / fbedb981ee8263b2: the same eleven sheets with an `entry-porch`
+# room moved and the same five are byte-identical.
+CORPUS_SHEET_SHA = "c0ca7e730d5a3600"           # was cd6a61884714a645, and 5ed78242b6838397 before WP-19.1
+CORPUS_SHEET_SHA_NO_FRAME = "82b6473395b4967a"  # was 9676db6dc3112c43, and fbedb981ee8263b2 before WP-19.1
 
 
 @pytest.mark.parametrize("engine", ["heuristic"])

@@ -812,6 +812,10 @@ class TestNoSashInTheBreast:
         # upper room seats a sash on either gable. The floor under the count is what keeps the
         # loop from passing on nothing, so it is restated per stack: each stack is held to at
         # least one seated sash, which a bare count of two would not say.
+        # WP-19.1, round three (30 Nov 2026): "no upper room seats a sash on either gable" was
+        # true of round two. The upper floor is re-placed and the principal chamber, on the west
+        # gable now, seats its W sash there, so the west stack is held to two sashes (the dining
+        # room's below and the chamber's above) and the east to one. The assertion is unmoved.
         assert checked >= 2 and seen == {s["flue"] for s in placed["hearths"]["stacks"]}, (
             checked, seen)
 
@@ -871,8 +875,21 @@ class TestNoSashInTheBreast:
         # wall on no boundary here. The per-window list of the first cut (the drawing room's W
         # sashes seated, the dining room's N and the second chamber's N refused) is no longer
         # true: those N sashes are seated now.
-        assert placed["opening_report"]["windows_unplaced"] == 20, (
-            "17 on the shipped record before WP-19.1, 20 after it; re-derive, never re-pin")
+        # WP-19.1, round three (30 Nov 2026): 20 -> 18, still none refused for masonry. The
+        # through passage is laid in the centre on every candidate, a different candidate wins,
+        # and this record's wing and upper floor are re-placed (the main block's ground floor,
+        # with its three breasts and two stacks, is round two's). Diffed per window unit twice.
+        # Against a `git archive` of the round-two tree `5f8a1e2` (20): two units are seated
+        # that were refused there, the wing pantry's N sash and the principal chamber's W sash,
+        # and none is newly refused. Against the worktree of `32de6a2` (17): five are seated
+        # that were refused there (the dining room's W and the library's E, each beside its
+        # breast, the principal chamber's second S and its W, and the hall bath's N) and six are
+        # refused that were seated there (the stair hall's N, the kitchen's N, the breakfast
+        # room's S, the principal bath's N, the second of the third chamber's two S, and the
+        # landing's N). The round-two list above names the pantry's N among the refused; it is
+        # seated now.
+        assert placed["opening_report"]["windows_unplaced"] == 18, (
+            "17 on the shipped record before WP-19.1, 18 after it; re-derive, never re-pin")
 
     def test_a_sash_that_does_not_fit_beside_a_breast_is_refused_by_name_and_the_count_is_kept(self):
         """DRIVEN on a hand-built room, because no placement in this corpus leaves a wall too

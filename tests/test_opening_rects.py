@@ -312,10 +312,25 @@ def test_the_rectangle_is_the_records_own_numbers(elevations):
     #     spec Colonial N 3 -> 4   the foyer's own front door and two study sashes, where it
     #                              drew the porch room's door and one foyer sash
     #     spec Colonial W 1 -> 1   the primary bath's upper sash where it drew the dining room's
+    # WP-19.1, round three (30 Nov 2026), per face, the Tidewater plan alone. The through passage
+    # is laid in the centre on every candidate, a different candidate wins, and this record's
+    # wing and upper floor are re-placed; its main block's ground floor is round two's, and so
+    # is every ground rect above. Read off the rects per face on a `git archive` of the
+    # round-two tree `5f8a1e2` and on this tree:
+    #     Tidewater W 1 -> 2   the principal chamber's W sash joins the dining room's: the
+    #                          chamber is on the west gable upstairs now, over the pantry, the
+    #                          stair hall and the front of the dining room
+    #     Tidewater S 6 -> 6   the same six units by room, placed differently upstairs: both of
+    #                          the principal chamber's sashes west of the door and the upper
+    #                          passage's over it (the upper passage's stood west and the
+    #                          chamber's two over and east of the door)
+    #     Tidewater N 6 -> 6   the same six; the hall bath's sash moves 0.4 ft along the wall
+    #     Tidewater E 1 -> 1   unmoved
+    # The spec Colonial is unmoved on every face.
     assert seen == {("tidewater-georgian-careful", "S"): 6,
                     ("tidewater-georgian-careful", "N"): 6,
                     ("tidewater-georgian-careful", "E"): 1,
-                    ("tidewater-georgian-careful", "W"): 1,
+                    ("tidewater-georgian-careful", "W"): 2,
                     ("spec-builder-colonial", "S"): 6,
                     ("spec-builder-colonial", "N"): 4,
                     ("spec-builder-colonial", "W"): 1}, (

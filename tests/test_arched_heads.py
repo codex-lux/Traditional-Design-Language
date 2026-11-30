@@ -67,7 +67,16 @@ def test_each_window_takes_the_rise_of_its_own_width(placed):
     assert widths - storey, "the premise: some window is drawn at a width its storey was not sized at"
     for r in rects:
         # the record carries three places, as every figure in it does
-        assert r["head_rise_in"] == round(camber(r["x1_in"] - r["x0_in"]), 3), r["id"]
+        # WP-19.1, round three (30 Nov 2026): held to within half a unit of the third place
+        # rather than to `round(...)` of this side's own arithmetic. The upper floor is re-placed
+        # and the hall bath's 2.5 ft window now stands on the N face (`N-0-upper-hallbath-window`,
+        # 227.74 to 257.74 in). Its camber is 30 / 96 = 0.3125 in exactly, a tie at the third
+        # place: the record rounds the tie to 0.312, and this side's `257.74 - 227.74` is
+        # 30.00000000000003, which rounds to 0.313. Both are the rule's figure at three places.
+        # No window drawn before this stood on a tie, so the equality had never met one. A rise
+        # taken at another width is still caught: one inch of width moves the camber by 0.0104.
+        want = camber(r["x1_in"] - r["x0_in"])
+        assert abs(r["head_rise_in"] - want) <= 0.0005 + 1e-9, (r["id"], r["head_rise_in"], want)
 
 
 def _heads(svg):

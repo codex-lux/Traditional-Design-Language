@@ -153,7 +153,12 @@ THE FRONT WALL TO THE REAR (30 Nov 2026).** Read
   red as its direct costs: the pantry's door through the hyphen, the prover's passage stopping
   short of the rear on some runs, furniture that does not fit its drawn room (72 to 85 on the long
   axis in walled rooms), and the route gate row on the composer's candidate on the search. Each
-  pin names the package that removes it. `known_red.json` names 42 ids.
+  pin names the package that removes it.
+- **Asked and answered a third time: pin it.** Centring the through passage where the diagram
+  wants a centre bay left `test_reinstate_outside_the_cores`' band test red on the prover, 5 runs
+  of 5, where the parent passed 4 of 4. One scout step is undecided at its share, so more facts
+  are released and the bands are not offered back. WP-19.2 must remove it. `known_red.json` names
+  43 ids.
 BUILD-LINE-PLACEHOLDER
 
 **PHASE 19 -- THE HOUSE A FLUENT READER ACCEPTS -- IS OPEN: WP-19.0 AND WP-19.1 ARE BUILT (30 Nov

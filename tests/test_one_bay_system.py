@@ -222,9 +222,19 @@ class TestTheOpeningsAreThePlans:
         # other has no opening below it and is seated by the pier rule (R6a), where the old
         # placement gave it an axis its room could not take and R6 refused it. The inequality
         # above is the subject and still holds, 5 < 7.
-        assert len(up) == 5, (
-            "four before the 17 Sep merge, five after it, four at WP-16.6, five at WP-19.1; "
-            "re-derive per plan and name the placement that moved rather than re-pinning")
+        # WP-19.1, round three (30 Nov 2026): four, and the paragraph above is of rounds one and
+        # two. The through passage is laid in the centre on every candidate now, so this
+        # fixture's strip is at x = 25.5 to 37.5 and its front door at 31.5 ft, the centre bay.
+        # `chamber3` stands over the library at the east end, 54 to 63 ft, with one opening
+        # below its run, the library's window at 59.802 ft. Its inner sash is seated first, by
+        # the pier rule at 57.0 ft, and the unit that would take the window's axis is then
+        # refused by name (`rule: alignment`: the wall beside the seated sash would fall below
+        # 1 x the wider window). The other three upper sashes are the principal chamber's two
+        # and the upper passage's. The inequality is the subject and holds, 4 < 7.
+        assert len(up) == 4, (
+            "four before the 17 Sep merge, five after it, four at WP-16.6, five at WP-19.1 and "
+            "four again once the passage was centred; re-derive per plan and name the placement "
+            "that moved rather than re-pinning")
 
     def test_an_empty_bay_is_stated_empty_and_not_filled_from_the_rhythm(self, built):
         """The ruling's trap: *"the window that gets invented to complete a rhythm is this
@@ -363,6 +373,14 @@ class TestTheOpeningsAreThePlans:
         # and the library gains a 3 ft door on the same front. The placer's 3.5 ft is what the
         # elevation ranks the passage door on, and `door_bay` scores it zero and names the
         # library: the same cause, on a hand-built record, so the question cannot go quiet.
+        # WP-19.1, round three (30 Nov 2026): the driven door is 3.25 ft where it was 3.0. With
+        # the passage centred the kitchen is on this fixture's front again with its own outside
+        # door (3 ft, stated, at 6.94 ft), so the front carries two doors as placed; both state
+        # a width and both readers name the passage, which the loop above holds. Once the
+        # passage door's width is taken off, a 3.0 ft library door would tie the kitchen's and
+        # `door_bay` would name whichever comes first. At 3.25 ft the library's is the widest
+        # stated door and the narrower than the placer's 3.5 ft, so each reader's answer is
+        # decided by the rule under test and not by the order of the rooms.
         res, _e = _fresh(built, "tidewater-georgian-careful")
         rooms = {r["id"]: r for r in res["levels"][0]["rooms"]}
         front = next(d for d in rooms["passage"]["doors"] if d.get("outward"))
@@ -370,7 +388,7 @@ class TestTheOpeningsAreThePlans:
         g = rooms["library"]["geometry"]
         assert g["y_ft"] == 0, "the library has left the front; pick another front room"
         rooms["library"].setdefault("doors", []).append(
-            {"to": "exterior", "width_ft": 3.0, "wall": "S", "hinge": "low",
+            {"to": "exterior", "width_ft": 3.25, "wall": "S", "hinge": "low",
              "position_ft": g["x_ft"] + g["width_ft"] / 2, "swing_into": "library"})
         e2 = EL.build_elevation(res, None, section=ST.build_section(res, None, geometry_result=res))
         ents = [p for p in e2["faces"]["S"]["placed"] if p.get("entrance")]
@@ -473,9 +491,13 @@ class TestTheOpeningsAreThePlans:
         # WP-19.1 (30 Nov 2026): three again. On the re-placed fixture the passage runs from the
         # front wall to the rear and its rear door is seated on N, the back hall keeps its N
         # door, and the kitchen stands on the rear wall with its outside door there.
-        assert sorted(r["room"] for r in n) == ["backhall", "kitchen", "passage"], (
-            "three before the 17 Sep merge, one after it, three at WP-19.1; re-derive and name "
-            "the placement that moved")
+        # WP-19.1, round three (30 Nov 2026): two. The passage is centred on this fixture now
+        # and the kitchen is in the south-west corner, so its outside door is on the S front
+        # and no longer on the rear wall. The passage's rear door and the back hall's N door
+        # are the two on N, and neither carries an entrance.
+        assert sorted(r["room"] for r in n) == ["backhall", "passage"], (
+            "three before the 17 Sep merge, one after it, three at WP-19.1 and two once the "
+            "passage was centred; re-derive and name the placement that moved")
 
 
 # ------------------------------------------------------------------ the measurements
@@ -511,19 +533,49 @@ class TestTheMeasurementsStoppedBeingConstants:
         # take and is seated by the pier rule (R6a, `openings._assign_axes`). What R6 promises is
         # asserted: every upper sash whose room has an opening left below it stands on one, and
         # the one off its axis is that room's and no other.
+        # WP-19.1, round three (30 Nov 2026): 56.424 -> 33.624 in, still by one sash of the
+        # third chamber, and the paragraph above is of rounds one and two. The passage is
+        # centred on this fixture now and the front door is at 31.5 ft, not 57.0. Three of the
+        # four upper sashes stand exactly over a ground opening: the principal chamber's two
+        # over the kitchen door and the back hall's window, the upper passage's over the front
+        # door. The third chamber is over the library, whose one seated window is the only
+        # opening below the chamber's run, at 59.802 ft. The chamber declares two sashes and
+        # there is one axis. The placer's one queue (WP-16.8, R5a) seats the unit nearer the
+        # centre first, and that unit has no axis of its own, so it is seated by the pier rule
+        # at 57.0 ft, 33.624 in from the library's window. The unit whose axis that window is
+        # comes second and is refused by name: beside the seated sash the wall would fall below
+        # 1 x the wider window. The same order gives the same outcome on the control `32de6a2`
+        # (the spec Colonial's `primary`: seated at 9.0, the unit on the axis at 6.745 refused).
+        # So what is asserted is what the record says: one sash off its axis, the third
+        # chamber's, and the axis no sash took named on that window's own refusal.
         off = [p for p in al["pairs"] if p["offset_in"] != 0.0]
-        assert len(off) == 1 and al["max_abs_offset_in"] == pytest.approx(56.424, abs=1e-3), al["pairs"]
+        assert len(off) == 1 and al["max_abs_offset_in"] == pytest.approx(33.624, abs=1e-3), al["pairs"]
         c3 = next(r for lv in res["levels"] if lv.get("index") == 1 for r in lv["rooms"]
                   if r["id"] == "chamber3")["geometry"]
         t_in = elev["datum"]["wall_thickness_ft"] * 12.0
         run = (c3["x_ft"] * 12.0 + t_in, (c3["x_ft"] + c3["width_ft"]) * 12.0 + t_in)
         assert run[0] <= off[0]["upper_in"] <= run[1], "the sash off its axis is not the third chamber's"
         below = [l for l in lo if run[0] <= l <= run[1]]
-        assert len(below) == 1 and sum(1 for u in up if run[0] <= u <= run[1]) == 2, (
-            "the third chamber has an opening below it that its second sash did not take: "
-            "that is a sash the placer left off its axis", below)
-        assert al["matching"] == sum(1 for u in up if min(abs(u - l) for l in lo) <= 2.0) == 4
-        assert al["missing_or_off"] == sum(1 for l in lo if not any(abs(u - l) <= 2.0 for u in up)) == 2
+        # WP-19.1, round three (30 Nov 2026): one opening below and ONE sash drawn over it,
+        # where rounds one and two drew two. The second is not left off its axis in silence:
+        # the chamber's window record keeps its declared count of two, seats one, and carries
+        # an `alignment` refusal whose one axis is the opening below, to the thousandth.
+        assert len(below) == 1 and sum(1 for u in up if run[0] <= u <= run[1]) == 1, below
+        c3w = next(w for lv in res["levels"] if lv.get("index") == 1 for r in lv["rooms"]
+                   if r["id"] == "chamber3" for w in (r.get("windows") or [])
+                   if w.get("wall") == elev["entrance_face"])
+        ref = c3w.get("unplaced") or {}
+        assert c3w["count"] == 2 and len(c3w.get("positions_ft") or []) == 1, c3w
+        assert ref.get("rule") == "alignment" and len(ref.get("axes") or []) == 1, (
+            "the third chamber has an opening below it that no sash took and the record does "
+            "not say why: that is a sash the placer left off its axis", ref)
+        assert ref["axes"][0]["axis_ft"] * 12.0 + t_in == pytest.approx(below[0], abs=0.02), (
+            ref["axes"], below)
+        # three matching (four in rounds one and two): the third chamber's one sash is the one
+        # that is off. Five ground openings have no sash over them (two before): the kitchen's
+        # two windows, the drawing room's two and the library's.
+        assert al["matching"] == sum(1 for u in up if min(abs(u - l) for l in lo) <= 2.0) == 3
+        assert al["missing_or_off"] == sum(1 for l in lo if not any(abs(u - l) <= 2.0 for u in up)) == 5
         # THE DRIVE: the primary chamber's first upper sash moved one foot east in the PLACED
         # record, and the elevation rebuilt from it. Its nearest opening below is still the
         # kitchen door (the next is 4.0 ft away), so the worst offset is exactly the move.
@@ -540,7 +592,12 @@ class TestTheMeasurementsStoppedBeingConstants:
         now = [p for p in e3["front"]["alignment"]["pairs"] if round(p["upper_in"], 3) not in was]
         assert len(now) == 1 and now[0]["offset_in"] == pytest.approx(12.0, abs=1e-3), now
         assert was[round(now[0]["upper_in"] - 12.0, 3)] == 0.0
-        assert e3["front"]["alignment"]["matching"] == 3
+        # WP-19.1, round three (30 Nov 2026): 3 -> 2, one fewer than the undriven front's three
+        # as it was one fewer than four. On this placement the moved sash is the principal
+        # chamber's over the kitchen door at 6.94 ft; the next opening below is the kitchen's
+        # east window, 3 ft from the moved sash, and not 7 ft away as the comment above says of
+        # the earlier placement, so the nearest is still the door and the offset the move.
+        assert e3["front"]["alignment"]["matching"] == 2
         # THE ALIGNMENT IS STILL MEASURED AND STILL ON THE RECORD; WHAT MOVED AT WP-16.1 IS
         # WHETHER IT IS HANDED TO THE FAULTS. On this file's one-element fixture the front
         # declares four window units the placement did not draw, all on the ground storey (the
@@ -558,7 +615,12 @@ class TestTheMeasurementsStoppedBeingConstants:
         # front (the passage's beside its doorcase, one of the back hall's by the pier floor, the
         # kitchen's two and the breakfast room's one on rooms that do not reach the front) and
         # no upper one: the third chamber's second sash is seated, as said above.
-        assert elev["front"]["complete"]["undrawn"] == {0: 5, 1: 0}
+        # WP-19.1, round three (30 Nov 2026): {0: 4, 1: 1}, and the paragraph above is of rounds
+        # one and two. With the passage centred, four ground units are undrawn (the passage's
+        # beside its doorcase, one of the library's and one of the back hall's by the pier
+        # floor, and the breakfast room's on a room that does not reach the front) and one upper
+        # unit, the third chamber's second sash, refused for the axis of the library's window.
+        assert elev["front"]["complete"]["undrawn"] == {0: 4, 1: 1}
         for k in EL._ALIGNMENT_FIGURES:
             assert k not in m, k
             assert "not drawn" in elev["front"]["withheld"][k], elev["front"]["withheld"][k]
@@ -570,10 +632,12 @@ class TestTheMeasurementsStoppedBeingConstants:
         assert m2["max_abs_offset_between_upper_and_lower_opening_centrelines_in"] == al["max_abs_offset_in"]
         # WP-19.1 (30 Nov 2026): 4 / 4 / 4 / 12 -> 4 / 2 / 5 / 11, the counts of the rects read
         # above on the re-placed front: six ground openings and five upper ones.
-        assert m2["upper_storey_opening_centres_matching_lower"] == 4
-        assert m2["upper_storey_windows_missing_or_off_alignment_over_a_lower_bay"] == 2
-        assert m["upper_floor_opening_count"] == m["total_upper_storey_openings"] == 5 == len(up)
-        assert m["openings_on_the_front_elevation"] == 11 == len(lo) + len(up)
+        # WP-19.1, round three (30 Nov 2026): 4 / 2 / 5 / 11 -> 3 / 5 / 4 / 12, the counts of
+        # the rects read above with the passage centred: eight ground openings and four upper.
+        assert m2["upper_storey_opening_centres_matching_lower"] == 3
+        assert m2["upper_storey_windows_missing_or_off_alignment_over_a_lower_bay"] == 5
+        assert m["upper_floor_opening_count"] == m["total_upper_storey_openings"] == 4 == len(up)
+        assert m["openings_on_the_front_elevation"] == 12 == len(lo) + len(up)
 
     def test_the_front_counts_are_the_drawn_openings_not_the_bays(self, built):
         for pid, (res, section, roof, elev) in built.items():
@@ -699,7 +763,13 @@ class TestTheMeasurementsStoppedBeingConstants:
         # fixture has its passage strip and front door at the east end, 25.5 ft off the 31.5 ft
         # centre line, and no opening has a twin within `axis.mirror`'s 1.0 ft. The shipped,
         # tagged record centres its passage; this one-element fixture does not.
-        assert m["count_of_openings_without_a_mirror_twin_about_the_facade_centreline"] == 6
+        # WP-19.1, round three (30 Nov 2026): three of eight, and the paragraph above is of
+        # rounds one and two. The passage is centred on this fixture now, so the front door is
+        # on the 31.5 ft centre line and is its own twin. The three with no twin are the
+        # kitchen's outside door (6.94 ft), the back hall's window (18.027 ft) and the drawing
+        # room's west window (43.0 ft). The kitchen's two windows answer the drawing room's
+        # east window and the library's within `axis.mirror`'s 1.0 ft.
+        assert m["count_of_openings_without_a_mirror_twin_about_the_facade_centreline"] == 3
 
     def test_a_window_a_stack_stands_on_is_not_counted_as_glass_and_a_door_is_counted(self, built):
         res, elev = _fresh(built, "tidewater-georgian-careful")
@@ -728,9 +798,13 @@ class TestTheDormersAndThePlate:
         # WP-19.1 (30 Nov 2026): five. The fixture is re-placed behind its porch and the third
         # chamber's second sash is seated where it was refused. The premise holds: five is fewer
         # than the six dormers the shortfall drive asks for.
-        assert len(ups) == 5 < 6, (
-            "four before the 17 Sep merge, five after it, four at WP-16.6, five at WP-19.1; "
-            "re-derive and name the placement that moved")
+        # WP-19.1, round three (30 Nov 2026): four. The passage is centred on this fixture now
+        # and the third chamber, over the library, seats one of its two sashes; the other is
+        # refused by name for the axis of the library's window (`rule: alignment`). The premise
+        # holds: four is fewer than the six dormers the shortfall drive asks for.
+        assert len(ups) == 4 < 6, (
+            "four before the 17 Sep merge, five after it, four at WP-16.6, five at WP-19.1 and "
+            "four once the passage was centred; re-derive and name the placement that moved")
         plan = copy.deepcopy(res)
         plan.setdefault("declared", {})["dormer"] = {"count": 2, "face": face}
         section = ST.build_section(plan, None, geometry_result=plan)
