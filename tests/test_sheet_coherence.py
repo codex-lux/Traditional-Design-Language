@@ -1177,3 +1177,36 @@ def test_a_clear_route_joins_every_pair_of_a_rooms_doors(sheets, kind, engine):
     if not n:
         pytest.skip(f"COULD NOT EVALUATE: {kind} places no furnished room with two doors")
     assert not bad, f"{len(bad)} of {n} doors on {_engine(out)}: " + "; ".join(bad[:12])
+
+
+# ---------------------------------------------------------------- the two rows the gate's own
+# sheets pass are DRIVEN, so a pass is not a row that cannot fail
+def _driven(rooms):
+    out = {"footprint": {"width_ft": 20, "depth_ft": 10}, "levels": [{"index": 0, "rooms": rooms}]}
+    return lambda kind, engine, strict=False: (out, "", None)
+
+
+def _room(rid, x, **more):
+    return {"id": rid, "type": "parlor",
+            "geometry": {"x_ft": x, "y_ft": 0.0, "width_ft": 10.0, "depth_ft": 10.0}, **more}
+
+
+def test_the_outward_opening_row_convicts_a_window_facing_the_next_room():
+    faces = _driven([_room("a", 0.0, windows=[{"wall": "E", "width_ft": 3.0, "positions_ft": [5.0]}]),
+                     _room("b", 10.0)])
+    with pytest.raises(AssertionError, match="1 of 1 outward openings face another room"):
+        test_no_outward_opening_faces_another_room(faces, "driven", "heuristic")
+    clear = _driven([_room("a", 0.0, windows=[{"wall": "W", "width_ft": 3.0, "positions_ft": [5.0]}]),
+                     _room("b", 10.0)])
+    test_no_outward_opening_faces_another_room(clear, "driven", "heuristic")
+
+
+def test_the_route_row_convicts_a_room_cut_in_two_by_its_furniture():
+    doors = [{"to": "x", "wall": "W", "position_ft": 5.0}, {"to": "y", "wall": "E", "position_ft": 5.0}]
+
+    def room(piece):
+        return _driven([_room("a", 0.0, doors=doors, furniture_layout=[
+            {"item": "a long table", "x_ft": 4.5, "y_ft": piece[0], "width_ft": 1.0, "depth_ft": piece[1]}])])
+    with pytest.raises(AssertionError, match="no 3.0 ft route"):
+        test_a_clear_route_joins_every_pair_of_a_rooms_doors(room((0.0, 10.0)), "driven", "heuristic")
+    test_a_clear_route_joins_every_pair_of_a_rooms_doors(room((0.0, 4.0)), "driven", "heuristic")

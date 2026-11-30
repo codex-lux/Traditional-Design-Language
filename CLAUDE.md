@@ -100,8 +100,19 @@ porch's placement or a parti's schema.
     "the list may only shrink" for those rows, once;
   - furniture is arranged as groups with clear routes, and fewer drawn pieces is accepted. This
     re-rules WP-13.6's refusal of clearance as a prohibition.
-- **The wall-in-the-doorway cause is a hypothesis.** The house was not re-run. WP-19.0 reproduces
-  it and writes the gate before anything is fixed.
+- **WP-19.0 is part-built: six at-a-glance rows in `tests/test_sheet_coherence.py`.** On their
+  first whole run 17 of 24 are red, and those 17 are pinned by id (`known_red.json` names 43 ids).
+  - Red on all four sheets: the stair, the enclosed porch and the loose furniture. The passage row
+    is red on three, and the route row on both prover sheets.
+  - The outward-opening row and the search engine's route rows pass, so each is driven by a
+    hand-built record.
+- **The wall-thickness hypothesis for the doorway is refuted.** 0 of 214 interior doors have a wall
+  body in their clear zone. One search-engine compose of the stock brief seated 4 of 32 outward
+  openings on a wall an adjoining wing stands against. That is not yet seen on the prover.
+- **`ortools` was not installed in the container the work began in**, so the first compose and the
+  first run of the rows were the search engine's. Check `import ortools` before reading an `auto`
+  result as the prover's.
+- Lucas ruled that a fresh compose of the stock Georgian brief may stand for the house he read.
 
 **CI'S KNOWN REDS ARE PINNED BY NAME, AND TWO STANDING RULINGS WERE REVERSED TO DO IT (30 Nov
 2026).** Lucas asked why so many CI checks fail and then: *"proceed with what would make CI green
