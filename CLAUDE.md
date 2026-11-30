@@ -138,6 +138,19 @@ answered as another, all three as recommended. Read `tests/fixtures/known_red.js
   SAME. Two mutations, both red. NOT done: making the critique judge the sheet's own placement,
   which needs the bench to hold the placed record (`oq/the-chip-driven-revision-is-judged-on-a-placement-the-sheet-does-not-draw`
   is the same shape).
+- **Two more reds were the work's own or the clock's, found by CI and fixed:**
+  - `test_parti_check_judges_the_product_house.py` drove the side hall's own `even-bay-front`
+    through `rep.errors`, which the pin moved to KNOWN RED. It is driven on an unpinned fault now,
+    with a twin holding the pinned one counted and printed. No sweep for readers of `rep.errors`
+    was made before the pin was pushed.
+  - A forced-cp test in `test_geometry.py` discarded `solve()`'s return and read the record, so an
+    undecided prover (`unsolved`, UNKNOWN) was a KeyError. The same solve is FEASIBLE in 40.9 s
+    alone, against a 40 s budget. UNKNOWN is COULD NOT EVALUATE now; any other error fails.
+- **CI WAS GREEN, EVERY CHECK, ON `28d3695` AND ON `72d3122`** -- all six corpus shards, the
+  aggregate, the workbench job, the walk, `deploy gate`, `docker build` and `open-question ids`.
+  The readiness review recorded it red on `main`'s last five completed runs (30 Oct to 26 Nov). A second walk alone, on `28d3695`'s
+  build, was 729 ok, 0 failed, and exercised the critique panel's OTHER branch: the critique had
+  judged another placement and said so.
 - **NOT done:** the pinned defects themselves. Every pinned row is a real gap. The list may only
   shrink; a pinned row reported as passed should leave it.
 
