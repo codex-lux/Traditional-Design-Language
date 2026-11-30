@@ -67,12 +67,35 @@ def load(path):
         return json.load(fh)
 
 
+# KNOWN RED (ruled by Lucas, 30 Nov 2026). Asked whether CI should stay red on these two partis until
+# each is fixed, or pin them so CI is green and only a NEW failure turns it red, he chose to pin.
+# Each entry is keyed (parti, kind, fault): kind "fatal" is a fatal finding of the parti's own,
+# "unjudged" an unjudged fatal fault of its own. A pinned failure is still REPORTED, under its own
+# heading and with its question, and the parti is still NOT counted composable: unjudged is not
+# passed, and a pin is not a pass. A pinned entry that stops occurring is reported so it can be
+# removed. Any other error fails the check as before.
+KNOWN_RED = {
+    ("side-hall-townhouse", "fatal", "even-bay-front"):
+        "the placer gives the side hall's upper front one opening against the type's 3 to 7 bays: "
+        "oq/a-side-hall-front-is-convicted-by-a-band-written-for-centred-fronts",
+    ("cape-central-chimney", "unjudged", "chimney-omitted"):
+        "roof.py models gable-end stacks only, so a central stack cannot be judged present or absent "
+        "(tests/test_parti_composability.py::test_an_unmodelled_chimney_is_unjudged_not_absent)",
+}
+
+
 class Report:
     def __init__(self):
         self.errors = []
         self.warnings = []
+        self.known = []          # (where, msg, why): failures pinned in KNOWN_RED
+        self.known_seen = set()
 
-    def err(self, where, msg):
+    def err(self, where, msg, key=None):
+        if key is not None and key in KNOWN_RED:
+            self.known.append((where, msg, KNOWN_RED[key]))
+            self.known_seen.add(key)
+            return
         self.errors.append((where, msg))
 
     def warn(self, where, msg):
@@ -376,12 +399,14 @@ def check_composability(rep, partis, compose=None):
         counts[pid] = len(own)
         unjudged[pid] = own_u
         for k in sorted(own, key=lambda k: own[k]):
-            rep.err(f"parti:{pid}", f"FATAL against its own style '{style}': {own[k]}")
+            rep.err(f"parti:{pid}", f"FATAL against its own style '{style}': {own[k]}",
+                    key=(pid, "fatal", k[1]))
         for fid in sorted(own_u):
             name, why = own_u[fid]
             rep.err(f"parti:{pid}", f"UNJUDGED fatal fault against its own style '{style}': "
                                     f"'{name}' ({fid}) could not be evaluated -- {why}. "
-                                    f"Unjudged is not passed: this diagram is not known to work.")
+                                    f"Unjudged is not passed: this diagram is not known to work.",
+                    key=(pid, "unjudged", fid))
         shared = len(mine) - len(own)
         if shared:
             rep.warn(f"parti:{pid}",
@@ -449,8 +474,10 @@ def main():
     if fatals is not None:
         broken = {k: v for k, v in fatals.items() if v}
         unsure = {k: v for k, v in unjudged.items() if v}
+        pinned = {w.split(":", 1)[1] for w, _m, _y in rep.known}
         print(f"composable against their own first native style: "
-              f"{len(fatals) - len(set(broken) | set(unsure))} of {len(fatals)}")
+              f"{len(fatals) - len(set(broken) | set(unsure))} of {len(fatals)}"
+              + (f" ({len(pinned)} not composable and pinned known red)" if pinned else ""))
         for pid in sorted(broken, key=lambda k: -broken[k]):
             print(f"  {broken[pid]:>3} fatal  {pid}")
         for pid in sorted(unsure):
@@ -469,10 +496,18 @@ def main():
                 for sid in sorted(by_massing[m]):
                     print(f"          {sid}")
 
+    if fatals is not None:
+        for key in sorted(set(KNOWN_RED) - rep.known_seen):
+            rep.warn(f"parti:{key[0]}", f"KNOWN_RED pins {key[1]} '{key[2]}' and it no longer "
+                                        f"occurs -- remove the entry")
     if rep.warnings:
         print(f"\nWARNINGS ({len(rep.warnings)})")
         for w, m in rep.warnings:
             print(f"  {w}: {m}")
+    if rep.known:
+        print(f"\nKNOWN RED ({len(rep.known)}) -- pinned in KNOWN_RED, reported and not counted as errors")
+        for w, m, why in rep.known:
+            print(f"  {w}: {m}\n      pinned: {why}")
     if rep.errors:
         print(f"\nERRORS ({len(rep.errors)})")
         for w, m in rep.errors:

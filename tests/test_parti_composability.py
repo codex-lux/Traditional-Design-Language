@@ -50,8 +50,32 @@ def test_check_partis_runs_the_composability_check_and_is_green():
     """The check that would have caught all five at authoring time, and did not exist."""
     proc = subprocess.run([sys.executable, os.path.join(ROOT, "build", "check_partis.py")],
                           cwd=ROOT, capture_output=True, text=True)
-    assert "composable against their own first native style: 21 of 21" in proc.stdout, proc.stdout[-3000:]
+    # Ruled 30 Nov 2026: a parti that is not composable may be PINNED known red in
+    # `check_partis.KNOWN_RED`, and the check is green so long as every non-composable parti is
+    # pinned. It was "21 of 21" until then, and red on main from the side-hall's conviction on.
+    # What this holds: the composable count plus the pinned count is every parti, and nothing
+    # failed that is not pinned. A pin is not a pass, so the count is NOT read as 21.
+    import re
+    m = re.search(r"composable against their own first native style: (\d+) of (\d+)"
+                  r"(?: \((\d+) not composable and pinned known red\))?", proc.stdout)
+    assert m, proc.stdout[-3000:]
+    ok, total, pinned = int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)
+    assert ok + pinned == total, ("a non-composable parti that is not pinned", proc.stdout[-3000:])
     assert proc.returncode == 0, proc.stdout[-3000:]
+
+
+def test_a_pinned_failure_is_still_reported_and_an_unpinned_one_still_fails():
+    """The pin does not hide a failure: it moves it under its own heading. And the pin is keyed on
+    the parti, the kind and the fault, so the same parti failing a DIFFERENT fault is an error."""
+    sys.path.insert(0, os.path.join(ROOT, "build"))
+    import check_partis as CP
+    rep = CP.Report()
+    key = next(iter(CP.KNOWN_RED))
+    rep.err(f"parti:{key[0]}", "a pinned failure", key=key)
+    rep.err(f"parti:{key[0]}", "the same parti, another fault", key=(key[0], key[1], "no-such-fault"))
+    rep.err("parti:x", "no key at all")
+    assert [m for _w, m, _y in rep.known] == ["a pinned failure"]
+    assert [m for _w, m in rep.errors] == ["the same parti, another fault", "no key at all"]
 
 
 def test_the_check_can_be_skipped_without_importing_compose():

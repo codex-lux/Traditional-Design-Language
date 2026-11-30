@@ -24,6 +24,7 @@ import { sidebarView, drawnItems } from '../src/nav/sidebar.js';
 import { barView } from '../src/journey/bar.js';
 import { PAGE_KINDS, RECORD_KINDS } from '../src/record/kinds.js';
 import { indexTerms } from '../src/glossary/lookup.js';
+import { KNOWN_UNJUDGED, splitUnjudged } from './knownUnjudged.mjs';
 // The faces and the nativity words, from the modules the surfaces read them from (WP-14.27).
 import { FACES } from '../src/surfaces/drawingFaces.js';
 import { NATIVITY_TERMS } from '../src/candidateOrder.js';
@@ -683,9 +684,11 @@ check('the proof is offered, not just the search', /prove placement/i.test(body)
 //     not proofs (the plate's rule, `build/disclosures.py::engine_line`);
 //   * a CP-SAT record with no objective says its composition was not evaluated;
 //   * a fallback quotes the solver's own reason.
-// The POST below hits the same solve-cache key as the bench's own evaluate (engine `auto`, 250
-// candidates, strict off), so the report read here IS the sheet's — the critique block further
-// down rests on the same fact. `sheet/engineClaim.js` is the app's one spelling of the verdict
+// The POST below was said to hit "the same solve-cache key as the bench's own evaluate, so the
+// report read here IS the sheet's". It is not: the bench's solve runs the corrective rounds and
+// the cache does not hold an undecided CP answer, so the two are separate solves. The caption is
+// held to the page's own response (`pageEvaluate`) since 30 Nov 2026; the critique block further
+// down still rests on the old reading. `sheet/engineClaim.js` is the app's one spelling of the verdict
 // and publishes it on the paragraph as `data-engine-claim`; that attribute is read AND the
 // words are read, because the attribute is what the app decided and the words are what a
 // reader sees, and the two can disagree.
@@ -703,9 +706,20 @@ let apiPlacement = null;   // the evaluate's own placement, read again by the st
     body: JSON.stringify({ plan: rec, place: true }),
   }).then((r) => r.json()).catch(() => null);
   apiPlacement = solved?.placement || null;
-  const solver = solved?.placement?.geometry_report?.solver;
+  /* THE CAPTION IS HELD TO THE SOLVE THE PAGE DREW, NOT TO THIS PROBE'S (30 Nov 2026). The probe
+     above is a SEPARATE evaluate, and CP-SAT under a wall clock is not reproducible: on CI's
+     runner the page's solve and the probe's can land on different engines, and four checks below
+     went red on `39d4de0` reading "searched vs not-proved" -- a page telling the truth about its
+     own solve, convicted on another's. They passed on the same code walked alone here. The
+     comment two blocks down records the same defect, fixed for the fallback reason only.
+     `pageEvaluate` is the response the page was served (recorded at the top of this file for
+     exactly this, WP-14.4); with none recorded the contract cannot be judged and says so. */
+  const solver = pageEvaluate?.placement?.geometry_report?.solver;
   const eng = solver?.engine;
-  if (!eng) {
+  if (!pageEvaluate) {
+    unjudged.push('the caption names the engine that drew the sheet — no evaluate response was '
+      + 'recorded for the page, so there is no solver block of its own to hold the caption to');
+  } else if (!eng) {
     check('the caption names the engine that drew the sheet — COULD NOT EVALUATE '
       + '(the API did not report one)', false);
   } else {
@@ -768,17 +782,18 @@ let apiPlacement = null;   // the evaluate's own placement, read again by the st
        THE DISCLOSURE THAT IS LOST IS A REAL ONE and is named rather than asserted away: after
        the rounds the caption no longer says a proof was attempted and did not answer, because
        on the placement it describes none was. Reported here as COULD NOT EVALUATE, which is
-       what it is. */
+       what it is. (30 Nov 2026: the solver block is the page's own response now, not the
+       probe's, so a fallback it records is the page's own and is judged, not unjudged.) */
     const said = /the proof was attempted and did not answer\s*[—-]\s*(.+?)\./i.exec(text);
     if (said) {
       check(`a fallback says so and names a reason ("${said[1].trim().slice(0, 44)}")`,
         !!said[1].trim());
     } else if (fellBack) {
+      // `solver` is the page's own solve now (above), so a fallback it records and the page does
+      // not name is the page withholding a reason about its OWN placement: a failure, not two acts
       const mine = String(solver.reason || '').replace(/\s+/g, ' ').trim();
-      unjudged.push("a fallback quotes the solver's own reason — a bare `auto` probe of this "
-        + `record fell back ("${mine.slice(0, 44)}") and the page names no fallback, because `
-        + 'the sheet is the corrective rounds\' own placement and the loop asks for the engine '
-        + 'that placed BY NAME. Two acts, not a disagreement');
+      check(`a fallback says so and names a reason (the page's solve fell back: "${mine.slice(0, 44)}")`,
+        false);
     }
     // …and the PLATE says it too, not only the page prose beside it. WP-6.3 put the
     // disclosure one level out, which is the one place it cannot travel: a printed or
@@ -812,19 +827,38 @@ check('relaxations counted', /cut\(s\) off the bay line/i.test(body));
       const p = document.querySelector('[data-panel="critique"]');
       if (!p) return null;
       return { text: p.textContent, classified: +p.getAttribute('data-classified'),
-        findings: +p.getAttribute('data-findings') };
+        findings: +p.getAttribute('data-findings'), of: p.getAttribute('data-critique-of'),
+        own: p.getAttribute('data-critique-findings') };
     });
     check('the critique names every class', !!sums && /by class/i.test(sums.text));
-    // classified (from /api/plan/critique) against the non-info findings shown (from
-    // /api/plan/evaluate): two routes, one placement through the solve cache — a real
-    // cross-check, and zero findings would pass nothing
-    check(`the class counts sum to the findings the sheet shows (${sums?.classified} of ${sums?.findings})`,
-      !!sums && sums.findings > 0 && sums.classified === sums.findings);
-    // ... and the rows CARRY their class, not only the strip its counts (WP-9.4: nothing
-    // asserted the tags, so dropping them from the row left every check green)
-    const tagged = await page.locator('[data-class-tag]').count();
-    check(`every classified finding row carries its class tag (${tagged} of ${sums?.classified})`,
-      !!sums && tagged === sums.classified);
+    /* CORRECTED 30 Nov 2026. This compared the critique's class counts (from /api/plan/critique)
+       with the non-info findings the sheet shows (from /api/plan/evaluate) on the comment's word
+       that the solve cache made them one placement. They need not be: the bench posts the
+       declared record and the critique places it again, an undecided CP answer is not cached,
+       and an explicit solve runs corrective rounds the critique does not. CI read 81 against 79
+       on 86fd925, and the panel was presenting another house's counts beside the sheet without
+       saying so -- a defect on the page, not in the instrument. Both routes now name the
+       placement they judged (`rooms_digest`) and the panel says which it is (critiqueOf.js). */
+    // on EVERY run: the critique classes every finding of its own check (one route, one house)
+    const own = sums && sums.own !== '' && sums.own != null ? +sums.own : null;
+    check(`the class counts sum to the critique's own findings (${sums?.classified} of ${own})`,
+      !!sums && own != null && own > 0 && sums.classified === own);
+    if (sums?.of === 'same') {
+      // one placement: the critique and the sheet must agree, and every row carry its class
+      // (WP-9.4: nothing asserted the tags, so dropping them from the row left every check green)
+      check(`the class counts sum to the findings the sheet shows (${sums.classified} of ${sums.findings})`,
+        sums.findings > 0 && sums.classified === sums.findings);
+      const tagged = await page.locator('[data-class-tag]').count();
+      check(`every classified finding row carries its class tag (${tagged} of ${sums.classified})`,
+        tagged === sums.classified);
+    } else if (sums?.of === 'other') {
+      // two placements: the panel must say its counts are not the sheet's
+      check('a critique of another placement says so beside its counts',
+        /not the one the sheet draws/.test(sums.text));
+    } else {
+      unjudged.push('the class counts sum to the findings the sheet shows — the panel cannot '
+        + `tell whether the critique judged the sheet's placement (data-critique-of: ${sums?.of})`);
+    }
     const drawn = await page.locator('[data-layer="drawn"]').count();
     if (!drawn) {
       check('every drawn finding carries the engine that placed it — COULD NOT EVALUATE '
@@ -1060,7 +1094,25 @@ check(`door marks carry their type (${openings.types.join(', ')})`,
 // the undrawable disclosure: it must name pairs, and every room it names must be a room
 // this sheet actually drew — a caption naming phantoms would be a new kind of lie
 const undrawn = openings.note.match(/(\d+) declared door\(s\) without a drawable opening[^:]*:([^.]*)\./i);
-check('the sheet states the doors it could not draw', !!undrawn);
+/* Corrected 30 Nov 2026. This asserted `!!undrawn` unconditionally, which presumes the house it
+   is shown has a door it cannot draw. On most draws it has none, the note rightly carries no such
+   line, and the check FAILED a sheet for telling the truth -- the walk's one local failure that was
+   not the porch label. The claim is that the sheet owns up to what the PLACEMENT gave up, so it is
+   held to the placement the page was served: the line is there exactly when a level-0 room's door
+   carries openings.place's `unplaced` reason. Where the page's evaluate was not recorded the
+   check cannot be judged, and says so. */
+const unplacedDoors = pageEvaluate
+  ? ((pageEvaluate.placement && pageEvaluate.placement.rooms) || [])
+      .filter((r) => (r.level ?? 0) === 0)
+      .reduce((n, r) => n + (r.doors || []).filter((d) => d && d.unplaced).length, 0)
+  : null;
+if (unplacedDoors == null) {
+  unjudged.push('the sheet states the doors it could not draw — the page\'s evaluate was not recorded');
+} else {
+  check(`the sheet states the doors it could not draw (${unplacedDoors} unplaced on level 0 by the`
+    + ` served placement; the note ${undrawn ? 'names ' + undrawn[1] : 'names none'})`,
+    !!undrawn === unplacedDoors > 0);
+}
 if (undrawn) {
   const named = undrawn[2].split(',').map((s) => s.trim()).filter(Boolean);
   const ids = new Set([...openings.rooms, 'exterior']);
@@ -3628,9 +3680,38 @@ check('one act clears every filter', !/q=porch/.test(page.url()));
 const paletteName = await termOf('search-the-corpus').then((r) => (r && r.term) || null);
 if (!paletteName) unjudged.push('the palette -- GET /api/glossary/search-the-corpus did not answer, so its name is unknown');
 const palette = page.getByRole('dialog', { name: paletteName || 'Search the corpus', exact: true });
+/* WHERE THE KEYBOARD IS AT THE INSTANT THE DIALOG ENTERS THE DOCUMENT (28 Nov 2026). The check
+   below this one types the moment the dialog is visible, and since Phase 18 merged it failed on
+   six CI runs of six: the palette focused its input from a timer, all eight keys of the word
+   landed on <body>, the query stayed empty and the first row was the front door. That check is
+   a race against the app and says so only when it loses. This one is not a race: a mutation
+   observer's callback runs after the commit that added the dialog and before any timer, so it
+   reads the same answer on a fast machine and a slow one. Its premise (the observer saw the
+   palette's own list arrive) is asserted first, because an observer that saw nothing reads null. */
+await page.evaluate(() => {
+  window.__paletteFocusAtEntry = null;
+  const seen = new MutationObserver(() => {
+    const list = document.getElementById('palette-list');
+    if (!list) return;
+    const a = document.activeElement;
+    window.__paletteFocusAtEntry = {
+      tag: a ? a.tagName : null,
+      role: a ? a.getAttribute('role') : null,
+      inDialog: !!(a && a.closest('[role="dialog"]')),
+    };
+    seen.disconnect();
+  });
+  seen.observe(document.body, { childList: true, subtree: true });
+});
 await page.keyboard.press('Control+k');
 await palette.waitFor({ state: 'visible', timeout: 5000 });
 check('⌘K opens the palette', await palette.count() > 0);
+const focusAtEntry = await page.evaluate(() => window.__paletteFocusAtEntry);
+check('the walk saw the palette enter the document', !!focusAtEntry);
+const heldAtEntry = !!focusAtEntry && focusAtEntry.tag === 'INPUT'
+  && focusAtEntry.role === 'combobox' && focusAtEntry.inDialog;
+if (focusAtEntry && !heldAtEntry) console.log(`     the keyboard was on <${String(focusAtEntry.tag).toLowerCase()}> when the dialog entered`);
+check('the palette\'s input holds the keyboard the moment the dialog is in the document', heldAtEntry);
 await page.keyboard.type('mistakes');
 await page.waitForTimeout(500);
 // By the option's own id (WP-14.13): the place's words are its glossary record's and may be
@@ -3742,11 +3823,12 @@ check('and it counts as narrowing', /1 narrowing/i.test(await page.locator('main
     await visit('#/faults');
     await page.keyboard.press('Control+k');
     await palette.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-    /* The palette focuses its input a tick AFTER it paints (`setTimeout(..., 0)`), so keys typed
-       the moment the dialog is visible can land before the focus does and lose their first
-       characters -- measured on this block's first run: two of five ids went unfound, while the
-       palette's own `search()` ranks every one of the five first. `fill` writes the input itself,
-       which is what a reader's typing ends as, and the option is waited for rather than slept on. */
+    /* `fill` writes the input itself, which is what a reader's typing ends as, and the option is
+       waited for rather than slept on. It was taken up at WP-14.23, when the palette focused its
+       input a tick AFTER it painted (`setTimeout(..., 0)`) and two of five typed ids went unfound
+       on this block's first run. The palette takes focus in the commit that shows it now
+       (28 Nov 2026), and the check above the newcomer word holds that. `fill` is kept: this block
+       is about which page a row opens, not about typing. */
     await palette.locator('input').first().fill(e.id);
     const opt = palette.locator(`[role="option"][data-cite="${e.cite}"]`);
     await opt.first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
@@ -5504,9 +5586,16 @@ if (limited) {
   process.exit(3);
 }
 if (failures.length) { console.error('\nFAILED:', failures); process.exit(1); }
-if (unjudged.length) {
-  console.error('\nCOULD NOT EVALUATE (' + unjudged.length + '):');
-  for (const u of unjudged) console.error('  ' + u);
+// FIVE COULD-NOT-EVALUATE CHECKS ARE PINNED BY NAME (ruled 30 Nov 2026): e2e/knownUnjudged.mjs
+const { known: pinnedUnjudged, fresh: freshUnjudged } = splitUnjudged(unjudged);
+if (pinnedUnjudged.length) {
+  console.log('\nCOULD NOT EVALUATE, PINNED BY NAME (' + pinnedUnjudged.length + ' of ' + KNOWN_UNJUDGED.length
+    + ') -- not a pass; ruled 30 Nov 2026 not to fail the walk:');
+  for (const u of pinnedUnjudged) console.log('  ' + u);
+}
+if (freshUnjudged.length) {
+  console.error('\nCOULD NOT EVALUATE (' + freshUnjudged.length + '):');
+  for (const u of freshUnjudged) console.error('  ' + u);
   /* AND THE FOOTER NO LONGER ASSERTS A CAUSE IT CANNOT KNOW. It read "because this server does
      not yet answer WP-13.4's refusal contract" -- which was the only cause when the line was
      written and is now one of several: three of the four unjudged states on this corpus are
@@ -5518,4 +5607,4 @@ if (unjudged.length) {
   console.error('it could not be judged.');
   process.exit(3);
 }
-console.log('\nE2E WALK GREEN');
+console.log('\nE2E WALK GREEN' + (pinnedUnjudged.length ? ` (${pinnedUnjudged.length} could-not-evaluate check(s) pinned by name, printed above)` : ''));

@@ -114,6 +114,10 @@ REGISTRY = [
      "reason": "an illustration of the dimensioning convention, clear against structural, drawn to no record"},
     {"id": "front-door", "file": "workbench/app/src/surfaces/Overview.jsx", "role": "out-of-scope",
      "reason": "the library cards' glyphs; the hero is the plan sheet render_plan produces, held at its producer"},
+    # Phase 18 (registered 30 Nov 2026; the shell landed with no row and this test was red on main
+    # from 5f5a2a7 on)
+    {"id": "shell-mark", "file": "workbench/app/src/Chrome.jsx", "role": "out-of-scope",
+     "reason": "the shell's own mark, a small pedimented glyph at 30 x 30 drawn to no record"},
 ]
 
 # WHAT COUNTS AS EMITTING SVG. The first version matched `<svg` alone and was blind to a React
