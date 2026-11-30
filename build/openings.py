@@ -680,7 +680,13 @@ def adjoining_spans(level_rooms, W, H, envs, wall_ft):
     rects = [(r, _rect(r)) for r in level_rooms]
     rects = [(r, rc) for r, rc in rects if rc]
     pad = float(wall_ft or 0.0) + MIN_SOLID_FT
-    tol = 0.05
+    # HOW NEAR IS "AGAINST". Two elements abut exactly where the search lays them, and the
+    # prover's absorb pass can leave a room a fraction of a foot short of the face. A room
+    # nearer the face than a wall is thick has no outdoors between it and the wall. The 1.3 ft
+    # floor is the thickest envelope the assemblies state (15.5 in), and the 0.3 ft over it is
+    # editorial; `ALONG_TOL` is the overlap below which two rooms only meet at a corner.
+    tol = max(float(wall_ft or 0.0), 1.3) + 0.3
+    ALONG_TOL = 0.05
     for r, (x, y, w, h) in rects:
         bw = _boundary_walls((x, y, w, h), W, H, env=(envs or {}).get(r["id"]))
         for wall, (lo, hi) in bw.items():
@@ -694,7 +700,7 @@ def adjoining_spans(level_rooms, W, H, envs, wall_ft):
                 else:
                     near = ox if wall == "E" else ox + ow
                     a, b = max(lo, oy), min(hi, oy + oh)
-                if abs(near - line) > tol or b - a <= tol:
+                if abs(near - line) >= tol or b - a <= ALONG_TOL:
                     continue
                 out.append(((r["id"], wall), (a - pad, b + pad),
                             f"{o.get('name') or o['id']}, which stands against this wall"))

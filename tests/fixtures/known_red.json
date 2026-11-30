@@ -188,9 +188,9 @@
       "why": "no route between a room's doors is modelled. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
     },
     {
-      "id": "tests/test_sheet_coherence.py::test_the_elevations_openings_are_the_plans_placed_openings[candidate-heuristic]",
+      "id": "tests/test_sheet_coherence.py::test_declared_stacks_land_by_containment[candidate-heuristic]",
       "kind": "gate-search",
-      "why": "the elevation draws the main block's face and not the dependency's openings (oq/the-elevation-draws-the-main-blocks-face-and-not-the-buildings). Since WP-19.1 the composer's candidate on the search is the double pile with an east wing, and its two wing openings at 55.29 and 59.51 ft are not on the main block's face. Pinned on Lucas's ruling of 30 Nov 2026 (asked: fix four, pin one). The search is deterministic: this row fails on every run."
+      "why": "the placer does not hold the record's declared stacks (the landing over the stair, the upper passage). The search is deterministic: this row fails on every run."
     }
   ]
 }

@@ -98,12 +98,13 @@ THE FRONT WALL TO THE REAR (30 Nov 2026).** Read
   fields (`within_footprint: false`, `roofed`, `open_sided`). A porch cut into a block is a
   `loggia` or a `piazza`, and those keep their rectangle.
 - **What moved in the code:**
-  - the placer never sees the porch, and the composer does not count its area against the brief;
+  - the placer never sees the porch;
   - `build/appendages.py` places it outside, on the face of the room it doors into
     (`kind: porch` on `plan.appendages`);
   - the room behind it is anchored on the front. A room declaring both the front and the rear is
     laid first, as a strip across its element (`_through_strip`), and hosts a hyphen anchor in
-    its slab;
+    its slab. The rooms that anchor doors into are held on its side, and the slab is then
+    filled only to what it can still hold;
   - the prover pins that room to the porch's face with one hard literal;
   - the door between them carries `outward: true` and `to` still names the porch. A reader of an
     outside door tests `outward` beside `to == "exterior"`;
@@ -115,14 +116,19 @@ THE FRONT WALL TO THE REAR (30 Nov 2026).** Read
 - **Measured on the search engine against a worktree of `32de6a2`:**
   - 11 of 16 placements moved, and they are exactly the 11 plans with an entry-porch room;
   - 14 porches are placed outside and 2 are refused by name;
-  - fatal 145 to 136, serious 698 to 672, minor 1064 to 1066;
+  - fatal 145 to 135, serious 698 to 670, minor 1064 to 1066;
   - the shipped Tidewater passage is 12 x 36 ft from the front wall to the rear, where it was
-    38 x 12 ft along the house. Both its outside doors stand on its centre line. Undrawable
-    doors on that record fell from 11 to 5.
+    38 x 12 ft along the house. Both its outside doors stand on its centre line. Its dining
+    room is 16.5 x 24 ft on the west and north walls it declares. The critic reads fatal 6,
+    the parent's figure, and serious 55 against 59.
 - **Three plans read worse, and the report says why.** `bad-05` goes from 8 fatal to 23: its
   rooms were could-not-evaluate while the walk had no way in, and the porch is the way in now.
-- **The cost on the shipped Tidewater record:** the dining room is drawn 9.5 x 12 ft. It is held
-  on the west side with the butler's pantry it serves, in a 16.5 ft slab beside the passage.
+- **The cost on the shipped Tidewater record:** the butler's pantry shares 2.0 ft with the hyphen
+  where its door needs 3.5. A pantry centred on the hyphen's band needs a room on each side and
+  one behind it, and the slab beside a centred passage holds three rooms.
+- **Built, measured and taken back:** the porch's area out of the brief's target. Every composed
+  room grew about 3% and the prover then found no box for the composed double pile's service
+  wing. The composer sizes as the parent does, and the porch's area still counts.
 - **On the prover the passage starts at the front door and stops short of the rear** (10 x 24 ft
   in a 37 ft pile on a compose of the stock brief). That is WP-19.2's.
 - **Raised:** `oq/four-styles-inherit-a-recessed-loggia-as-their-porch` (the Georgian Revival kit
@@ -130,14 +136,18 @@ THE FRONT WALL TO THE REAR (30 Nov 2026).** Read
   `oq/a-porch-on-a-flank-is-roofed-ground-the-lot-cap-does-not-count`.
 - **Not done:** the porch's roof and columns, a wrapped porch's return, a porch's furniture, and
   the prover's passage reaching the rear.
-- **27 mutations of the new guards, all red in the end.** Four were blind on the first run. Three
-  got a driven test and the fourth was a dead line, removed.
+- **35 mutations of the new guards, all red in the end.** Five were blind on the first run. Four
+  got a driven test and the fifth was a dead line, removed.
+- **The first whole build had 144 tests red, every one a pin or a premise the re-placement
+  moved.** Each was confirmed green on the parent before it was re-cut. A digest was re-pinned
+  only after a per-plan pass showed the moved plans were the 11 with a porch.
 - **Asked and answered the same day: fix four, pin one.** The change re-placed the gate's four
   sheets, and five gate rows that had passed went red: the outward-opening row on all four, and
   the elevation row on the composer's candidate on the search. Lucas chose *"Fix four, pin one
   (Recommended)"*. So the opening seater now keeps an outward door or window off any run of wall
-  another room stands against (`openings.adjoining_spans`), which WP-19.4 had planned, and the
-  one elevation row is pinned with its cause.
+  another room stands against (`openings.adjoining_spans`), which WP-19.4 had planned. The frozen
+  prover house's kitchen door is refused by name, citing the mudroom. The one elevation row was
+  pinned on that answer and unpinned again when it passed.
 BUILD-LINE-PLACEHOLDER
 
 **PHASE 19 -- THE HOUSE A FLUENT READER ACCEPTS -- IS OPEN: WP-19.0 AND WP-19.1 ARE BUILT (30 Nov
