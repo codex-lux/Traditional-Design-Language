@@ -54,7 +54,7 @@ def _two_storey():
 # three cannot hold their bands, their doors and the hall on the front together: both hard steps
 # are INFEASIBLE there, proved at once, with or without the grid. The prover holds every fact on
 # it at the depth its own second hard step poses, 2 ft deeper (20 x 29), which is where
-# `solve_cp` places it. So the tests that need a PLACEMENT of the one-storey fixture build it at
+# `solve_cp` places it. So the tests that need a placement of the one-storey fixture build it at
 # that depth, in the portfolio's own spelling of the grown footprint. The two-storey fixture is
 # built at its derived depth as before.
 FIXTURE_GROW_FT = 2.0

@@ -593,12 +593,12 @@ def test_the_ladder_is_core_guided_and_never_releases_a_kind_its_core_does_not_n
     # WP-19.1 (30 Nov 2026): two rounds, where there were five. The fixture's porch is outside
     # the block, so the upper floor sizes it and it is 50 x 11 ft where it was 50 x 12. At 11 ft
     # deep a bedroom of its programme cannot keep its 1.35 band, so the first core names a shape
-    # pin and no wall, and the ladder releases the SHAPE kind first, the highest rank of the
+    # pin and no wall, and the ladder releases the shape kind first, the highest rank of the
     # seven, with every lower kind still live. The second core names two walls and the walls
     # go. Then every type fact holds and nothing else is released. Identical on three runs on
     # one worker. This is the test's subject in a sharper form than the old fixture gave it:
     # the rank-order rule this replaced would have released the walls in round 0 on a core that
-    # did not name one. So the premise is that some round released a kind while a LOWER-ranked
+    # did not name one. So the premise is that some round released a kind while a lower-ranked
     # kind was still live, and each round is still held to its own core.
     assert len(rounds) >= 2, rounds
     for note in rounds:

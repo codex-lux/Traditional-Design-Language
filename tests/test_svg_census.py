@@ -1465,10 +1465,23 @@ class TestThePlanSheetsCanDisagree:
         RP = C.SURF._mod("render_plan")
         real = RP.opening_gaps
 
+        # WP-19.1 (30 Nov 2026): the hole is planted where the record places nothing, read off
+        # the record. It was planted at 21 to 24 ft of the main block's south wall, and that is
+        # where the front door stands now (the passage's own door, at 22.5 ft), so the plant
+        # coincided with a real break and PL2 rightly agreed, 21 openings to 21 breaks. The
+        # span is the first 3 ft of that wall standing a foot clear of every opening the level
+        # places on its S walls.
+        holes = []
+
         def with_a_hole(op, W, H):
-            # a 3 ft hole in the main block's south wall at 22 ft, where the record places nothing
-            return real(op, W, H) + [("y", 0.0, 21.0, 24.0)]
+            taken = [(d["at_ft"] - d["width_ft"] / 2.0, d["at_ft"] + d["width_ft"] / 2.0)
+                     for d in op["exterior"] + op["windows"] if d["wall"] == "S"]
+            lo = next(x / 2.0 for x in range(2, int(W * 2) - 8)
+                      if all(x / 2.0 + 3.0 < a - 1.0 or x / 2.0 > b + 1.0 for a, b in taken))
+            holes.append((lo, taken))
+            return real(op, W, H) + [("y", 0.0, lo, lo + 3.0)]
         self._replanted(monkeypatch, "opening_gaps", with_a_hole)
+        assert holes, "the plant did not land: the sheet never asked for its breaks"
         got = C.CHECKS["PL2"]["fn"]()
         assert [r["verdict"] for r in got] == ["disagrees"], got
         assert "breaks cut where no opening is placed" in got[0]["detail"], got
@@ -2408,12 +2421,20 @@ class TestV11SeesAMissTheSheetDoesNotSay:
         assert "miss the 2.75 in courses drawn behind them, unsaid" in got[0]["detail"], got
 
     def test_v11_sees_a_count_the_drawing_does_not_bear(self, monkeypatch):
+        m = re.search(r"(\d+) OF (\d+) SILLS AND HEADS MISS", C._sheets()[self.PID]["faces"][self.FACE])
         got = self._v11(monkeypatch, lambda s: re.sub(
             r"(\d+) OF (\d+) SILLS AND HEADS MISS", lambda m: "%d OF %s SILLS AND HEADS MISS" % (
                 int(m.group(1)) - 1, m.group(2)), s, count=1))
         assert [r["verdict"] for r in got] == ["disagrees"], got
-        assert "the sheet says 13 of 14 sills and heads miss the courses; 14 of 14 are drawn off them" \
-            in got[0]["detail"], got
+        # WP-19.1 (30 Nov 2026): the count is read off the face and no longer written here. It
+        # was 14 of 14 on this face; the N face draws six sills and heads now (three windows),
+        # and the sentence under test is the same sentence at the face's own count, read
+        # before the plant.
+        assert m and m.group(1) == m.group(2) and int(m.group(2)) >= 2, ("the premise: every sill "
+                                                                       "and head on this face misses", m)
+        n = int(m.group(2))
+        assert "the sheet says %d of %d sills and heads miss the courses; %d of %d are drawn off them" \
+            % (n - 1, n, n, n) in got[0]["detail"], got
 
 # ------------------------------------------------------------------ which checks nothing drives
 def _driven():
@@ -2797,7 +2818,12 @@ class TestTheWindowPierCanDisagree:
     # re-places this record and that room carries one there now. The second chamber's two upper
     # sashes on the N face stand 1.400 x the wider apart -- the aim -- and are the pair. N is a
     # mirrored face, so a drive along the drawing moves the PLAN coordinate the other way.
-    PIER_FACE, PIER_ROOM = "N", "chamber2"
+    # WP-19.1 (30 Nov 2026): and it moved again. The second chamber's N sashes are refused by
+    # the placer on the record as it is placed now (the passage runs through to the rear wall and
+    # the upper rooms moved with the ground floor). The primary chamber's two upper sashes on the
+    # S front stand 1.400 x the wider apart, the aim, and are the pair. S is not a mirrored face;
+    # `_shift` still reads the face's direction, so a later move to a mirrored one needs no edit.
+    PIER_FACE, PIER_ROOM = "S", "primary"
 
     @classmethod
     def _pair(cls, el):
@@ -2814,11 +2840,15 @@ class TestTheWindowPierCanDisagree:
 
     @classmethod
     def _narrow(cls, el, gap_over_width):
-        """The Tidewater record with the second chamber's right-hand N sash driven along the face
-        until the wall between its two sashes is `gap_over_width` of the wider. They stand 1.400
-        apart as placed, so the drive is the only thing that can put one under the floor."""
+        """The Tidewater record with the right-hand sash of the pair (`PIER_FACE`, `PIER_ROOM`)
+        driven along the face until the wall between its two sashes is `gap_over_width` of the
+        wider. They stand 1.400 apart as placed, so the drive is the only thing that can put one
+        under the floor."""
         el = copy.deepcopy(el)
-        a, b = cls._pair(el)
+        pair = cls._pair(el)
+        assert len(pair) == 2, ("the premise: the pair the drivers move", cls.PIER_FACE,
+                                cls.PIER_ROOM, len(pair))
+        a, b = pair
         w = max(a["width_in"], b["width_in"])
         d = (a["cx_in"] + (a["width_in"] + b["width_in"]) / 2.0 + gap_over_width * w) - b["cx_in"]
         cls._shift(b, d)
@@ -2833,8 +2863,12 @@ class TestTheWindowPierCanDisagree:
         # when the gridded wing (ruling 4) re-placed this record: the third chamber carries one S
         # sash now and the S front's narrowest wall is 2.000 x the wider, the second chamber's N pair
         # standing at the aim, 1.400
-        assert "narrowest 2.000" in self._one(monkeypatch, rec["elev"], rec["faces"]["S"], "S")["detail"]
-        assert "narrowest 1.400" in self._one(monkeypatch, rec["elev"], rec["faces"]["N"], "N")["detail"]
+        # WP-19.1 (30 Nov 2026): the two figures changed faces' worth of meaning. The S front's
+        # narrowest wall is the primary chamber's pair at the aim, 1.400. The N face draws two
+        # upper sashes only, the hall bath's and the principal bath's, 303 in of wall apart:
+        # 10.100 x the wider.
+        assert "narrowest 1.400" in self._one(monkeypatch, rec["elev"], rec["faces"]["S"], "S")["detail"]
+        assert "narrowest 10.100" in self._one(monkeypatch, rec["elev"], rec["faces"]["N"], "N")["detail"]
 
     def test_v26_sees_a_pier_under_the_floor(self, monkeypatch):
         el = self._narrow(self._rec()["elev"], 0.5)
@@ -2905,7 +2939,10 @@ class TestTheWindowPierCanDisagree:
         # 2 SINCE PHASE 17 (29 Oct 2026), from 1: the back hall's second sash as before, and the
         # third chamber's second upper sash, which the re-placed record (the gridded wing, ruling 4)
         # refuses for the floor where WP-16.8's one queue had held it
-        assert r["verdict"] == "disagrees" and "refused 2 window unit(s)" in r["detail"] \
+        # WP-19.1 (30 Nov 2026): 1 again. The back hall's second sash is still refused for the
+        # floor; the third chamber's second upper sash is refused for the axis below now, not
+        # for the floor, so V26 does not count it.
+        assert r["verdict"] == "disagrees" and "refused 1 window unit(s)" in r["detail"] \
             and "does not say so" in r["detail"], r
         n = rec["faces"]["N"]
         assert C._PIER_FLOOR_SAID not in n, "the premise: the N face refuses nothing for the floor"
@@ -2914,9 +2951,9 @@ class TestTheWindowPierCanDisagree:
         assert r["verdict"] == "disagrees" and "says it did" in r["detail"], r
 
     def test_v26_does_not_pair_two_windows_a_door_stands_between(self, monkeypatch):
-        """A second passage sash driven onto the ground storey just east of the passage door: the
-        door stands between it and the first, so the ground storey has no window pier and the face
-        counts the upper storey's two. Pairing across the door would count three."""
+        """A second sash driven onto the ground storey just beyond the front door from the storey's
+        own windows: the door stands between it and them, so it makes no pier with any of them.
+        Pairing across the door would count one more."""
         el = copy.deepcopy(self._rec()["elev"])
         pl = el["faces"]["S"]["placed"]
         win = next(p for p in pl if p["storey"] == "ground" and p["kind"] == "window")
@@ -2924,7 +2961,14 @@ class TestTheWindowPierCanDisagree:
         # re-places the record), not the passage's
         door = next(p for p in pl if p["storey"] == "ground" and p["kind"] == "door")
         twin = copy.deepcopy(win)
-        d = (door["cx_in"] + door["width_in"] / 2.0 + 6.0 + twin["width_in"] / 2.0) - twin["cx_in"]
+        # WP-19.1 (30 Nov 2026): the sash is driven to the side of the door the ground storey's
+        # own windows are NOT on. The front door is the passage's own, on the centre line; both
+        # ground sashes (the library's) stand east of it and none stands west. Driven east, as
+        # this was, the sash would stand beside the library's with no door between them.
+        assert all(p["cx_in"] > door["cx_in"] for p in pl
+                   if p["storey"] == "ground" and p["kind"] == "window"), (
+            "the premise moved: a ground sash stands west of the door; re-read which side to drive to")
+        d = (door["cx_in"] - door["width_in"] / 2.0 - 6.0 - twin["width_in"] / 2.0) - twin["cx_in"]
         twin["cx_in"] += d
         twin["u_ft"] = round(twin["u_ft"] + d / 12.0, 4)
         twin["along_ft"] += d / 12.0
@@ -2935,7 +2979,10 @@ class TestTheWindowPierCanDisagree:
         # 3 SINCE PHASE 17 (29 Oct 2026), from 2: the drawing room's two ground sashes stand west of
         # the porch door and make a pier of their own now, and the upper storey's two piers stand;
         # pairing the driven sash with the drawing room's across the door would count FOUR
-        assert r["verdict"] == "agrees" and r["detail"].startswith("3 pier(s)"), r
+        # WP-19.1 (30 Nov 2026): 4, from 3. The library's two ground sashes make one pier east
+        # of the door and the upper storey's four sashes make three; pairing the driven sash
+        # with the library's across the door would count FIVE.
+        assert r["verdict"] == "agrees" and r["detail"].startswith("4 pier(s)"), r
 
     def test_v26_reads_its_floor_and_its_licences_off_the_fault_file(self, tmp_path):
         """The census reads the floor and the licensed styles off the fault file itself, never
