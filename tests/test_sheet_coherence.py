@@ -945,3 +945,235 @@ def test_a_broken_stack_reaches_the_schedule(sheets, kind, engine):
     assert lines, (f"{len(broken)} declared stack(s) are drawn clear of the room they name "
                    f"({', '.join(b['room'] + '/' + b['over'] for b in broken)}) and no line of the "
                    f"schedule says so")
+
+
+# ================================================================ Phase 19, WP-19.0
+# THE AT-A-GLANCE ROWS (30 Nov 2026). Lucas read a composed Georgian Revival sheet and circled
+# a stair with no landing and no upper plate, a portico enclosed in the block beside a passage
+# running along the long axis, a wall meeting a doorway, and furniture set without circulation.
+# These rows read the placed record for each, written RED before any fix and pinned by name in
+# tests/fixtures/known_red.json (ruling R2 of Phase 19). Each skips with COULD NOT EVALUATE
+# where the sheet has nothing to judge.
+ROUTE_FT = 3.0   # rooms/centre-passage.json: "36 in is one person and a door swing"
+
+
+def _entrance_face(out):
+    f = out.get("entrance_faces") or (out.get("site") or {}).get("entrance_faces") or "S"
+    return f[0] if isinstance(f, (list, tuple)) else f
+
+
+def _main_block(out):
+    fp = out["footprint"]
+    for b in fp.get("blocks") or []:
+        if b.get("role") == "main" and b.get("width_ft"):
+            return b["x_ft"], b["y_ft"], b["width_ft"], b["depth_ft"]
+    return 0.0, 0.0, fp["width_ft"], fp["depth_ft"]
+
+
+@pytest.mark.parametrize("kind,engine", SHEETS, ids=IDS)
+def test_no_outward_opening_faces_another_room(sheets, kind, engine):
+    """An exterior door or a window opens to the outside. Where another placed room stands
+    against the wall behind the opening's own span, the leaf swings into that room's wall and
+    the sash looks at it: Lucas's third circle. Measured on a compose of the stock Georgian
+    brief (30 Nov 2026): 4 of 32 outward openings of the double pile, the back hall's two
+    windows against the kitchen and the breakfast room's two against the mudroom."""
+    out, _svg, _ = sheets(kind, engine)
+    bad, n = [], 0
+    for lv in _placed_levels(out):
+        rects = {r["id"]: _rect(r) for r in _rooms(lv)}
+        for r in _rooms(lv):
+            x, y, w, h = rects[r["id"]]
+            ops = [("door", d["wall"], d["position_ft"], d.get("width_ft") or 3.0)
+                   for d in r.get("doors", [])
+                   if d.get("to") == "exterior" and d.get("position_ft") is not None and d.get("wall")]
+            for wn in r.get("windows", []):
+                ops += [("window", wn["wall"], p, wn.get("width_ft") or 3.0)
+                        for p in (wn.get("positions_ft") or []) if wn.get("wall")]
+            for what, wall, pos, wd in ops:
+                n += 1
+                lo, hi = pos - wd / 2, pos + wd / 2
+                line = {"S": y, "N": y + h, "W": x, "E": x + w}[wall]
+                for oid, (ox, oy, ow, oh) in rects.items():
+                    if oid == r["id"]:
+                        continue
+                    if wall in "NS":
+                        near = (oy if wall == "N" else oy + oh)
+                        a, b = max(lo, ox), min(hi, ox + ow)
+                    else:
+                        near = (ox if wall == "E" else ox + ow)
+                        a, b = max(lo, oy), min(hi, oy + oh)
+                    if abs(near - line) < 1.6 and b - a > 0.05:
+                        bad.append(f"{r['id']} {what} on {wall} at {pos:.2f} ft faces {oid} "
+                                   f"over {b - a:.2f} ft")
+    if not n:
+        pytest.skip(f"COULD NOT EVALUATE: {kind} places no outward opening")
+    assert not bad, f"{len(bad)} of {n} outward openings face another room: " + "; ".join(bad)
+
+
+@pytest.mark.parametrize("kind,engine", SHEETS, ids=IDS)
+def test_the_stair_is_drawn_with_its_landings_and_reaches_the_floor_above(sheets, kind, engine):
+    """A stair is its flights, a landing at each end, and the floor it arrives on. The record's
+    stair must be drawn (not `unplaced`), a straight flight's hall must hold the run and a
+    landing at BOTH ends (rooms/stair-hall.json: "plus a 36 in landing at each end"), the room
+    above that declares `stacks_over` the stair hall must cover the well, and the upper plate
+    must say the stair comes down from it (a `DN` label; WP-19.3 draws it)."""
+    out, svg, _ = sheets(kind, engine)
+    st = out.get("stair")
+    if not st:
+        pytest.skip(f"COULD NOT EVALUATE: {kind} carries no stair record")
+    bad = []
+    if st.get("unplaced"):
+        bad.append("the flights are not drawn: " + st["unplaced"]["reason"][:120])
+    if st.get("form") == "straight" and st.get("flights"):
+        f = st["flights"][0]
+        hall = next((_rect(r) for lv in _placed_levels(out) for r in _rooms(lv)
+                     if r["id"] == st.get("room")), None)
+        if hall:
+            along = hall[2] if f["direction"] in ("E", "W") else hall[3]
+            need = st["run_ft"] + 2 * st["landing_depth_ft"]
+            if along + 1e-6 < need:
+                bad.append(f"a straight flight in {along:.1f} ft of hall needs {need:.1f} ft "
+                           f"for its run and a landing at each end")
+    well, by = st.get("well"), STK.rooms_by_level(out)
+    lvl = st.get("level") or 0
+    over = [r for r in (by.get(lvl + 1) or {}).values() if r.get("stacks_over") == st.get("room")]
+    if not over:
+        bad.append("no room on the level above declares itself over the stair hall")
+    elif well:
+        a = STK._rect(over[0])
+        ix = max(0.0, min(a[0] + a[2], well["x_ft"] + well["width_ft"]) - max(a[0], well["x_ft"]))
+        iy = max(0.0, min(a[1] + a[3], well["y_ft"] + well["depth_ft"]) - max(a[1], well["y_ft"]))
+        frac = ix * iy / (well["width_ft"] * well["depth_ft"])
+        if frac < 0.9:
+            bad.append(f"{over[0]['id']} covers {frac * 100:.0f}% of the stair well")
+    if not re.search(r">\s*DN\b", svg):
+        bad.append("the upper plate draws no stair coming down (no DN label)")
+    assert not bad, f"the stair on {_engine(out)}: " + "; ".join(bad)
+
+
+@pytest.mark.parametrize("kind,engine", SHEETS, ids=IDS)
+def test_no_entry_porch_is_enclosed_in_the_block(sheets, kind, engine):
+    """A porch or portico stands in front of the house. One placed as a rectangle inside the
+    main block is an enclosed room on the entrance front, and takes the front wall from the
+    room behind it: Lucas's second circle, and WP-11.17's finding."""
+    out, _svg, _ = sheets(kind, engine)
+    bx, by_, bw, bh = _main_block(out)
+    porches = [r for lv in _placed_levels(out) for r in _rooms(lv) if r.get("type") == "entry-porch"]
+    declared = [r for lv in out["levels"] for r in lv["rooms"] if r.get("type") == "entry-porch"]
+    if not declared:
+        pytest.skip(f"COULD NOT EVALUATE: {kind} declares no entry porch")
+    bad = []
+    for r in porches:
+        x, y, w, h = _rect(r)
+        if x >= bx - 0.5 and y >= by_ - 0.5 and x + w <= bx + bw + 0.5 and y + h <= by_ + bh + 0.5:
+            bad.append(f"{r['id']} is drawn {w:.1f} x {h:.1f} ft inside the main block")
+    assert not bad, "; ".join(bad)
+
+
+@pytest.mark.parametrize("kind,engine", SHEETS, ids=IDS)
+def test_the_centre_passage_runs_from_the_front_to_the_rear(sheets, kind, engine):
+    """A centre passage runs across the pile, from the entrance front to the rear wall, and is
+    longer that way than it is wide. Lucas's second circle: a passage drawn along the long
+    axis of the house."""
+    out, _svg, _ = sheets(kind, engine)
+    bx, by_, bw, bh = _main_block(out)
+    ground = _placed_levels(out)[0]
+    ps = [r for r in _rooms(ground) if r.get("type") == "centre-passage"]
+    if not ps:
+        pytest.skip(f"COULD NOT EVALUATE: {kind} places no centre passage on the ground floor")
+    ns = _entrance_face(out) in ("N", "S")
+    bad = []
+    for r in ps:
+        x, y, w, h = _rect(r)
+        through, across, pile = (h, w, bh) if ns else (w, h, bw)
+        if through < across:
+            bad.append(f"{r['id']} is {across:.1f} ft along the front and {through:.1f} ft through")
+        if through < 0.9 * pile:
+            bad.append(f"{r['id']} runs {through:.1f} ft of a {pile:.1f} ft pile")
+    assert not bad, "; ".join(bad)
+
+
+def _furniture(r):
+    return [f for f in (r.get("furniture_layout") or []) if f.get("x_ft") is not None
+            and not f.get("unplaced") and not f.get("refused")]
+
+
+@pytest.mark.parametrize("kind,engine", SHEETS, ids=IDS)
+def test_no_loose_piece_stands_against_another_piece(sheets, kind, engine):
+    """A freestanding piece has floor round it. Two pieces of different items standing within
+    half a route of each other (1.5 ft) leave nobody a way between them, unless the record
+    says one belongs to the other (`by`). Lucas's fourth circle: the library's chairs against
+    its desk and its sofa. The 1.5 ft is half of ROUTE_FT and is not ruled."""
+    out, _svg, _ = sheets(kind, engine)
+    bad, n = [], 0
+    for lv in _placed_levels(out):
+        for r in _rooms(lv):
+            fs = _furniture(r)
+            for i, a in enumerate(fs):
+                for b in fs[i + 1:]:
+                    if a["item"] == b["item"] or a.get("by") or b.get("by"):
+                        continue
+                    if a.get("wall") and b.get("wall"):
+                        continue                      # two wall pieces may share a wall run
+                    n += 1
+                    gx = max(a["x_ft"] - (b["x_ft"] + b["width_ft"]), b["x_ft"] - (a["x_ft"] + a["width_ft"]), 0)
+                    gy = max(a["y_ft"] - (b["y_ft"] + b["depth_ft"]), b["y_ft"] - (a["y_ft"] + a["depth_ft"]), 0)
+                    gap = math.hypot(gx, gy)
+                    if gap < ROUTE_FT / 2:
+                        bad.append(f"{r['id']}: {a['item'][:24]} / {b['item'][:24]} {gap:.2f} ft apart")
+    if not n:
+        pytest.skip(f"COULD NOT EVALUATE: {kind} places no pair of loose pieces")
+    assert not bad, f"{len(bad)} of {n} pairs on {_engine(out)}: " + "; ".join(bad[:12])
+
+
+@pytest.mark.parametrize("kind,engine", SHEETS, ids=IDS)
+def test_a_clear_route_joins_every_pair_of_a_rooms_doors(sheets, kind, engine):
+    """A person can walk from each door of a room to each other door past the furniture, on a
+    route ROUTE_FT wide (rooms/centre-passage.json: "36 in is one person and a door swing").
+    Read on a quarter-foot grid: a cell is walkable where no placed piece comes within half the
+    route of it."""
+    out, _svg, _ = sheets(kind, engine)
+    step, half = 0.25, ROUTE_FT / 2
+    bad, n = [], 0
+    for lv in _placed_levels(out):
+        for r in _rooms(lv):
+            x, y, w, h = _rect(r)
+            fs = _furniture(r)
+            doors = [(d["wall"], d["position_ft"], d.get("to")) for d in r.get("doors", [])
+                     if d.get("wall") and d.get("position_ft") is not None]
+            if len(doors) < 2 or not fs:
+                continue
+            nx, ny = max(1, int(w / step)), max(1, int(h / step))
+
+            def free(i, j):
+                px, py = x + (i + 0.5) * step, y + (j + 0.5) * step
+                for f in fs:
+                    dx = max(f["x_ft"] - px, px - (f["x_ft"] + f["width_ft"]), 0)
+                    dy = max(f["y_ft"] - py, py - (f["y_ft"] + f["depth_ft"]), 0)
+                    if math.hypot(dx, dy) < half:
+                        return False
+                return True
+
+            def cell(wall, pos):
+                if wall in "NS":
+                    return (min(nx - 1, max(0, int((pos - x) / step))), 0 if wall == "S" else ny - 1)
+                return (0 if wall == "W" else nx - 1, min(ny - 1, max(0, int((pos - y) / step))))
+
+            cells = [cell(wl, p) for wl, p, _t in doors]
+            seen, todo = {cells[0]}, [cells[0]] if free(*cells[0]) else []
+            while todo:
+                i, j = todo.pop()
+                for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                    if 0 <= a < nx and 0 <= b < ny and (a, b) not in seen and free(a, b):
+                        seen.add((a, b))
+                        todo.append((a, b))
+            for (wl, p, to), c in zip(doors, cells):
+                n += 1
+                if not free(*c):
+                    bad.append(f"{r['id']}: the door to {to} is within {half} ft of a piece")
+                elif c not in seen:
+                    bad.append(f"{r['id']}: no {ROUTE_FT} ft route from the door to {doors[0][2]} "
+                               f"to the door to {to}")
+    if not n:
+        pytest.skip(f"COULD NOT EVALUATE: {kind} places no furnished room with two doors")
+    assert not bad, f"{len(bad)} of {n} doors on {_engine(out)}: " + "; ".join(bad[:12])

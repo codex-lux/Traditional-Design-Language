@@ -1,5 +1,5 @@
 {
-  "ruled": "Lucas, 30 Nov 2026. Asked whether CI should stay red on the Phase 13 coherence gate until the placer holds the type's facts (the 15 Sep ruling: no xfail, no known-failures list), or pin today's failing rows so CI is green and only a NEW failing row turns it red, he chose to pin. This REVERSES the 15 Sep ruling for these rows.",
+  "ruled": "Lucas, 30 Nov 2026. Asked whether CI should stay red on the Phase 13 coherence gate until the placer holds the type's facts (the 15 Sep ruling: no xfail, no known-failures list), or pin today's failing rows so CI is green and only a NEW failing row turns it red, he chose to pin. This REVERSES the 15 Sep ruling for these rows. Phase 19, R2 (Lucas, 30 Nov 2026): the at-a-glance gate rows are pinned when written, so the list grows by those rows once.",
   "how": "tests/conftest.py reads this list. A pinned row that fails is reported as XFAIL with its reason, never as a pass; a pinned row that passes is named in the summary so it can be removed. Any test NOT listed fails the build as before. Search-engine rows are pinned exactly as they fail today, because the search is deterministic; prover rows are pinned for the seven type facts the placer is known not to hold, because CP-SAT under a wall clock passes and fails the same row on different runs.",
   "rows": [
     {
@@ -131,6 +131,126 @@
       "id": "tests/test_axis.py::TestTheCriticReadsIt::test_the_shipped_passage_is_on_centre_after_wp_11_2",
       "kind": "prover-band",
       "why": "asks the prover for the Tidewater placement; failed once and passed once run alone on one tree (oq/the-prover-draws-a-centre-passage-that-does-not-go-through)."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_outward_opening_faces_another_room[careful-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "an outward door or window is seated on a wall another room stands against. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_outward_opening_faces_another_room[careful-cp]",
+      "kind": "phase-19-gate",
+      "why": "an outward door or window is seated on a wall another room stands against. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_outward_opening_faces_another_room[candidate-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "an outward door or window is seated on a wall another room stands against. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_outward_opening_faces_another_room[candidate-cp]",
+      "kind": "phase-19-gate",
+      "why": "an outward door or window is seated on a wall another room stands against. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_stair_is_drawn_with_its_landings_and_reaches_the_floor_above[careful-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "the stair is fitted into the hall the placer left; no landing above covers the well and the upper plate draws no stair. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_stair_is_drawn_with_its_landings_and_reaches_the_floor_above[careful-cp]",
+      "kind": "phase-19-gate",
+      "why": "the stair is fitted into the hall the placer left; no landing above covers the well and the upper plate draws no stair. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_stair_is_drawn_with_its_landings_and_reaches_the_floor_above[candidate-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "the stair is fitted into the hall the placer left; no landing above covers the well and the upper plate draws no stair. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_stair_is_drawn_with_its_landings_and_reaches_the_floor_above[candidate-cp]",
+      "kind": "phase-19-gate",
+      "why": "the stair is fitted into the hall the placer left; no landing above covers the well and the upper plate draws no stair. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_entry_porch_is_enclosed_in_the_block[careful-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "the placer tiles the footprint, so an entry porch is a room inside the block. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_entry_porch_is_enclosed_in_the_block[careful-cp]",
+      "kind": "phase-19-gate",
+      "why": "the placer tiles the footprint, so an entry porch is a room inside the block. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_entry_porch_is_enclosed_in_the_block[candidate-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "the placer tiles the footprint, so an entry porch is a room inside the block. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_entry_porch_is_enclosed_in_the_block[candidate-cp]",
+      "kind": "phase-19-gate",
+      "why": "the placer tiles the footprint, so an entry porch is a room inside the block. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_centre_passage_runs_from_the_front_to_the_rear[careful-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "a parti states no positions, so the passage is not held across the pile. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_centre_passage_runs_from_the_front_to_the_rear[careful-cp]",
+      "kind": "phase-19-gate",
+      "why": "a parti states no positions, so the passage is not held across the pile. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_centre_passage_runs_from_the_front_to_the_rear[candidate-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "a parti states no positions, so the passage is not held across the pile. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_centre_passage_runs_from_the_front_to_the_rear[candidate-cp]",
+      "kind": "phase-19-gate",
+      "why": "a parti states no positions, so the passage is not held across the pile. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_loose_piece_stands_against_another_piece[careful-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "furniture is seated one item at a time with no floor kept between pieces. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_loose_piece_stands_against_another_piece[careful-cp]",
+      "kind": "phase-19-gate",
+      "why": "furniture is seated one item at a time with no floor kept between pieces. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_loose_piece_stands_against_another_piece[candidate-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "furniture is seated one item at a time with no floor kept between pieces. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_loose_piece_stands_against_another_piece[candidate-cp]",
+      "kind": "phase-19-gate",
+      "why": "furniture is seated one item at a time with no floor kept between pieces. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_a_clear_route_joins_every_pair_of_a_rooms_doors[careful-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "no route between a room's doors is modelled. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_a_clear_route_joins_every_pair_of_a_rooms_doors[careful-cp]",
+      "kind": "phase-19-gate",
+      "why": "no route between a room's doors is modelled. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_a_clear_route_joins_every_pair_of_a_rooms_doors[candidate-heuristic]",
+      "kind": "phase-19-gate",
+      "why": "no route between a room's doors is modelled. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_a_clear_route_joins_every_pair_of_a_rooms_doors[candidate-cp]",
+      "kind": "phase-19-gate",
+      "why": "no route between a room's doors is modelled. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). PROVISIONAL: pinned on all four sheets before the first whole run finished; a row reported as passed or skipped leaves the list."
     }
   ]
 }
