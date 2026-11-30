@@ -1124,7 +1124,8 @@ class TestTheRefusalsAreSaid:
         # whichever side it stands, and it is driven on that side. It was the nearest on the
         # LEFT, the passage's own sash. The front door is the passage's door on the block's
         # centre line now; no ground sash is drawn to its left (the dining room and the pantry
-        # declare no window on this wall) and the library's two stand to its right.
+        # declare no window on this wall) and the drawing room's two stand to its right. (They
+        # were the library's at the first cut of WP-19.1, before the slab fill.)
         win, right = _nearest_window_beside(el, "S", ctl)
         assert right, "the premise moved: the nearest sash is left of the door again"
         d_in = ((ctl["x1_in"] + 12.0 + win["width_in"] / 2.0) if right
@@ -1792,26 +1793,29 @@ class TestPhaseFifteenChecksCanDisagree:
 
     @staticmethod
     def _rear_stack():
-        """Auditor D's drive: a Tidewater fire (the dining room's, and since WP-19.1 the drawing
-        room's) moved to its N wall on a flue of its own,
+        """Auditor D's drive: a Tidewater fire (the dining room's) moved to its N wall on a flue
+        of its own,
         so the placer seats a stack outboard of the REAR wall -- the case no shipped plan reaches.
         Only that stack is kept on the record, so every V23 row is about it. The premise is read
         off the square here, not through the elevation's own reader."""
         GEO, ST, RF, EL = (C.SURF._mod(n) for n in ("geometry", "structure", "roof", "elevation"))
         with open(os.path.join(C.ROOT, "plans", "tidewater-georgian-careful.json"), encoding="utf-8") as fh:
             plan = json.load(fh)
-        # WP-19.1 (30 Nov 2026): the fire moved is the drawing room's. The drive needs a room
-        # with a stated fire standing on the rear wall, and that was the dining room until the
-        # passage was laid through the block: the dining room is drawn on the front beside the
-        # pantry now, and the drawing room runs back to the N wall. The premise below (one
-        # stack outboard of the rear wall) is what says the drive landed.
+        # WP-19.1 (30 Nov 2026): the fire moved is the dining room's, as the auditor drove it.
+        # The drive needs a room with a stated fire standing on the rear wall, and the dining
+        # room is that room on this placement: 16.5 x 24.02 ft on the block's W and N walls.
+        # For one cut of WP-19.1 it was drawn on the front beside the pantry and the drawing
+        # room ran back to the N wall, so that room's fire was the one moved; the slab beside
+        # the passage has been filled since and the drawing room stands in front of the
+        # library. The premise below (one stack outboard of the rear wall) is what says the
+        # drive landed.
         moved = 0
         for lv in plan["levels"]:
             for r in lv["rooms"]:
-                if r["id"] == "drawing":
+                if r["id"] == "dining":
                     r["hearth"][0]["wall"], r["hearth"][0]["flue"] = "N", "north-stack"
                     moved += 1
-        assert moved == 1, "the premise: the shipped record states the drawing room's fire"
+        assert moved == 1, "the premise: the shipped record states the dining room's fire"
         saved = GEO._SOLVE_CACHE
         GEO._SOLVE_CACHE = {}
         try:
@@ -1881,7 +1885,7 @@ class TestPhaseFifteenChecksCanDisagree:
         # WP-19.1 (30 Nov 2026): the window driven is the nearest on the door's storey on
         # either side. It was the nearest on the left; since the front door became the
         # passage's own, on the centre line, the shipped front draws no ground sash to its left
-        # and the nearest is the library's, to its right. `right` still says which side the
+        # and the nearest is the drawing room's, to its right. `right` still says which side the
         # window is driven TO, so each test below judges the side it names.
         p, _stands_right = _nearest_window_beside(el, face, ent)
         target = ((ent["x1_in"] + cas + clear_in + p["width_in"] / 2.0) if right
@@ -2427,9 +2431,9 @@ class TestV11SeesAMissTheSheetDoesNotSay:
                 int(m.group(1)) - 1, m.group(2)), s, count=1))
         assert [r["verdict"] for r in got] == ["disagrees"], got
         # WP-19.1 (30 Nov 2026): the count is read off the face and no longer written here. It
-        # was 14 of 14 on this face; the N face draws six sills and heads now (three windows),
-        # and the sentence under test is the same sentence at the face's own count, read
-        # before the plant.
+        # was 14 of 14 on this face; the N face draws ten sills and heads on this placement
+        # (five windows; six and three at the first cut of WP-19.1), and the sentence under
+        # test is the same sentence at the face's own count, read before the plant.
         assert m and m.group(1) == m.group(2) and int(m.group(2)) >= 2, ("the premise: every sill "
                                                                        "and head on this face misses", m)
         n = int(m.group(2))
@@ -2818,11 +2822,15 @@ class TestTheWindowPierCanDisagree:
     # re-places this record and that room carries one there now. The second chamber's two upper
     # sashes on the N face stand 1.400 x the wider apart -- the aim -- and are the pair. N is a
     # mirrored face, so a drive along the drawing moves the PLAN coordinate the other way.
-    # WP-19.1 (30 Nov 2026): and it moved again. The second chamber's N sashes are refused by
-    # the placer on the record as it is placed now (the passage runs through to the rear wall and
-    # the upper rooms moved with the ground floor). The primary chamber's two upper sashes on the
-    # S front stand 1.400 x the wider apart, the aim, and are the pair. S is not a mirrored face;
-    # `_shift` still reads the face's direction, so a later move to a mirrored one needs no edit.
+    # WP-19.1 (30 Nov 2026): the pair is the primary chamber's two upper sashes on the S front.
+    # They stand 1.000 x the wider apart as placed, which is the floor itself: the first is on
+    # the axis of the front door below and the room's own east wall leaves the second no run
+    # for the aim. The drivers state the gap they want, so the starting gap does not enter
+    # them. S is not a mirrored face; `_shift` still reads the face's direction, so a later
+    # move to a mirrored one needs no edit. (When this pair was chosen, at the first cut of
+    # WP-19.1, the second chamber's N sashes were refused and this pair stood at the aim,
+    # 1.400. Since the slab beside the passage was filled the second chamber's N pair is
+    # seated again, at the aim; the drivers stay on the S pair, which they read by room.)
     PIER_FACE, PIER_ROOM = "S", "primary"
 
     @classmethod
@@ -2842,8 +2850,8 @@ class TestTheWindowPierCanDisagree:
     def _narrow(cls, el, gap_over_width):
         """The Tidewater record with the right-hand sash of the pair (`PIER_FACE`, `PIER_ROOM`)
         driven along the face until the wall between its two sashes is `gap_over_width` of the
-        wider. They stand 1.400 apart as placed, so the drive is the only thing that can put one
-        under the floor."""
+        wider. They stand at the floor or over it as placed (1.000 on this placement), so the
+        drive is the only thing that can put one under the floor."""
         el = copy.deepcopy(el)
         pair = cls._pair(el)
         assert len(pair) == 2, ("the premise: the pair the drivers move", cls.PIER_FACE,
@@ -2863,12 +2871,13 @@ class TestTheWindowPierCanDisagree:
         # when the gridded wing (ruling 4) re-placed this record: the third chamber carries one S
         # sash now and the S front's narrowest wall is 2.000 x the wider, the second chamber's N pair
         # standing at the aim, 1.400
-        # WP-19.1 (30 Nov 2026): the two figures changed faces' worth of meaning. The S front's
-        # narrowest wall is the primary chamber's pair at the aim, 1.400. The N face draws two
-        # upper sashes only, the hall bath's and the principal bath's, 303 in of wall apart:
-        # 10.100 x the wider.
-        assert "narrowest 1.400" in self._one(monkeypatch, rec["elev"], rec["faces"]["S"], "S")["detail"]
-        assert "narrowest 10.100" in self._one(monkeypatch, rec["elev"], rec["faces"]["N"], "N")["detail"]
+        # WP-19.1 (30 Nov 2026): the S front's narrowest wall is the primary chamber's pair,
+        # 1.000 x the wider, the floor itself (see `PIER_FACE` above). The N face's is 1.400,
+        # the aim, twice: the dining room's two ground sashes and the second chamber's two
+        # upper ones above them. (At the first cut of WP-19.1 these read 1.400 and 10.100, on
+        # the placement before the slab beside the passage was filled.)
+        assert "narrowest 1.000" in self._one(monkeypatch, rec["elev"], rec["faces"]["S"], "S")["detail"]
+        assert "narrowest 1.400" in self._one(monkeypatch, rec["elev"], rec["faces"]["N"], "N")["detail"]
 
     def test_v26_sees_a_pier_under_the_floor(self, monkeypatch):
         el = self._narrow(self._rec()["elev"], 0.5)
@@ -2940,8 +2949,9 @@ class TestTheWindowPierCanDisagree:
         # third chamber's second upper sash, which the re-placed record (the gridded wing, ruling 4)
         # refuses for the floor where WP-16.8's one queue had held it
         # WP-19.1 (30 Nov 2026): 1 again. The back hall's second sash is still refused for the
-        # floor; the third chamber's second upper sash is refused for the axis below now, not
-        # for the floor, so V26 does not count it.
+        # floor; the third chamber's two upper sashes are refused by the placer, because that
+        # room reaches no S wall on this placement, and not for the floor, so V26 does not
+        # count them.
         assert r["verdict"] == "disagrees" and "refused 1 window unit(s)" in r["detail"] \
             and "does not say so" in r["detail"], r
         n = rec["faces"]["N"]
@@ -2963,8 +2973,8 @@ class TestTheWindowPierCanDisagree:
         twin = copy.deepcopy(win)
         # WP-19.1 (30 Nov 2026): the sash is driven to the side of the door the ground storey's
         # own windows are NOT on. The front door is the passage's own, on the centre line; both
-        # ground sashes (the library's) stand east of it and none stands west. Driven east, as
-        # this was, the sash would stand beside the library's with no door between them.
+        # ground sashes (the drawing room's) stand east of it and none stands west. Driven east,
+        # as this was, the sash would stand beside them with no door between.
         assert all(p["cx_in"] > door["cx_in"] for p in pl
                    if p["storey"] == "ground" and p["kind"] == "window"), (
             "the premise moved: a ground sash stands west of the door; re-read which side to drive to")
@@ -2979,10 +2989,14 @@ class TestTheWindowPierCanDisagree:
         # 3 SINCE PHASE 17 (29 Oct 2026), from 2: the drawing room's two ground sashes stand west of
         # the porch door and make a pier of their own now, and the upper storey's two piers stand;
         # pairing the driven sash with the drawing room's across the door would count FOUR
-        # WP-19.1 (30 Nov 2026): 4, from 3. The library's two ground sashes make one pier east
-        # of the door and the upper storey's four sashes make three; pairing the driven sash
-        # with the library's across the door would count FIVE.
-        assert r["verdict"] == "agrees" and r["detail"].startswith("4 pier(s)"), r
+        # WP-19.1 (30 Nov 2026): 3 still, on other windows. The drawing room's two ground
+        # sashes make one pier east of the door and the upper storey's three sashes make two;
+        # pairing the driven sash with the drawing room's across the door would count FOUR.
+        # The premise is the undriven face's own count, read here and not only written. (At
+        # the first cut of WP-19.1 the upper storey drew four sashes and this read 4.)
+        base = self._one(monkeypatch, self._rec()["elev"], self._rec()["faces"]["S"], "S")
+        assert base["detail"].startswith("3 pier(s)"), ("the premise: three piers undriven", base)
+        assert r["verdict"] == "agrees" and r["detail"].startswith("3 pier(s)"), r
 
     def test_v26_reads_its_floor_and_its_licences_off_the_fault_file(self, tmp_path):
         """The census reads the floor and the licensed styles off the fault file itself, never

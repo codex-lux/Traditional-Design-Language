@@ -421,13 +421,15 @@ class TestTheStackStandsOverAFire:
         # WP-19.1 (30 Nov 2026): read on the record as shipped, and then driven. The porch is
         # outside the block and the passage runs front to rear, and on the one-element reading
         # this used, that leaves the library's fire alone on a boundary wall: one stack. The
-        # shipped record draws a stack at each gable again (the drawing room's fire on the west
+        # shipped record draws a stack at each gable again (the dining room's fire on the west
         # face, the library's on the east), so it is the house that "draws two stacks" the
-        # helper's docstring asks for. Its third fire, the dining room's, is refused 7.0 ft
-        # inboard, so no flue on it serves two fires. That was already so on the reading this
-        # replaced, where the west flue served the dining room alone. The second half puts the
-        # dining room on the west face by hand, so the west flue does serve two fires, and the
-        # count is still two.
+        # helper's docstring asks for. Its third fire, the drawing room's, is refused: that
+        # room stands east of the passage and its declared W wall is 28.5 ft inboard. So no
+        # flue on it serves two fires. The second half puts the drawing room on the west face
+        # by hand, so the west flue does serve two fires, and the count is still two.
+        # (At the first cut of WP-19.1 the two rooms had the opposite roles, the dining room
+        # refused 7.0 ft inboard beside the pantry, and this comment and the drive said so. The
+        # slab beside the passage has been filled since.)
         import copy
         saved = GEO._SOLVE_CACHE
         GEO._SOLVE_CACHE = {}
@@ -438,14 +440,18 @@ class TestTheStackStandsOverAFire:
         ch = RF.build_roof(placed, section=ST.build_section(placed, geometry_result=placed))["chimneys"]
         assert len(ch["positions"]) == 2, "three fires on two flues must give two stacks"
         assert sorted(f["flue"] for f in placed["hearths"]["flues"]) == ["east-stack", "west-stack"]
-        # the drive: the dining room and the butler's pantry, which stands between it and the
-        # west face, change rectangles. The pantry states no hearth.
+        # the drive: the drawing room and the butler's pantry, which holds the south end of
+        # the west face, change rectangles. The pantry states no hearth.
         TH = modcache.load("threshold", os.path.join(ROOT, "build", "threshold.py"))
         rooms = {r["id"]: r for r in placed["levels"][0]["rooms"]}
-        din, but = rooms["dining"], rooms["butlers"]
-        assert but["geometry"]["x_ft"] == 0.0 and din["geometry"]["x_ft"] > 0.0, (
-            "the premise: the pantry holds the west face in front of the dining room")
-        din["geometry"], but["geometry"] = but["geometry"], din["geometry"]
+        drw, but = rooms["drawing"], rooms["butlers"]
+        assert but["geometry"]["x_ft"] == 0.0 and drw["geometry"]["x_ft"] > 0.0 \
+            and rooms["dining"]["geometry"]["x_ft"] == 0.0, (
+            "the premise: the pantry and the dining room hold the west face and the drawing "
+            "room stands off it")
+        before = next(f for f in placed["hearths"]["flues"] if f["flue"] == "west-stack")
+        assert before["serves"] == ["dining"], ("the premise: one fire on the west flue", before)
+        drw["geometry"], but["geometry"] = but["geometry"], drw["geometry"]
         TH.hearth_pass(placed, PC.load_corpus(), {})
         west = next(f for f in placed["hearths"]["flues"] if f["flue"] == "west-stack")
         assert sorted(west["serves"]) == ["dining", "drawing"], (
@@ -745,9 +751,10 @@ def test_an_opening_no_record_states_is_drawn_at_the_named_default_and_said(tmp_
     scale = 13.0
 
     # WP-19.1 (30 Nov 2026): the specimen is the first fire the placement draws, read off the
-    # record, where this named the dining room. The dining room is drawn inboard beside the
-    # butler's pantry now and its fire is refused, so the plate draws no opening for it. On
-    # this placement the first drawn fire is the drawing room's.
+    # record, where this named the dining room. On this placement the first drawn fire is
+    # the dining room's again: it holds the west face, and the drawing room's fire is the one
+    # refused. (At the first cut of WP-19.1 it was the other way about, and this comment said
+    # the dining room's fire was refused beside the butler's pantry.)
     row = next((b for b in placed["hearths"]["breasts"] if b["drawn"]), None)
     assert row, "the premise: the placement draws at least one fire"
     rid = row["room"]

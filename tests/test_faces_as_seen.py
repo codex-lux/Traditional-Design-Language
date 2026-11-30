@@ -399,20 +399,51 @@ def test_a_dormer_between_two_equally_central_windows_takes_the_one_the_plan_wou
     windows, so one declared dormer there is exactly that tie."""
     EL, ST, RF = _m("elevation"), _m("structure"), _m("roof")
     p, sec, rf, el, sc = built
-    ups = [q for q in el["faces"]["N"]["placed"] if q["kind"] == "window" and q["storey"] == "upper"]
+
+    def _ups(e):
+        return [q for q in e["faces"]["N"]["placed"]
+                if q["kind"] == "window" and q["storey"] == "upper"]
+
+    def _elev(rec):
+        s2 = ST.build_section(rec, None, geometry_result=rec)
+        return EL.build_elevation(rec, None, section=s2, roof=RF.build_roof(rec, None, section=s2))
+
+    # WP-19.1 (30 Nov 2026): the specimen ran out and the tie is driven. With the slab beside
+    # the through passage filled, the Tidewater N face places three upper windows (the hall
+    # bath's and the second chamber's two), and no mirrored face of this record places an even
+    # count: S has three as well and the gables none. So the end sash that makes the count odd
+    # is withdrawn by hand on a copy of the placed record, the way the placer writes a refusal,
+    # and the two that remain are the equally central pair. The premise is asserted on both
+    # sides: the shipped face is odd (the day it is even again, read it off the corpus), and
+    # the driven face is even.
+    assert len(_ups(el)) % 2 == 1, (
+        "the premise: the shipped N face places an odd count of upper windows, so the tie is "
+        "driven; it is even again -- read the tie off the shipped record instead", _ups(el))
+    base = copy.deepcopy(p)
+    by_u = sorted(_ups(el), key=lambda q: q["u_ft"])
+    gone = max((by_u[0], by_u[-1]), key=lambda q: abs(q["u_ft"] - by_u[len(by_u) // 2]["u_ft"]))
+    room = next(r for lv in base["levels"] if (lv.get("index") or 0) == gone["level_index"]
+                for r in lv["rooms"] if r["id"] == gone["room"])
+    win = next(w for w in room["windows"] if w.get("wall") == "N"
+               and any(abs(x - gone["along_ft"]) < 1e-6 for x in (w.get("positions_ft") or [])))
+    win["positions_ft"] = [x for x in win["positions_ft"] if abs(x - gone["along_ft"]) >= 1e-6]
+    if not win["positions_ft"]:
+        del win["positions_ft"]
+    win["unplaced"] = {"reason": "withdrawn by the test to drive an even count",
+                       "have": {"units_placed": len(win.get("positions_ft") or [])}}
+    ups = _ups(_elev(base))
     # AN EVEN COUNT, AND THE TIE IS ITS MIDDLE PAIR. Two upper windows on this face until Phase 17;
     # four on the gridded wing's placement (ruling 4), whose two middle ones are the equally
     # central pair the rule breaks by the lower plan coordinate.
-    assert len(ups) >= 2 and len(ups) % 2 == 0, (
+    assert len(ups) >= 2 and len(ups) % 2 == 0 and len(ups) == len(_ups(el)) - 1, (
         "the premise: an even count of upper windows on the N face makes one dormer a tie", ups)
     mid = sorted(ups, key=lambda q: q["u_ft"])[len(ups) // 2 - 1: len(ups) // 2 + 1]
     want = min(mid, key=lambda q: q["along_ft"])
     other = max(mid, key=lambda q: q["along_ft"])
     assert want["u_ft"] > other["u_ft"], "the premise: on N the lower plan coordinate is the later u"
-    q = copy.deepcopy(p)
+    q = copy.deepcopy(base)
     q.setdefault("declared", {})["dormer"] = {"count": 1, "face": "N"}
-    s2 = ST.build_section(q, None, geometry_result=q)
-    e2 = EL.build_elevation(q, None, section=s2, roof=RF.build_roof(q, None, section=s2))
+    e2 = _elev(q)
     d = e2["dormers"]
     assert d.get("stated") and d.get("count") == 1 and not d.get("refused"), d
     assert d["positions_ft"] == [pytest.approx(want["u_ft"], abs=1e-6)], (
@@ -460,7 +491,7 @@ def test_the_far_gables_stack_follows_the_rake_at_its_own_depth_on_a_mirrored_fa
     gable's rake at its own depth (`stack_outline`'s gable-face branch). On the W face, drawn as
     seen from outside, north is on the LEFT, so the stack's span is its depth measured from the
     north end, and its foot is lower on the end away from the ridge: the left for a stack north of
-    the ridge, the right for one south of it (which is where the east stack stands since WP-19.1).
+    the ridge (which is where the east stack stands), the right for one south of it.
     Read in the plan's direction the span and the slope both reverse."""
     EL = _m("elevation")
     p, sec, rf, el, sc = built
@@ -468,17 +499,19 @@ def test_the_far_gables_stack_follows_the_rake_at_its_own_depth_on_a_mirrored_fa
     D_out = _drawn_width("W", sec)
     east = next(c for c in rf["chimneys"]["positions"] if c["x_ft"] > fp["width_ft"] / 2.0)
     x0, y0, x1, y1 = east["plan_rect_ft"]
-    # WP-19.1 (30 Nov 2026): the side of the ridge is read, not presumed. The east stack stood
-    # north of the ridge (y 31.5 to 33.3) and stands south of it now (y 13.9 to 15.7 of 38.6):
-    # the library and its fire moved to the south-east when the passage took the middle of the
-    # block. South of the ridge the rake falls southward, and on the W face south is on the
-    # RIGHT, so the foot is lower on the right. The premise is that the stack is off the
-    # centre line by more than two feet on either side, so the foot has a slope to follow.
+    # WP-19.1 (30 Nov 2026): the side of the ridge is read, not presumed. The east stack
+    # stands north of the ridge (y 29.1 to 30.9 of 38.6 ft, outside to outside), behind the
+    # library, which is at the north end of the east slab now that the slab beside the passage
+    # is filled. North of the ridge the rake falls northward, and on the W face north is on the
+    # LEFT, so the foot is lower on the left. (At the first cut of WP-19.1 the library was in
+    # the south-east and the stack south of the ridge, y 13.9 to 15.7, and this comment and the
+    # premise said so.) The premise is that the stack is off the centre line by more than two
+    # feet, so the foot has a slope to follow; both branches below are kept.
     mid = (y0 + y1) / 2.0
     assert abs(mid - D_out / 2.0) > 2.0, ("the premise: the stack stands off the gable's "
                                           "centre line", y0, y1, D_out)
     north = mid > D_out / 2.0
-    assert north is False, "the premise moved: the stack is north of the ridge again; re-read the note"
+    assert north is True, "the premise moved: the stack is south of the ridge again; re-read the note"
     got = EL.stack_outline("W", east, rf, fp)
     assert got.get("relation") == "behind" and "outline" in got, got
     us = [u for u, _h in got["outline"]]

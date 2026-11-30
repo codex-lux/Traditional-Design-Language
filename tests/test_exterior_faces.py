@@ -417,8 +417,19 @@ def test_the_two_renderers_take_bounds_in_the_same_place():
 # the sheet moved with that. `render_plan.py` changed in the same package (the porch's mark and
 # the outward door), and the five unmoved sheets are the evidence that it draws a house with no
 # porch as it did.
-CORPUS_SHEET_SHA = "b986ca6f6094e774"           # was 5ed78242b6838397, and 1fa333ae2d5223de before
-CORPUS_SHEET_SHA_NO_FRAME = "8df43e969f0d5ac5"  # was fbedb981ee8263b2, and 28616004b9f0c11a before
+# WP-19.1 (30 Nov 2026), second derivation, on the same harness, which again reproduced
+# 5ed78242b6838397 / fbedb981ee8263b2 on the worktree of `32de6a2`. Against that control the
+# figures above stand: eleven sheets moved, the eleven with an `entry-porch` room, and the five
+# without one are byte-identical. Against the first derivation (b986ca6f6094e774 /
+# 8df43e969f0d5ac5) two sheets moved, both in `plans/`: `tidewater-georgian-careful`, whose
+# ground floor was re-laid when the slab beside the through passage was filled (the dining room
+# on the W and N walls, the stair hall beside the passage, the drawing room and the library on
+# the east), and `spec-builder-colonial`, which moves by one mark: its porch's name, FRONT STOOP,
+# is printed beside the platform where it did not fit inside and was left off. The other fourteen
+# are byte-identical to the first derivation's, read per plan on a `git archive` of `4f09b7a`,
+# where this arithmetic reproduces b986ca6f6094e774 / 8df43e969f0d5ac5 to the character.
+CORPUS_SHEET_SHA = "cd6a61884714a645"           # was 5ed78242b6838397 before WP-19.1
+CORPUS_SHEET_SHA_NO_FRAME = "9676db6dc3112c43"  # was fbedb981ee8263b2 before WP-19.1
 
 
 @pytest.mark.parametrize("engine", ["heuristic"])

@@ -79,13 +79,15 @@ def placed():
     the fixture stands; what was corrected is the account of why."""
     # WP-19.1 (30 Nov 2026): the strip is retired, as the premise test below said it would be.
     # The porch is appended outside the block and the centre passage is a 12 x 36 ft strip
-    # through the middle of it. On the stripped reading that left one fire drawn (the drawing
-    # room's, on the west face) and two refused, so the strip no longer reached a fire on each
-    # gable. The record as shipped does reach all three branches on the search engine: the
-    # drawing room's fire on the west face, the library's on the east, and the dining room's
-    # refused 7.0 ft inboard. So this fixture is the shipped record now, placed separately from
-    # `shipped` below so no test can change the other's record. The premise is asserted in
-    # `test_the_shipped_record_now_draws_ONE_stack_and_says_why`.
+    # through the middle of it. The record as shipped reaches all three branches on the search
+    # engine: the dining room's fire on the west face, the library's on the east, and the
+    # drawing room's refused, because that room stands east of the passage and its declared W
+    # wall is the passage's side, 28.5 ft inboard. So this fixture is the shipped record now,
+    # placed separately from `shipped` below so no test can change the other's record. The
+    # premise is asserted in `test_the_shipped_record_now_draws_ONE_stack_and_says_why`.
+    # An earlier form of this comment had the drawing room on the west face and the dining
+    # room refused 7.0 ft inboard. That was the placement before the slab beside the passage
+    # was filled to what it can hold; the two west fires have changed roles since.
     GEO._SOLVE_CACHE.clear()
     d = json.load(open(TIDEWATER, encoding="utf-8"))
     return GEO.solve(d, None, 250, engine="heuristic")
@@ -137,39 +139,46 @@ def test_the_shipped_record_now_draws_ONE_stack_and_says_why(shipped):
     # west face: both west fires share the west flue, nothing is refused, and the record's fatal
     # findings go 10 -> 6 with the hearth fact HELD. The refusal's own wording is held by the
     # drive below, because this record no longer reaches it.
-    # WP-19.1 (30 Nov 2026): two of the three fires are drawn again, and the dining room's is
+    # WP-19.1 (30 Nov 2026): two of the three fires are drawn, and the drawing room's is
     # refused. The porch stands outside the block and the centre passage runs front to rear
-    # through the middle of it, so each side slab is 16.5 ft wide. The butler's pantry is held
-    # on the west face and the dining room beside it, drawn 9.5 x 12 ft at x = 7.0. The dining
-    # room's declared W wall is then 7.0 ft inboard, against the pantry, and its fire has no
-    # exterior wall for a flue. The drawing room keeps the west face and the library the east.
-    # This is the cost WP-19.1's report records for this plan (section III); it is asserted
-    # here per room, so a second fire losing its flue still fails.
+    # through the middle of it, so each side slab is 16.5 ft wide. West of the passage the
+    # butler's pantry (7 x 12) and the stair hall (9.5 x 12) take the front and the dining
+    # room, 16.5 x 24.02 ft at (0, 12), holds the W and N walls: its fire has the west face
+    # for its flue. East of the passage the drawing room (16.5 x 21.42) stands in front of the
+    # library (16.5 x 14.6). The library's fire is on the E face. The drawing room's fire is
+    # stated on its W wall, which on this placement is the wall it shares with the passage,
+    # 28.5 ft inboard of the block's west face, so it has no exterior wall for a flue. It is
+    # asserted here per room, so a second fire losing its flue still fails.
+    # An earlier form of this comment recorded the dining room drawn 9.5 x 12 ft at x = 7.0
+    # beside the pantry and refused 7.0 ft inboard, with the drawing room on the west face.
+    # That was the placement before the slab beside the passage was filled.
     served = {s["flue"]: sorted(s.get("serves") or []) for s in shipped["hearths"]["stacks"]}
-    assert served == {"west-stack": ["drawing"], "east-stack": ["library"]}, (
+    assert served == {"west-stack": ["dining"], "east-stack": ["library"]}, (
         f"the stacks stand, and serve the wrong fires: {served}")
     un = shipped["hearths"]["unplaced"]
     breasts = [u for u in un if u.get("rule") == "hearths.breast"]
-    assert sorted(u["room"] for u in breasts) == ["dining"], (
-        f"the refused fires are {sorted(u['room'] for u in breasts)}; WP-19.1 refuses the dining "
+    assert sorted(u["room"] for u in breasts) == ["drawing"], (
+        f"the refused fires are {sorted(u['room'] for u in breasts)}; WP-19.1 refuses the drawing "
         "room's alone. A second refusal is a placement regression and not a number to re-pin.")
-    assert "7.0 ft inboard of the element's W face" in breasts[0]["reason"], breasts[0]
+    assert "28.5 ft inboard of the element's W face" in breasts[0]["reason"], breasts[0]
     # WP-19.1 (30 Nov 2026): the same three branches are the premise of the `placed` fixture
     # above, which is this record now: a fire drawn on each gable and one refused by name.
     assert {(b["room"], b["wall"], b["drawn"]) for b in shipped["hearths"]["breasts"]} == {
-        ("drawing", "W", True), ("library", "E", True), ("dining", "W", False)}, (
+        ("dining", "W", True), ("library", "E", True), ("drawing", "W", False)}, (
         "the shipped record no longer reaches all three branches of the hearth pass; the "
         "`placed` fixture's tests need another specimen")
-    # the breast refusal DRIVEN: the drawing room set 5 ft inboard of the west face, so its fire
+    # the breast refusal DRIVEN: the dining room set 5 ft inboard of the west face, so its fire
     # has no exterior wall for its flue
     import copy
     q = copy.deepcopy(shipped)
-    g = next(r for r in q["levels"][0]["rooms"] if r["id"] == "drawing")["geometry"]
+    g = next(r for r in q["levels"][0]["rooms"] if r["id"] == "dining")["geometry"]
+    assert g["x_ft"] == 0.0, "the premise: the dining room stands on the west face before the drive"
     g["x_ft"] += 5.0
     out = TH.hearth_pass(q, PC.load_corpus(), {})
     breasts = [u for u in (out.get("unplaced") or []) if u.get("rule") == "hearths.breast"]
-    # WP-19.1 (30 Nov 2026): the drive adds the drawing room to the dining room the placement
-    # already refuses, so both are held to the refusal's wording below.
+    # WP-19.1 (30 Nov 2026): the drive adds the dining room to the drawing room the placement
+    # already refuses, so both are held to the refusal's wording below. (The drive moved the
+    # drawing room while that room held the west face.)
     assert {u["room"] for u in breasts} == {"dining", "drawing"}, out.get("unplaced")
     for u in breasts:
         why = u["reason"]
@@ -194,11 +203,11 @@ def test_the_shipped_record_now_draws_ONE_stack_and_says_why(shipped):
     # fire would have been. At Phase 17 the shipped record draws every breast, so this is read on
     # the DRIVEN record above: the drawing room 5.0 ft inboard of the element's west face.
     # WP-19.1 (30 Nov 2026): the shipped record carries one such breast of its own now, the
-    # dining room's at x = 7.0, and the drive adds the drawing room's at x = 5.0.
+    # drawing room's at x = 28.5, and the drive adds the dining room's at x = 5.0.
     assert [(b["room"], round(b["x_ft"], 2)) for b in shipped["hearths"]["breasts"]
-            if not b["drawn"]] == [("dining", 7.0)]
+            if not b["drawn"]] == [("drawing", 28.5)]
     off = [b for b in out["breasts"] if not b["drawn"]]
-    assert {b["room"]: round(b["x_ft"], 2) for b in off} == {"drawing": 5.0, "dining": 7.0}, off
+    assert {b["room"]: round(b["x_ft"], 2) for b in off} == {"drawing": 28.5, "dining": 5.0}, off
     assert all(b["judged"] for b in off), off
 
 
@@ -223,6 +232,9 @@ def test_a_stated_flue_with_no_fire_is_refused_by_name(shipped):
     # The flue is STATED by a fire's `flue` key, so taking both fires away un-states it; the
     # drawing room's fire is kept and its room set 5 ft inboard, so the flue is stated, its one
     # fire refused, and it serves nothing.
+    # WP-19.1 (30 Nov 2026): on this placement the drawing room's fire is refused before the
+    # drive touches it (the room is east of the passage), so the 5 ft move below changes
+    # nothing about it. Taking the dining room's fire away is what empties the flue now.
     for lv in q.get("levels") or []:
         for r in lv.get("rooms") or []:
             if r.get("id") == "dining" and r.get("hearth"):
@@ -326,21 +338,23 @@ class TestHearthPassJudgesEveryBreast:
         37.5 ft inboard of the element's west face. The REASON is asserted beside the census,
         so a refusal arriving for some other cause cannot pass here as this one."""
         # WP-19.1 (30 Nov 2026): the fixture is the shipped record now (see `placed`), and the
-        # census is still two of three with the third named, on other rooms. The drawing room
-        # holds the west face and the library the east. The dining room is drawn at x = 7.0
-        # beside the butler's pantry, so its declared W wall is 7.0 ft inboard and its fire is
-        # the one refused. The test's name is left as written.
+        # census is still two of three with the third named. The dining room holds the west
+        # face and the library the east. The drawing room is drawn at x = 28.5, east of the
+        # passage, so its declared W wall is 28.5 ft inboard and its fire is the one refused.
+        # (Before the slab beside the passage was filled, the dining room was the one refused,
+        # 7.0 ft inboard, and an earlier form of this comment said so.) The test's name is
+        # left as written.
         h = placed["hearths"]
         assert h["placed_from"] == "stated-hearths"
         assert [(r["room"], r["drawn"], r["judged"]) for r in h["breasts"]] == [
-            ("drawing", True, True), ("dining", False, True), ("library", True, True)]
+            ("drawing", False, True), ("dining", True, True), ("library", True, True)]
         assert {r["wall"] for r in h["breasts"] if r["drawn"]} == {"W", "E"}
-        assert [u["room"] for u in h["unplaced"]] == ["dining"]
+        assert [u["room"] for u in h["unplaced"]] == ["drawing"]
         assert h["unplaced"][0]["rule"] == "hearths.breast"
-        row = next(r for r in h["breasts"] if r["room"] == "dining")
+        row = next(r for r in h["breasts"] if r["room"] == "drawing")
         assert row["unplaced"]["needs"] == {"wall_on_the_element_boundary": "W"}
-        assert row["unplaced"]["have"]["inboard_ft"] == 7.0
-        assert row["unplaced"]["have"]["inboard_ft"] == _room(placed, "dining")["geometry"]["x_ft"], (
+        assert row["unplaced"]["have"]["inboard_ft"] == 28.5
+        assert row["unplaced"]["have"]["inboard_ft"] == _room(placed, "drawing")["geometry"]["x_ft"], (
             "the inboard figure is the room's own distance from the element's west face")
         assert placed["opening_report"]["hearths_refused"] == 1
 
@@ -355,19 +369,20 @@ class TestHearthPassJudgesEveryBreast:
         changes no state -- WP-11.15's *a fixture where both branches return the same number
         guards neither* -- so the FLIP is driven in the test below instead, on a fire this
         placement draws."""
-        # WP-19.1 (30 Nov 2026): the two west rooms changed places in this. The dining room is
-        # the one drawn inboard (7.0 ft, beside the butler's pantry) and refused; the drawing
-        # room holds the west face and is the one fire the west flue serves.
+        # WP-19.1 (30 Nov 2026): as the docstring has it again, the drawing room is the one
+        # drawn inboard and refused (28.5 ft, east of the passage); the dining room holds the
+        # west face and is the one fire the west flue serves. Between the first cut of WP-19.1
+        # and the slab fill the two rooms had the opposite roles, and this comment said so.
         h = placed["hearths"]
-        row = next(r for r in h["breasts"] if r["room"] == "dining")
+        row = next(r for r in h["breasts"] if r["room"] == "drawing")
         assert row["drawn"] is False and row["judged"] is True
-        assert row["unplaced"]["have"]["inboard_ft"] == 7.0
-        ref = [u for u in h["unplaced"] if u.get("room") == "dining"]
+        assert row["unplaced"]["have"]["inboard_ft"] == 28.5
+        ref = [u for u in h["unplaced"] if u.get("room") == "drawing"]
         assert len(ref) == 1 and ref[0]["rule"] == "hearths.breast"
         assert ref[0]["reason"] == row["why"]
         fl = next(f for f in h["flues"] if f["flue"] == "west-stack")
-        assert fl["serves"] == ["drawing"] and fl["stated"] == ["drawing", "dining"]
-        g = _room(placed, "drawing")["geometry"]
+        assert fl["serves"] == ["dining"] and fl["stated"] == ["drawing", "dining"]
+        g = _room(placed, "dining")["geometry"]
         assert abs(fl["position_ft"] - (g["y_ft"] + g["depth_ft"] / 2)) < 0.002, (
             "the flue stands at the axis of its one served fire")
         p = copy.deepcopy(placed)
@@ -375,7 +390,7 @@ class TestHearthPassJudgesEveryBreast:
         RP.render(p, wk, register="working")
         svg = open(wk, encoding="utf-8").read()
         assert svg.count("fireplace,") == 2, "two fires drawn, the refused one not"
-        assert 'data-hearth-refused="dining"' in svg
+        assert 'data-hearth-refused="drawing"' in svg
         assert "fireplace NOT DRAWN" in svg and "no flue" in svg
         pr = str(tmp_path / "presentation.svg")
         RP.render(copy.deepcopy(placed), pr, register="presentation")
@@ -390,17 +405,18 @@ class TestHearthPassJudgesEveryBreast:
         untouched, is not. Without this the strip would assert a refusal that is true of one
         room on one tree and never that the judge is looking at the geometry."""
         # WP-19.1 (30 Nov 2026): re-picked from the reading, as the message below asks. The
-        # west fire this placement draws is the drawing room's now, so that is the room moved
-        # off the west face; the dining room's is already refused and would flip nothing.
+        # west fire this placement draws is the dining room's, as in the docstring, so that is
+        # the room moved off the west face; the drawing room's is already refused and would
+        # flip nothing. (For one cut of WP-19.1 the drawing room was the one driven.)
         p = copy.deepcopy(placed)
         before = {r["room"]: r["drawn"] for r in p["hearths"]["breasts"]}
-        assert before["drawing"] is True and before["library"] is True, (
+        assert before["dining"] is True and before["library"] is True, (
             "the fixture no longer draws the fire this drives -- re-pick it from the reading")
-        _room(p, "drawing")["geometry"]["x_ft"] = 21.0
+        _room(p, "dining")["geometry"]["x_ft"] = 21.0
         TH.hearth_pass(p, C, {})
         after = {r["room"]: r["drawn"] for r in p["hearths"]["breasts"]}
-        assert after["drawing"] is False and after["library"] is True
-        u = next(u for u in p["hearths"]["unplaced"] if u.get("room") == "drawing")
+        assert after["dining"] is False and after["library"] is True
+        u = next(u for u in p["hearths"]["unplaced"] if u.get("room") == "dining")
         assert u["rule"] == "hearths.breast" and "21.0 ft inboard" in u["reason"]
 
     def test_the_reason_is_read_from_the_record_and_not_rederived_by_the_plate(self, placed, tmp_path):
@@ -447,12 +463,13 @@ class TestThePlansStacksAreTheRoofsStacks:
         assert w["wall"] == "W" and e["wall"] == "E"
         axis = {r["id"]: r["geometry"]["y_ft"] + r["geometry"]["depth_ft"] / 2
                 for r in placed["levels"][0]["rooms"] if r.get("geometry")}
-        # WP-19.1 (30 Nov 2026): the west flue's one served fire is the drawing room's now.
-        # The dining room is drawn inboard beside the butler's pantry and its fire is refused,
-        # so the west square stands at the drawing room's axis.
-        assert abs((w["y_ft"] + w["depth_ft"] / 2) - axis["drawing"]) < 0.002
+        # WP-19.1 (30 Nov 2026): the west flue's one served fire is the dining room's, as
+        # the docstring says. The drawing room is east of the passage and its fire is refused,
+        # so the west square stands at the dining room's axis. (Before the slab fill it was
+        # the drawing room's axis, and this comment said so.)
+        assert abs((w["y_ft"] + w["depth_ft"] / 2) - axis["dining"]) < 0.002
         assert abs((e["y_ft"] + e["depth_ft"] / 2) - axis["library"]) < 0.002
-        assert w["serves"] == ["drawing"] and e["serves"] == ["library"]
+        assert w["serves"] == ["dining"] and e["serves"] == ["library"]
         D = placed["footprint"]["depth_ft"]
         for s in h["stacks"]:
             assert abs(s["y_ft"] + s["depth_ft"] / 2 - D / 2) > 4.0, (
@@ -548,16 +565,19 @@ class TestThePlansStacksAreTheRoofsStacks:
         p = copy.deepcopy(placed)
         lv0 = p["levels"][0]
         # WP-19.1 (30 Nov 2026): the drive is re-cut onto the rooms this placement has. The
-        # drawing room is on the west face already, and the kitchen is in the service wing, so
-        # its rectangle is no longer on the main block's west face. The dining room is the fire
-        # off the face: it stands at x = 7.0 beside the butler's pantry, which holds the face.
-        # The two change rectangles. The pantry states no hearth, so nothing is lost and the
-        # level is still a tiling.
-        din, but = _room(p, "dining"), _room(p, "butlers")
-        assert but["geometry"]["x_ft"] == 0.0 and din["geometry"]["x_ft"] > 0.0, (
-            "the pantry no longer stands between the dining room and the west face, so this "
-            "swap does not put a second fire on the west flue -- re-cut the drive")
-        din["geometry"], but["geometry"] = but["geometry"], din["geometry"]
+        # dining room is on the west face already. The drawing room is the fire off the face:
+        # it stands east of the passage at x = 28.5. The butler's pantry holds the south end of
+        # the west face, at (0, 0), in front of the dining room. The drawing room and the pantry
+        # change rectangles. The pantry states no hearth, so nothing is lost and the level is
+        # still a tiling. (The first cut of WP-19.1 swapped the dining room and the pantry,
+        # when the dining room was the one off the face.)
+        drw, but = _room(p, "drawing"), _room(p, "butlers")
+        assert but["geometry"]["x_ft"] == 0.0 and drw["geometry"]["x_ft"] > 0.0, (
+            "the pantry no longer holds the west face while the drawing room stands off it, so "
+            "this swap does not put a second fire on the west flue -- re-cut the drive")
+        assert _room(p, "dining")["geometry"]["x_ft"] == 0.0, (
+            "the dining room is off the west face, so the swap leaves one fire on the flue")
+        drw["geometry"], but["geometry"] = but["geometry"], drw["geometry"]
         TH.hearth_pass(p, C, {})
         h = p["hearths"]
         fl = next(f for f in h["flues"] if f["flue"] == "west-stack")
@@ -769,6 +789,7 @@ class TestNoSashInTheBreast:
         fp = placed["footprint"]
         W, H = fp["width_ft"], fp["depth_ft"]
         checked = 0
+        seen = set()
         for lv in placed["levels"]:
             for r in lv["rooms"]:
                 rect = OP._rect(r)
@@ -783,7 +804,16 @@ class TestNoSashInTheBreast:
                         checked += 1
                         gap = max(lo - (p + ww / 2), (p - ww / 2) - hi)
                         assert gap >= OP.MASONRY_PIER_FT, (r["id"], sk["flue"], p, gap)
-        assert checked >= 3
+                        seen.add(sk["flue"])
+        # WP-19.1 (30 Nov 2026): two sashes stand on a wall a stack stands on, where the first
+        # cut of WP-19.1 had three: the dining room's one W sash beside the west stack and the
+        # library's one E sash beside the east. (The drawing room's two W sashes were the west
+        # wall's then; that room is east of the passage now and its W windows are refused.) No
+        # upper room seats a sash on either gable. The floor under the count is what keeps the
+        # loop from passing on nothing, so it is restated per stack: each stack is held to at
+        # least one seated sash, which a bare count of two would not say.
+        assert checked >= 2 and seen == {s["flue"] for s in placed["hearths"]["stacks"]}, (
+            checked, seen)
 
     def test_the_breast_takes_the_wall_and_the_sash_is_seated_BESIDE_it(self, placed):
         """THE CORPUS NO LONGER REFUSES A SASH FOR A BREAST, AND THAT IS A MEASUREMENT RATHER
@@ -792,22 +822,26 @@ class TestNoSashInTheBreast:
         drew that wall 20.17 ft long and it does fit. What is still exercised -- and is the
         package's actual subject -- is that the sash is MOVED off the breast's centre rather
         than drawn dead inside it. The refusal branch is DRIVEN below."""
-        # WP-19.1 (30 Nov 2026): the specimen is the library's E wall now. The dining room is
-        # drawn inboard beside the butler's pantry, so its W wall is not a boundary wall and it
-        # carries neither a breast nor a sash. The library's E wall is the one wall on this
-        # placement with a drawn breast at its centre and a single declared sash beside it.
-        g = _room(placed, "library")["geometry"]
-        dw = next(w for w in _room(placed, "library")["windows"] if w["wall"] == "E")
-        assert dw["count"] == 1 and len(dw.get("positions_ft") or []) == 1 and "unplaced" not in dw
-        row = next(r for r in placed["hearths"]["breasts"] if r["room"] == "library")
-        assert row["drawn"] is True and row["wall"] == "E", row
-        lo, hi = row["y_ft"], row["y_ft"] + row["depth_ft"]
-        assert abs((lo + hi) / 2 - (g["y_ft"] + g["depth_ft"] / 2)) < 0.01, (
-            "the breast is no longer at the centre of its own wall, so a sash left where this "
-            "pass would default it would not have been inside one -- re-derive the subject")
-        pos = dw["positions_ft"][0]
-        gap = max(lo - (pos + dw["width_ft"] / 2), (pos - dw["width_ft"] / 2) - hi)
-        assert gap >= OP.MASONRY_PIER_FT, (pos, lo, hi, gap)
+        # WP-19.1 (30 Nov 2026): both walls on this placement that carry a drawn breast at
+        # their centre and a single declared sash are read: the dining room's W wall, which is
+        # the wall the docstring names and is 24.02 ft long now, and the library's E wall. (The
+        # first cut of WP-19.1 read the library alone, because the dining room was then drawn
+        # inboard beside the pantry with no boundary W wall. That is no longer so.)
+        for rid, wall in (("dining", "W"), ("library", "E")):
+            g = _room(placed, rid)["geometry"]
+            dw = next(w for w in _room(placed, rid)["windows"] if w["wall"] == wall)
+            assert dw["count"] == 1 and len(dw.get("positions_ft") or []) == 1 \
+                and "unplaced" not in dw, (rid, dw)
+            row = next(r for r in placed["hearths"]["breasts"] if r["room"] == rid)
+            assert row["drawn"] is True and row["wall"] == wall, row
+            lo, hi = row["y_ft"], row["y_ft"] + row["depth_ft"]
+            assert abs((lo + hi) / 2 - (g["y_ft"] + g["depth_ft"] / 2)) < 0.01, (
+                "the breast is no longer at the centre of its own wall, so a sash left where "
+                "this pass would default it would not have been inside one -- re-derive the "
+                "subject")
+            pos = dw["positions_ft"][0]
+            gap = max(lo - (pos + dw["width_ft"] / 2), (pos - dw["width_ft"] / 2) - hi)
+            assert gap >= OP.MASONRY_PIER_FT, (rid, pos, lo, hi, gap)
         assert not [w for lv in placed["levels"] for r in lv["rooms"]
                     for w in (r.get("windows") or [])
                     if "the chimney" in ((w.get("unplaced") or {}).get("reason") or "")], (
@@ -822,13 +856,23 @@ class TestNoSashInTheBreast:
         # WP-19.1 (30 Nov 2026): 18, and it is a count of another record. The figures above
         # were the stripped reading's; the fixture is the shipped record now. Against a worktree
         # of `32de6a2` the shipped record read 17, four of them sashes refused for a chimney
-        # breast (the drawing room's two, the dining room's and the library's). It reads 18 with
-        # none refused for masonry. Diffed per window: the drawing room's two W sashes and the
-        # library's E sash and two S sashes are seated; the dining room's two N, the kitchen's N,
-        # the breakfast room's S, the landing's N and the second chamber's two N are refused,
-        # each because the placement puts that wall on no boundary or past the room's own wall.
-        assert placed["opening_report"]["windows_unplaced"] == 18, (
-            "17 on the shipped record before WP-19.1, 18 after it; re-derive, never re-pin")
+        # breast (the drawing room's two, the dining room's and the library's). It read 18 at
+        # the first cut of WP-19.1 with none refused for masonry.
+        # WP-19.1 (30 Nov 2026), re-derived after the slab beside the passage was filled: 20,
+        # still none refused for masonry. Diffed per window unit against the worktree of
+        # `32de6a2` (17). Four units are seated that were refused there: the dining room's W
+        # sash and the library's E sash (each beside its breast now), the principal chamber's
+        # second S sash and the hall bath's N sash. Seven are refused that were seated there:
+        # the stair hall's N, the kitchen's N, the pantry's N, the breakfast room's S, the
+        # principal bath's N and one of the third chamber's two S, each because the placement
+        # puts that wall on no boundary of its element; and the landing's N, which cannot stand
+        # on the axis of the rear door below without running past its own room's wall. The
+        # drawing room's two W sashes are refused on both trees, for a breast there and for a
+        # wall on no boundary here. The per-window list of the first cut (the drawing room's W
+        # sashes seated, the dining room's N and the second chamber's N refused) is no longer
+        # true: those N sashes are seated now.
+        assert placed["opening_report"]["windows_unplaced"] == 20, (
+            "17 on the shipped record before WP-19.1, 20 after it; re-derive, never re-pin")
 
     def test_a_sash_that_does_not_fit_beside_a_breast_is_refused_by_name_and_the_count_is_kept(self):
         """DRIVEN on a hand-built room, because no placement in this corpus leaves a wall too

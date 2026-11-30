@@ -314,7 +314,18 @@ class TestGeometrySolverHonoursLotWidth:
         # the eleven read MORE than before (bad-02 9 -> 10, bad-07 7 -> 9, good-06 2 -> 3).
         # Corpus total 86 -> 68. Fewer is the better direction. `test_geometry` and
         # `test_measurement_honesty` carry the same quantity and must move with it.
-        assert result["geometry_report"]["relaxations"]["count"] == 1
+        # WP-19.1, round two (30 Nov 2026): 1 -> 5, against the control's 6, and more is the
+        # worse direction. The slab beside the through passage is filled to what it can hold:
+        # the dining room is 16.5 x 24.02 on the W and N walls with the pantry and stair hall
+        # south of it, and the drawing room and library share the east slab at y 21.42. Those
+        # cuts are placed by what the rooms hold, not by the bay line, and four more of them
+        # stand off it than in round one. Swept per plan on the search against a `git archive`
+        # of `4f09b7a` (round one) and the worktree of `32de6a2`: this record is the only one
+        # of sixteen that moved since round one, the corpus total reads 86 -> 68 -> 72, and
+        # the five plans with no entry-porch room are identical on all three trees. The count
+        # of cuts in the round-one paragraph above describes a placement that has moved.
+        # `test_geometry` and `test_measurement_honesty` carry the same quantity.
+        assert result["geometry_report"]["relaxations"]["count"] == 5
 
     def test_lot_too_narrow_for_even_two_bays_errors_honestly(self, geometry_module):
         plan = {

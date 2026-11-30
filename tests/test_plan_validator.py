@@ -266,10 +266,28 @@ class TestShippedPlans:
         # at-most 0.9: the porch is a 4 ft stoop now), `The Blank Wall On The Public Side`
         # re-measured 0.0982 -> 0.1168 and still serious, and minor 76 and info 29 unmoved.
         # A fatal from any other measurement is still a defect here.
+        # 1 -> 0 AT WP-19.1, ROUND TWO (30 Nov 2026), and this is the control's assertion again.
+        # The slab beside the through passage is filled to what it can hold, which re-places
+        # this record once more, and the upper front counts an odd number of placed windows
+        # again: `even-bay-front` does not fire. The paragraph above describes round one's
+        # placement and its fatal is gone. Diffed finding by finding against the worktree of
+        # `32de6a2` on this tree: no fatal on either, ONE row differs (`The Porch That Darkens
+        # The House`, serious, 0.9716 against at-most 0.9, present on the parent and absent
+        # here), `The Blank Wall On The Public Side` reads 0.0982 on both, and minor 76 and
+        # info 29 are unmoved. That porch fault is not cleared. It is unjudged, with `The Porch
+        # Nobody Can Sit On` and `The Four-Foot Porch`, which were clear on the parent at a
+        # 6 ft porch: the kit sizes this porch as a stoop and `elevation.py` does not measure a
+        # stoop as a porch, so `porch_depth` and `porch_clear_depth_ft` are not supplied. Three
+        # faults moved from judged to could-not-evaluate, asserted below so the serious count
+        # falling by one is not read as a pass.
         fatal = [f for f in result["findings"] if f["severity"] == "fatal"]
-        assert [f.get("fault") for f in fatal] == ["even-bay-front"], [
-            f["statement"] for f in fatal]
-        assert result["counts"].get("fatal", 0) == 1
+        assert fatal == [], [f["statement"] for f in fatal]
+        assert result["counts"].get("fatal", 0) == 0
+        _unjudged = {u["fault"]: u for u in result["fault_unjudged"]}
+        for fid in ("porch-without-the-height-to-pay-for-it", "porch-as-a-stage-set",
+                    "porch-too-shallow-to-inhabit"):
+            assert fid in _unjudged and set(_unjudged[fid].get("needs") or []) & {
+                "porch_depth", "porch_clear_depth_ft"}, (fid, _unjudged.get(fid))
         unj = {u["fault"]: u for u in result["fault_unjudged"]}
         for fid in ("one-bay-symmetry-break", "storeys-out-of-vertical-alignment"):
             held = (unj.get(fid) or {}).get("withheld") or []
@@ -333,7 +351,8 @@ class TestShippedPlans:
         # withheld now (`NOT_MODELLED`), so the fault could-not-evaluate. The one row out of 135,
         # diffed finding by finding against a worktree of 9dd0fbf; nothing else moved.
         # 28 -> 27 AT WP-19.1 (30 Nov 2026): `The Porch That Darkens The House` no longer fires
-        # (see the head of this test for the whole diff against the parent).
+        # (see the head of this test for the whole diff against the parent). Unmoved in round
+        # two, and the fault is unjudged, not cleared: the head of this test asserts that.
         assert result["counts"]["serious"] == 27
         # 67 -> 64 on 24 Aug 2026, same cause as the spec Colonial above (OQ 59).
         # 64 -> 62 (OQ 43): two of the minors were the substitution running backwards -- a

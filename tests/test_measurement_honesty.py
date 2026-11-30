@@ -764,7 +764,20 @@ class TestACompromiseAppearsOnTheDrawingAtItsLocation:
         # is the better direction. It is paid for on this record by a dining room drawn
         # 9.5 x 12 ft and one new fatal on the front's parity (the package's report, section
         # III), and neither is netted off here.
-        assert out["geometry_report"]["relaxations"]["count"] == 1
+        # WP-19.1 (30 Nov 2026), re-derived: 5, and more is the worse direction. The paragraph
+        # above measured the placement before the slab beside the through passage was filled to
+        # what it can hold. Swept again over all sixteen plans on three trees, the worktree of
+        # `32de6a2`, a `git archive` of the first derivation's commit `4f09b7a`, and this tree:
+        # this record reads 6, 1 and 5, the other fifteen read on this tree what they read at
+        # the first derivation, the five plans with no entry-porch room read the same on all
+        # three (4, 2, 4, 7, 4), and the total goes 86 -> 68 -> 72. The five cuts off the bay
+        # grid are the wall between the drawing room and the library (y = 21.42), two in the
+        # service wing, and two on the upper floor. What the fill buys on this record is the
+        # dining room drawn 16.5 x 24.02 ft on the W and N walls where it was 9.5 x 12, and the
+        # front's parity fatal gone; the cost is these four relaxations and it is not netted
+        # off. The sentence above about the dining room and the new fatal is of the earlier
+        # placement. `test_site.py` and `test_geometry.py` carry copies of this number.
+        assert out["geometry_report"]["relaxations"]["count"] == 5
 
     def test_the_renderer_draws_one_mark_per_relaxation(self, geometry_module):
         """P6 and P7 together: the drawing is a render of the data, so the number of marks on

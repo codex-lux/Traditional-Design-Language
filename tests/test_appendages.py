@@ -742,7 +742,16 @@ def test_derive_openings_draws_a_door_to_an_appendage_and_refuses_it_without_one
     # `backhall-kitchen`, `breakfast-terrace`, `landing-upperpassage` and `upperpassage-chamber3`.
     # `good-02` reads 5 again and is no longer the control: it carries a portico, so it was
     # re-placed too and its five are a different five.
-    for pf, n in ((ROOT / "plans" / "tidewater-georgian-careful.json", 5),
+    # WP-19.1, round two (30 Nov 2026): 5 -> 10 on the Tidewater record, against the control's 11,
+    # and the paragraph above describes a placement that has since moved. The slab beside the
+    # through passage is filled to what it can hold, so the dining room is 16.5 x 24.02 on the W
+    # and N walls and the drawing room is across the passage from it. Listed on this tree, ground:
+    # `drawing-dining`, `backhall-kitchen` and `cellarstair-kitchen` (no shared wall),
+    # `butlers-backhall` (2.0 ft shared, the leaf needs 3.5) and `breakfast-terrace` (the terrace
+    # is refused); upper: `landing-upperpassage`, `upperpassage-chamber3`, `upperpassage-hallbath`,
+    # `upperpassage-linen` and `chamber2-cl2`. Seven of the ten are on the control's list too.
+    # `good-02` is unmoved since round one at 5.
+    for pf, n in ((ROOT / "plans" / "tidewater-georgian-careful.json", 10),
                   (ROOT / "plans" / "reference" / "good-02-portico-library-house.json", 5)):
         sol = _one_rectangle_solved() if pf is None else _solved(str(pf))
         fp = sol["footprint"]
@@ -909,7 +918,14 @@ def test_the_appendage_rect_is_inside_the_drawn_plate():
 # reproduced the old pin first: eleven of sixteen placements differ, exactly the eleven plans with
 # an entry-porch room, and bad-03, bad-06, good-03, good-05 and good-07 are byte-identical. The
 # terrace pass still writes nothing to a room; what moved the placement is the porch.
-CORPUS_PLACEMENT_SHA = "1aac081038508e91"   # was d35a1ff2d00dfce5
+# WP-19.1, round two (30 Nov 2026): 1aac081038508e91 -> ffac22fbf727bb70, with
+# `tests/test_elements.py`'s copy. The slab beside a through passage is filled to what it can
+# hold. Re-derived per plan twice. Against a `git archive` of `4f09b7a`, which reproduced
+# 1aac081038508e91 first: one placement of sixteen differs, `tidewater-georgian-careful`, the
+# only shipped record whose passage runs through. Against the worktree of `32de6a2`, which
+# reproduced d35a1ff2d00dfce5: the same eleven plans with an entry-porch room differ and the
+# same five are byte-identical.
+CORPUS_PLACEMENT_SHA = "ffac22fbf727bb70"   # was 1aac081038508e91, and d35a1ff2d00dfce5 before WP-19.1
 
 
 def test_placing_the_terrace_moved_no_shipped_placement():

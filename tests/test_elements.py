@@ -437,7 +437,15 @@ def test_export_ifc_writes_one_slab_per_element_per_storey():
 # first: eleven of sixteen placements differ and they are exactly the eleven plans that carry an
 # entry-porch room. The five with none (bad-03, bad-06, good-03, good-05, good-07) are
 # byte-identical on both digests.
-CORPUS_PLACEMENT_SHA = "1aac081038508e91"   # was d35a1ff2d00dfce5
+# WP-19.1, round two (30 Nov 2026): 1aac081038508e91 -> ffac22fbf727bb70. The slab beside a
+# through passage is filled to what it can hold, which re-places the shipped Tidewater record
+# once more (the dining room 16.5 x 24.02 on the W and N walls, the drawing room and library east
+# of the passage). Re-derived per plan with this test's own arithmetic, twice. Against a
+# `git archive` of `4f09b7a`, which reproduced both round-one pins first: one plan of sixteen
+# differs on each digest, `tidewater-georgian-careful`. Against the worktree of `32de6a2`, which
+# reproduced d35a1ff2d00dfce5 and 6b571e57c2614d61: the same eleven plans with an entry-porch
+# room differ on both digests and the same five are byte-identical on both.
+CORPUS_PLACEMENT_SHA = "ffac22fbf727bb70"   # was 1aac081038508e91, and d35a1ff2d00dfce5 before WP-19.1
 # WP-11.10 MOVED THIS ONE ON PURPOSE, and it is the only thing that package moves here.
 # `f7c7430ec31dae3c` -> `770a886c7387f3ab`: the terrace at grade is placed, so the door the
 # record has always declared from a room to its terrace is seated instead of refused, on the
@@ -511,7 +519,10 @@ CORPUS_PLACEMENT_SHA = "1aac081038508e91"   # was d35a1ff2d00dfce5
 # and for the same eleven plans. An opening is placed against a wall of the room it is in, so the
 # re-placed houses move on both; the front door also carries `outward` and the porch's own door
 # `open_side`. The five plans with no entry-porch room are byte-identical on this digest too.
-CORPUS_OPENINGS_SHA = "853525523f4cbcaf"   # was 6b571e57c2614d61
+# WP-19.1, round two (30 Nov 2026): 853525523f4cbcaf -> e05d420eeb496883, for the one plan the
+# placement digest above moved for. Per plan against `4f09b7a`, only the Tidewater record's
+# openings differ; against `32de6a2`, the same eleven plans as the placement digest.
+CORPUS_OPENINGS_SHA = "e05d420eeb496883"   # was 853525523f4cbcaf, and 6b571e57c2614d61 before WP-19.1
 
 
 def test_teaching_six_layers_about_elements_moved_no_shipped_placement():

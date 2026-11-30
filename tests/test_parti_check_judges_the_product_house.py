@@ -190,9 +190,10 @@ def test_the_shipped_catalogue_carries_exactly_these_unjudged_fatal_faults(shipp
 def test_naming_the_parti_gives_the_house_the_product_builds():
     """The reason the plan is named, held on the real placer with the check's own brief (a 120 ft lot,
     so the lot does not cap the count): unnamed, the diagram is laid on the placer's 10 ft module;
-    named, on its own 8 ft one. The MODULE is the stable fact: the bay count follows it (four bays
-    unnamed, five named, at the same 40 ft), and on a 30 ft townhouse lot the same naming gives
-    the three bays at 24 ft that the type is."""
+    named, on its own 8 ft one. The MODULE is the stable fact: the house follows it (four bays
+    unnamed, five named, at the same 40 ft until WP-19.1; four bays of 10 ft against four of 8 ft
+    since, see below), and on a 30 ft townhouse lot the same naming gives the three bays at 24 ft
+    that the type is."""
     import compose
     geo = compose.PC._load("geometry", os.path.join(ROOT, "build", "geometry.py"))
     parti = compose.PARTIS["side-hall-townhouse"]
@@ -214,7 +215,20 @@ def test_naming_the_parti_gives_the_house_the_product_builds():
         return pl.get("footprint") or {}
     unnamed, named = footprint(False, 120), footprint(True, 120)
     assert unnamed.get("bay_module_ft") == 10 and named.get("bay_module_ft") == 8, (unnamed, named)
-    assert named.get("bays") != unnamed.get("bays"), (unnamed, named)
+    # WP-19.1, round two (30 Nov 2026): the assertion read `named bays != unnamed bays`, which
+    # held on the parent as five bays against four at the same 40 ft. The side hall's `stoop`
+    # is an entry porch and stands outside the block now, so the block is 1,327 sf of ground
+    # floor where it was 1,479, and the placer lays it 32 x 41.47 on FOUR bays of 8 ft when the
+    # parti is named and 40 x 33.18 on four bays of 10 ft when it is not. The counts coincide
+    # at four and the houses do not: what the docstring calls the stable fact is the module,
+    # and the count was only ever its consequence at one area. So the consequence asserted is
+    # the one that holds at any area: each house is its own count of its own module, and the
+    # two widths differ. On the parent this reads 40 == 5 x 8 and 40 == 4 x 10, where the
+    # widths coincide and the counts differ, so the pair (bays, width) is what is compared.
+    for fp in (unnamed, named):
+        assert fp.get("width_ft") == fp.get("bays") * fp.get("bay_module_ft"), fp
+    assert (named.get("bays"), named.get("width_ft")) != (
+        unnamed.get("bays"), unnamed.get("width_ft")), (unnamed, named)
     townhouse = footprint(True, 30)
     assert (townhouse.get("bays"), townhouse.get("width_ft")) == (3, 24), townhouse
 
@@ -269,17 +283,25 @@ def test_the_side_halls_conviction_has_two_sufficient_causes(monkeypatch):
         for structural in (False, True):
             cells[(type_pass, structural)] = _side_hall_even_bay(type_pass, structural, monkeypatch)
             monkeypatch.undo()
-    # WP-19.1 (30 Nov 2026): the fourth cell reads "present" now, and the table no longer has an
-    # unjudged cell. The side hall's `stoop` is an entry porch, so it is appended outside the
-    # block and the house behind it is re-placed in every cell (40 x 35.98 ft with the type
-    # pass, 40 x 42.1 without; the parent `32de6a2` read 36.97 and 41.08). With the type pass
-    # off and the claim back as `stacks_over`, the parent's upper storey drew no opening on the
-    # entrance front and the fault was unjudged for want of a count. On this tree it draws
-    # one, as the other three cells do, and the fault reads "1 against between 3 and 7" in all
-    # four. The product's own cell, (True, False), is "present" on both trees. So neither
-    # change is a cause any more and the unjudged verdict cannot be bought back by undoing
-    # both: the accounts of the cause that this docstring says must be re-read are
-    # `oq/a-side-hall-front-is-convicted-by-a-band-written-for-centred-fronts` and CLAUDE.md's
-    # dated correction of 30 Oct 2026.
+    # WP-19.1, round two (30 Nov 2026): this is the parent's table again, cell for cell. Round
+    # one read "present" in the fourth cell, because the composer had stopped counting the
+    # porch against the brief's target and every room was composed larger. It counts the porch
+    # again, so the rooms are the parent's sizes. Re-derived on this tree and on the worktree
+    # of `32de6a2`, same instrument:
+    #
+    #     (type pass, structural)   32de6a2                     this tree
+    #     (True,  False)            present, 40 x 36.97, 5 bays  present, 32 x 41.47, 4 bays
+    #     (True,  True)             present, 40 x 36.97, 5 bays  present, 32 x 41.47, 4 bays
+    #     (False, False)            present, 40 x 41.08, 5 bays  present, 40 x 41.08, 5 bays
+    #     (False, True)             unjudged, 40 x 41.08         unjudged, 40 x 41.08
+    #
+    # No verdict differs. Every "present" reads "1 against between 3 and 7" on both trees, and
+    # the unjudged cell is unjudged for the same reason on both: the upper front's one window
+    # is refused ("the placement puts this room on no such boundary wall"), so there is no
+    # count. What differs is the footprint of the two cells with the type pass on: the side
+    # hall's `stoop` is an entry porch and stands outside the block now, so the block is its
+    # 152 sf smaller (1,327 sf of ground floor against 1,479) and the placer lays it on four
+    # bays of 8 ft where the parent laid five. The two causes are each sufficient again, as the
+    # docstring says.
     assert cells == {(True, False): "present", (False, False): "present",
-                     (True, True): "present", (False, True): "present"}, cells
+                     (True, True): "present", (False, True): "unjudged"}, cells

@@ -126,7 +126,18 @@ class TestSolveSmoke:
         # worktree of the parent commit `32de6a2`, the five plans with no entry-porch room read
         # the same (4, 2, 4, 7, 4), the corpus total goes 86 -> 68 and the counts still run from
         # 1 to 10. `test_site` and `test_measurement_honesty` carry the same quantity.
-        assert report["relaxations"]["count"] == 1
+        # WP-19.1, round two (30 Nov 2026): 1 -> 5, against the control's 6, and more is the
+        # worse direction. The slab beside the through passage is filled to what it can hold:
+        # the dining room is 16.5 x 24.02 on the W and N walls with the pantry and stair hall
+        # south of it, and the drawing room and library share the east slab at y 21.42. Those
+        # cuts are placed by what the rooms hold, not by the bay line, and four more of them
+        # stand off it than in round one. Swept per plan on the search against a `git archive`
+        # of `4f09b7a` (round one) and the worktree of `32de6a2`: this record is the only one
+        # of sixteen that moved since round one, the corpus total reads 86 -> 68 -> 72, and
+        # the five plans with no entry-porch room are identical on all three trees. The count
+        # of cuts in the round-one paragraph above describes a placement that has moved.
+        # `test_site` and `test_measurement_honesty` carry the same quantity.
+        assert report["relaxations"]["count"] == 5
         assert "vertical_score" in report, "both levels must be scored together, not independently"
         placed_rooms = [
             r for lv in result["levels"] for r in lv["rooms"]

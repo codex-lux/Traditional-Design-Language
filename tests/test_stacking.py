@@ -326,12 +326,37 @@ def test_the_two_new_claims_are_judged_and_the_upper_passage_still_stacks():
     # strip and the landing above it lands at 90.0%, which is the bar itself: 9.0 x 9.02 ft of
     # a 9.0 x 10.02 ft landing. `stacking.py`'s rule and `LANDS_FRACTION` are unchanged. The
     # two kept claims are named, so a claim gained or lost fails here either way.
-    assert STK.LANDS_FRACTION == 0.9, "the ruled bar moved; the table above is of the 90% bar"
-    assert kept == {"landing", "upperpassage"}, (
-        f"the claims reaching {STK.LANDS_FRACTION:.0%} containment on this placement were the "
-        f"landing over its stair and the upper passage over the passage at WP-19.1. Re-derive "
-        f"which layer moved them and publish the fractions before moving this line: {st}")
-    assert broken == {"primary", "primarybath"}, st
+    #
+    # WP-19.1 (30 Nov 2026), re-derived after the slab beside the through passage was filled,
+    # as the assertion that stood here asked ("re-derive which layer moved them and publish the
+    # fractions before moving this line"). Same reader, three trees: the worktree of the parent
+    # `32de6a2`, a `git archive` of the first derivation's commit `4f09b7a` (the column above),
+    # and this tree:
+    #
+    #     claim                     parent 32de6a2   first cut   this tree
+    #     landing      / stair           25.1%         90.0%        0.0%
+    #     primary      / drawing         62.3%         41.7%       23.0%
+    #     upperpassage / passage         23.0%        100.0%        0.0%
+    #     primarybath  / butlers          0.0%          0.0%        0.0%
+    #
+    # No claim reaches the bar, which is the parent's count, on smaller overlaps than the
+    # parent's. The layer is the placer again, on the GROUND floor: the slab west of the
+    # passage is filled to what it can hold, so the stair hall is drawn 9.5 x 12 ft at (7, 0),
+    # on the front beside the passage, where the first cut had it in the north-east corner.
+    # The upper floor is laid as the first cut laid it in the north (the landing at
+    # (16.5, 21.4), over the passage's rear end and nowhere near the stair) and its passage is
+    # the 16.5 x 21.4 ft room at (0, 0), beside the ground passage's strip and not over it.
+    # `stacking.py`'s rule and `LANDS_FRACTION` are unchanged. This is a cost of the fill and
+    # it is published here and not netted off against what the fill buys on the ground floor
+    # (the dining room at 16.5 x 24.02 ft). The two claims the first cut kept are asserted
+    # neither kept nor broken by name: the assertion returns to the parent's form, so a claim
+    # reaching the bar again fails here and is read, and all four are reported as
+    # `stack-broken` below.
+    assert STK.LANDS_FRACTION == 0.9, "the ruled bar moved; the tables above are of the 90% bar"
+    assert not kept, (
+        f"a claim now reaches {STK.LANDS_FRACTION:.0%} containment on this placement. That is "
+        f"welcome and is a change of substance -- re-derive which layer did it and publish the "
+        f"fractions beside the three columns above before moving this line: {st}")
     assert broken, (
         f"every claim lands, which no placement in this corpus has managed -- re-derive it "
         f"before believing it, and the `stack-broken` assertion below has nothing to read: {st}")

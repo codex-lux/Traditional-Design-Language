@@ -175,7 +175,19 @@ class TestItReportsAndNeverWrites:
         assert candidates, (
             "no upper room both spans a bay and declares a window, so zeroing one drives "
             "nothing -- the control has lost its specimen and must be re-cut, not skipped")
-        victim = candidates[0]
+        # WP-19.1, round two (30 Nov 2026): the victim is the first candidate that leaves
+        # another judged room agreeing. The slab fill re-placed this house and its upper front is
+        # `upperpassage` (2 bays, 1 declared), `primary` (2 bays, 2, the only room that agrees)
+        # and `primarybath` (1 bay, 0). `candidates[0]` is `primary` there, and zeroing the one
+        # agreeing room leaves the last assertion below nothing to read. On the control the
+        # first candidate was `chamber3` with `primary` agreeing beside it, and this rule picks
+        # `chamber3` there too. The last assertion is unchanged.
+        keeps_an_agreement = [c for c in candidates
+                              if any(x["agrees"] is True and x["room"] != c for x in judged)]
+        assert keeps_an_agreement, (
+            f"every room that could be zeroed is the only room that agrees, so the drive would "
+            f"remove the control it is read against: {judged}")
+        victim = keeps_an_agreement[0]
         silent_before = {x["room"] for x in d["rooms"] if x["bays"] and x["declares"] == 0}
         q = copy.deepcopy(tidewater)
         for lv in q["levels"]:

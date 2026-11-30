@@ -39,9 +39,11 @@ def _placed(path=TIDEWATER):
     # described above stopped doing what it was for. With the porch outside the block and the
     # passage laid front to rear, the stripped reading draws one stack (the drawing room's, on
     # the west face) and refuses the dining room's and the library's fires. The shipped record
-    # draws a stack at each gable: the drawing room's fire on the west face and the library's
-    # on the east. So the shipped record is now the house "that draws one" this file needs,
-    # and `tests/test_hearths_on_flue.py` retires its own strip for the same reason.
+    # draws a stack at each gable: the dining room's fire on the west face and the library's
+    # on the east (the drawing room held the west face before the slab beside the passage was
+    # filled, and an earlier form of this comment said so). The shipped record is the house
+    # "that draws one" this file needs, and `tests/test_hearths_on_flue.py` retires its own
+    # strip for the same reason.
     plan = json.load(open(path, encoding="utf-8"))
     return GEOM.solve(plan, engine="heuristic")
 
@@ -364,11 +366,16 @@ class TestTheStacks(unittest.TestCase):
                          "canonical -- and its `chimney` slot makes BOTH a paired-interior and "
                          "an exterior gable-end stack canonical, so the roof-expression slot "
                          "cannot decide this and the plan slot does")
-        # WP-19.1 (30 Nov 2026): read on the shipped record (see `_placed`). The west stack
-        # serves the drawing room's fire and the east the library's; the dining room's fire is
-        # refused 7.0 ft inboard and takes no stack.
+        # WP-19.1 (30 Nov 2026): read on the shipped record (see `_placed`). The slab beside
+        # the through passage is filled now, so the dining room stands on the W and N walls
+        # and the drawing room and the library are east of the passage. The west stack serves
+        # the dining room's fire and the east the library's. The drawing room's fire is stated
+        # on its W wall, which is the passage's side, 28.5 ft inboard: it is refused and takes
+        # no stack. An earlier comment here had the drawing room on the west stack and the
+        # dining room refused 7.0 ft inboard, which was the placement before the slab fill.
         self.assertEqual([s["wall"] for s in h["stacks"]], ["W", "E"])
-        self.assertEqual([s["serves"] for s in h["stacks"]], [["drawing"], ["library"]])
+        self.assertEqual([s["serves"] for s in h["stacks"]], [["dining"], ["library"]])
+        self.assertEqual([u["room"] for u in h["unplaced"]], ["drawing"])
         W = pl["footprint"]["width_ft"]
         t = pl["footprint"]["wall"]["exterior_in"] / 12.0
         s = 22.0 / 12.0
@@ -687,7 +694,16 @@ class TestTheMoveOutOfRoof(unittest.TestCase):
                          # and `elevation_profiles`, which all follow the depth; `checks` moves in
                          # none. `chimneys` moves in 49: the Tidewater plan and the 48 sweep
                          # styles that place a stack, whose flues follow the re-placed rooms.
-                         "54892eb8b8663f6c45a598a1fd0f62f4274e8e9b09bbe50f8e163761b314da04",
+                         # WP-19.1 (30 Nov 2026), second derivation, on the same harness, which
+                         # again reproduced `2037068f...` on the worktree of `32de6a2`. The slab
+                         # beside the through passage was filled after the first derivation, and
+                         # the Tidewater rooms moved again: the dining room holds the W wall and
+                         # the library the N end of the E wall. Against the first derivation
+                         # (`54892eb8...`) 49 of 180 entries move, all 49 in `chimneys` alone:
+                         # the Tidewater plan and the 48 sweep styles that place a stack. The
+                         # figures against the control in the paragraph above are unchanged:
+                         # 175 of 180, the five plans with no porch byte-identical.
+                         "d1fabd6abee4fb7bfe0d0b5e9876c696e036ea5b65ff30e415c2e733dfee7893",
                          "build/roof.py's own answer changed. Measured on a `git archive HEAD` "
                          "checkout of the pristine tree and again here; if a later package "
                          "means to move it, re-measure against a pristine checkout the same "

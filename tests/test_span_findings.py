@@ -146,7 +146,13 @@ def test_the_record_names_every_over_capacity_span_and_the_count_still_agrees():
 # on the spec Colonial and on good-05, which did not move. The Tidewater record, bad-07, good-04
 # and good-06 are each worse on one figure and are stated rather than netted off. The 20 ft
 # capacity and `bearing_lines`' 0.75 ft tolerance are untouched.
-CORPUS_SPANS = 25
+# WP-19.1, round two (30 Nov 2026): 25 -> 24, and the worst unmoved at 50.0 ft. The slab beside
+# the through passage is filled to what it can hold, which re-places the shipped Tidewater record
+# and no other: re-derived per plan against a `git archive` of `4f09b7a` (round one, which this
+# harness reproduces at 25) and the worktree of `32de6a2` (27). The Tidewater row above reads
+# 3 -> 4 -> 3 across the three trees, its worst 37.24 -> 45.00 -> 45.00; the other fifteen plans
+# are identical to round one. Against the parent the corpus is 27 -> 24.
+CORPUS_SPANS = 24
 CORPUS_WORST_FT = 50.0
 
 
@@ -197,7 +203,13 @@ def test_the_charge_and_the_count_are_summed_from_the_same_list():
     # the runs go [26.26, 27.00, 37.24] -> [27.00, 27.00, 36.02, 45.00]: one run more, and the
     # worst is the 45 ft width of the block where it was the depth. More is the worse direction.
     # The count and the charge still move together off one list.
-    assert sc["over_capacity"] == 4 and sc["charge"] == 135.0
+    # WP-19.1, round two (30 Nov 2026): 4 / 135.0 -> 3 / 126.0, against the parent's 3 / 90.5.
+    # The slab fill re-places the plan again and the runs are [36.02, 45.00, 45.00]: the depth
+    # of the ground floor and the 45 ft width of the block on both levels. One run fewer than
+    # round one, the same count as the parent, and a larger charge than the parent because two
+    # of the three runs are the full width where the parent's worst was 37.24. The count and
+    # the charge still move together off one list.
+    assert sc["over_capacity"] == 3 and sc["charge"] == 126.0
 
 
 # --------------------------------------------------------------- the critic says it
@@ -303,7 +315,9 @@ def test_a_span_is_a_placement_finding_with_a_lever():
     # 3 AT PHASE 17 (29 Oct 2026), from 4: the plan's own count, re-placed by the gridded wing
     # WP-19.1 (30 Nov 2026): 4, from 3, the plan's own `span_capacity.over_capacity` on the
     # placement behind its porch (`test_the_charge_and_the_count_are_summed_from_the_same_list`).
-    assert len(placed) == 4, res["assessment"].keys()
+    # WP-19.1, round two (30 Nov 2026): 3, from 4, the plan's own count on the placement the
+    # slab fill gives it (the same test). The parent read 3 as well.
+    assert len(placed) == 3, res["assessment"].keys()
     assert placed[0].get("lever"), "a placement-class finding with no lever"
     for cls in ("actionable", "architect", "advisory", "critic_suspect"):
         assert not [i for i in res["assessment"][cls] if i.get("kind") == "span-over-capacity"]

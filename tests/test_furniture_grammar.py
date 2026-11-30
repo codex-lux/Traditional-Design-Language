@@ -564,6 +564,13 @@ def test_the_rule_says_what_the_code_does_about_the_wall_pack():
     # plans account for the rest (627 / 132 -> 616 / 141); the five plans with no entry-porch
     # room are identical per plan. The note in furniture/grammar.json must say the new figure
     # with this tree's name; "after Phase 17" beside 616 would name the wrong tree.
+    #
+    # WP-19.1, round two (30 Nov 2026): A reads 620 placed / 144 refused now, and the 616 / 141
+    # above was round one's tree. The slab beside the through passage is filled, which re-places
+    # the shipped Tidewater record alone: its walled rooms read 60 / 10, against 56 / 7 in round
+    # one and 62 / 8 on the parent. The other fifteen plans are identical per plan to round one.
+    # The walled rooms of the eleven re-placed plans therefore read 627 / 132 -> 620 / 144
+    # against the parent, and the porch's 22 / 26 is still gone. The note says 620 / 144.
     assert f"{placed} placed, {refused} refused after WP-19.1" in rule["note"], (
         f"scope A measures {placed} placed / {refused} refused on this tree and the rule's note "
         f"does not say so. Re-derive (it is one solve of the sixteen plans on the deterministic "
