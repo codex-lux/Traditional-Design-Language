@@ -1504,7 +1504,24 @@ def render(plan, path, scale=PX_PER_FT, register="working"):
                      f'height="{r_["depth_ft"]*scale:.1f}">'
                      f'<title>{_esc(why)}</title></rect>')
             nm_ = (ap.get("name") or ap["room"]).upper()
-            if r_["width_ft"] * scale > 8.5 * len(nm_) and r_["depth_ft"] * scale > 16:
+            if ap.get("kind") == "porch" and not (
+                    r_["width_ft"] * scale > 8.5 * len(nm_) and r_["depth_ft"] * scale > 16):
+                # WP-19.1. A PORCH'S NAME IS NEVER DROPPED. A stoop is narrower than its own
+                # name (10.2 ft against "ENTRANCE PORTICO"), and a room with no name on the
+                # sheet is a room the reader cannot find.
+                # beside the platform on a front or rear porch, above it on a flank porch:
+                # clear of the flight in front and of the dimension strings beyond it
+                if ap["wall"] in ("S", "N"):
+                    _anchor = "start"
+                    _cx = X(r_["x_ft"] + r_["width_ft"]) + 8.0
+                    _cy = Y(r_["y_ft"] + r_["depth_ft"] / 2) + 4.0
+                else:
+                    _anchor = "middle"
+                    _cx = X(r_["x_ft"] + r_["width_ft"] / 2)
+                    _cy = Y(r_["y_ft"] + r_["depth_ft"]) - 6.0
+                s.append(f'<text class="nm" data-appendage-name="{_attr(ap["room"])}" '
+                         f'text-anchor="{_anchor}" x="{_cx:.1f}" y="{_cy:.1f}">{_esc(nm_)}</text>')
+            elif r_["width_ft"] * scale > 8.5 * len(nm_) and r_["depth_ft"] * scale > 16:
                 s.append(f'<text class="nm" text-anchor="middle" '
                          f'x="{X(r_["x_ft"] + r_["width_ft"]/2):.1f}" '
                          f'y="{Y(r_["y_ft"] + r_["depth_ft"]/2) + 4:.1f}">{_esc(nm_)}</text>')

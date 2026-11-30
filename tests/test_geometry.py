@@ -218,7 +218,7 @@ class TestUnderBandIsReported:
         # to be a real number above, and a shortfall reappearing is held to the same ceiling.
         if ub["rooms"]:
             worst = max(ub["rooms"], key=lambda r: r["short_by_pct"])
-            # WP-19.1 (30 Nov 2026): the ceiling is RAISED, 25 -> 37, and that is the worse
+            # WP-19.1 (30 Nov 2026): the ceiling is raised, 25 -> 37, and that is the worse
             # direction, said here rather than absorbed. The foyer is anchored on the N front
             # behind the stoop with its short side to the front, and on the placement the search
             # then picks the two-car garage is drawn 128 sf against a band floor of 204 (declared

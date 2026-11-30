@@ -1214,8 +1214,22 @@ def test_the_route_row_convicts_a_room_cut_in_two_by_its_furniture():
 
 def test_the_composed_double_pile_seats_no_outward_opening_against_another_room():
     """The house that stands for the one Lucas read (tests/fixtures/phase19/README.md): a frozen
-    prover placement of the stock Georgian brief's native double pile. Its kitchen's outside
-    door opens onto the mudroom, whose wall ends inside the door's own width."""
+    prover placement of the stock Georgian brief's native double pile. As frozen, its kitchen's
+    outside door opens onto the mudroom, whose wall ends inside the door's own width.
+
+    WP-19.1, on Lucas's ruling of 30 Nov 2026 ("fix four, pin one"). The ROOMS are the frozen
+    ones and are never re-solved. The openings are seated again on them by today's seater, and
+    none may face another room. The frozen openings are read first, so the fixture is shown to
+    hold the defect the rule removes."""
+    import copy
     out = json.load(open(os.path.join(ROOT, "tests", "fixtures", "phase19", "double-pile-prover.json")))
-    test_no_outward_opening_faces_another_room(lambda k, e, strict=False: (out, "", None),
+    with pytest.raises(AssertionError, match="outward openings face another room"):
+        test_no_outward_opening_faces_another_room(lambda k, e, strict=False: (out, "", None),
+                                                   "frozen-double-pile", "cp")
+    again = copy.deepcopy(out)
+    rooms_before = [(r["id"], r.get("geometry")) for lv in again["levels"] for r in lv["rooms"]]
+    OP = modcache.load("openings", os.path.join(ROOT, "build", "openings.py"))
+    OP.place(again)
+    assert rooms_before == [(r["id"], r.get("geometry")) for lv in again["levels"] for r in lv["rooms"]]
+    test_no_outward_opening_faces_another_room(lambda k, e, strict=False: (again, "", None),
                                                "frozen-double-pile", "cp")

@@ -37,12 +37,15 @@ STK = _mod("stacking", f"{ROOT}/build/stacking.py")
 
 
 def _in_the_block(rtype):
-    """Whether a room's area is floor inside the walled block, which is what a brief's target
-    area buys. An outdoor room is not, and since WP-19.1 neither is an entry porch: its own
-    record puts it in front of the door with no walls (`stacking.is_appended_porch`). A porch
-    keeps the size its own record gives it and the rooms behind it are scaled to the brief."""
-    return (C["rooms"].get(rtype, {}).get("function_class") != "outdoor"
-            and not STK.is_appended_porch(rtype, C["rooms"]))
+    """Whether a room's area is counted against the brief's target. An outdoor room is not.
+
+    AN ENTRY PORCH STILL IS, AND THAT IS A STATED NOT-DONE (WP-19.1). The porch stands outside
+    the block now, so its area is not floor the target buys. Taking it out was built and
+    measured: every composed room grew about 3%, and the prover then found no box for the
+    composed double pile's service wing (`size_wings`: 50 boxes tried, none taken, where the
+    parent takes 21 x 22 after 19). So the composer sizes exactly as it did, and the porch's
+    area is held out of the target by nothing yet."""
+    return C["rooms"].get(rtype, {}).get("function_class") != "outdoor"
 PARTIS = {}
 for f in sorted(glob.glob(f"{ROOT}/partis/*.json")):
     p = json.load(open(f)); PARTIS[p["id"]] = p

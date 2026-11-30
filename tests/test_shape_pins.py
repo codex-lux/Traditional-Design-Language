@@ -525,7 +525,7 @@ def test_the_search_draws_fewer_rooms_outside_their_band_than_it_scores_for():
     # ranking failing, and that is still what this guard is for.
     # WP-19.1 (30 Nov 2026): (28, 219) -> (30, 203). The total falls by sixteen because the
     # sixteen entry-porch rooms take no rectangle in the block and are not placed rooms any more.
-    # The count RISES by two, and it is the second cause the message names: something new
+    # The count rises by two, and it is the second cause the message names: something new
     # constrains the pool before the ranking runs. The room behind a porch is anchored on the
     # entrance front, and a through room is laid as a strip, so a class of candidate is no longer
     # generated. WP-11.8's key is untouched. Re-derived per plan against a worktree of the parent

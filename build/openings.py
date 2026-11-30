@@ -489,7 +489,7 @@ def _place_interior(level_rooms, occupied, report, appendages=None, porches=()):
 
 
 def _place_exterior(level_rooms, occupied, W, H, C, report, envs=None, hearths=None,
-                    level_index=0, porches=()):
+                    level_index=0, porches=(), adjoin=None):
     """Exterior doors, and the one rule that fixes the reported symptom.
 
     op-passage-axis. styles/tidewater-georgian.json c03 is HARD — "Centre passage 10-14 ft
@@ -501,7 +501,8 @@ def _place_exterior(level_rooms, occupied, W, H, C, report, envs=None, hearths=N
     its actual rear elevation showed a window where the door should be."""
     idx = {r["id"]: r for r in level_rooms}
     masonry = {}
-    for key, span, what in _masonry_spans(level_rooms, W, H, envs, hearths, level_index):
+    for key, span, what in _masonry_spans(level_rooms, W, H, envs, hearths, level_index,
+                                          adjoin=adjoin):
         masonry.setdefault(key, []).append((span, what))
     for r in level_rooms:
         rect = _rect(r)
@@ -598,6 +599,12 @@ def _place_exterior(level_rooms, occupied, W, H, C, report, envs=None, hearths=N
                               + " and ".join(sorted(took_by)))
                 else:
                     reason = f"no {which} of this room is on the footprint boundary"
+                # A REFUSED DOOR KEEPS NO SEAT FROM AN EARLIER PLACEMENT (WP-19.1). Re-seating a
+                # record that was placed before left the old `wall` and `position_ft` beside
+                # the new refusal, and a reader of positions then drew a door the record says
+                # could not be seated. A refused window already keeps no positions.
+                for _k in ("wall", "position_ft", "hinge", "swing_into"):
+                    d.pop(_k, None)
                 d["unplaced"] = {"reason": reason,
                                  **({"declared_wall": stated[0]} if stated else {}),
                                  "needs": {"free_run_ft": round(need, 2)},
@@ -637,7 +644,7 @@ MASONRY_PIER_FT = MIN_SOLID_FT
 _RECORD_QUANTUM_FT = 0.001
 
 
-def _reserve_masonry(level_rooms, occupied, W, H, envs, hearths, level_index):
+def _reserve_masonry(level_rooms, occupied, W, H, envs, hearths, level_index, adjoin=None):
     """Occupy each drawn chimney breast's run on its own wall, and each stack's run on the
     boundary wall it stands on, BEFORE a window is seated there -- with the pier either side.
 
@@ -646,19 +653,61 @@ def _reserve_masonry(level_rooms, occupied, W, H, envs, hearths, level_index):
     because nothing is drawn there. Returns `{(room, wall): [what was reserved]}` so a window
     refused for want of a run can say what took the wall."""
     took = {}
-    for key, span, what in _masonry_spans(level_rooms, W, H, envs, hearths, level_index):
+    for key, span, what in _masonry_spans(level_rooms, W, H, envs, hearths, level_index,
+                                          adjoin=adjoin):
         occupied.setdefault(key, []).append(span)
         took.setdefault(key, []).append(what)
     return took
 
 
-def _masonry_spans(level_rooms, W, H, envs, hearths, level_index):
+def adjoining_spans(level_rooms, W, H, envs, wall_ft):
+    """`[((room, wall), (lo, hi), what)]`: every run of a room's outside wall that another
+    placed room stands against, with that room's own wall and a pier either side.
+
+    WP-19.1, on Lucas's ruling of 30 Nov 2026 ("fix four, pin one"). A room's boundary wall is
+    the face of its own massing element, and where the next element stands against that face
+    the wall is not outdoors: a window there looks at a room, and a door there opens onto the
+    end of the next element's wall. Lucas's third circle: "You're never going to have a wall
+    that connects directly into the middle of a doorway." Measured before the rule on a prover
+    compose of the stock Georgian brief: 4 of 28 outward openings.
+
+    The run kept clear is the neighbour's own extent along the wall, widened by the exterior
+    wall's thickness (the neighbour's wall body stands outside its clear rectangle) and by
+    `MIN_SOLID_FT`, the corpus's one figure for the solid an opening keeps beside it. An
+    appended porch or terrace has no rectangle in `level_rooms` and reserves nothing: it is
+    open, and the door onto it is the point of it."""
+    out = []
+    rects = [(r, _rect(r)) for r in level_rooms]
+    rects = [(r, rc) for r, rc in rects if rc]
+    pad = float(wall_ft or 0.0) + MIN_SOLID_FT
+    tol = 0.05
+    for r, (x, y, w, h) in rects:
+        bw = _boundary_walls((x, y, w, h), W, H, env=(envs or {}).get(r["id"]))
+        for wall, (lo, hi) in bw.items():
+            line = {"S": y, "N": y + h, "W": x, "E": x + w}[wall]
+            for o, (ox, oy, ow, oh) in rects:
+                if o is r:
+                    continue
+                if wall in ("N", "S"):
+                    near = oy if wall == "N" else oy + oh
+                    a, b = max(lo, ox), min(hi, ox + ow)
+                else:
+                    near = ox if wall == "E" else ox + ow
+                    a, b = max(lo, oy), min(hi, oy + oh)
+                if abs(near - line) > tol or b - a <= tol:
+                    continue
+                out.append(((r["id"], wall), (a - pad, b + pad),
+                            f"{o.get('name') or o['id']}, which stands against this wall"))
+    return out
+
+
+def _masonry_spans(level_rooms, W, H, envs, hearths, level_index, adjoin=None):
     """`[((room, wall), (lo, hi), what)]`: every run a drawn breast or a stack takes on this
     level, with the pier either side -- the spans `_reserve_masonry` occupies before a window is
     seated and `_place_exterior` keeps a door out of (WP-15.8's audit, auditor F: an exterior
     door was seated before the masonry was reserved, and a library door driven onto its E wall
     stood on the stack and inside the drawn breast)."""
-    out = []
+    out = list(adjoin or [])        # WP-19.1: the runs another room stands against
     if not hearths:
         return out
     pad = MASONRY_PIER_FT + _RECORD_QUANTUM_FT
@@ -1217,7 +1266,7 @@ def _seat_a_foot_apart(ws, occupied, glazed, door_spans, took, report):
         report["windows_placed"] += len(placed)
 
 def _place_windows(level_rooms, occupied, W, H, report, envs=None, hearths=None, level_index=0,
-                   doorcase=None, pier=None, centres=None, below=None):
+                   doorcase=None, pier=None, centres=None, below=None, adjoin=None):
     """Windows into the run the doors, the masonry and the entrance doorcase leave, and NEVER
     nearer the next window than the pier rule allows (WP-16.6).
 
@@ -1258,9 +1307,11 @@ def _place_windows(level_rooms, occupied, W, H, report, envs=None, hearths=None,
     # the doors' spans, snapshotted BEFORE the masonry is reserved into the same lists, so a
     # refusal can tell a wall a door took from one the chimney took
     door_spans = {k: list(v) for k, v in occupied.items() if v}
-    took = _reserve_masonry(level_rooms, occupied, W, H, envs, hearths, level_index)
+    took = _reserve_masonry(level_rooms, occupied, W, H, envs, hearths, level_index,
+                            adjoin=adjoin)
     took_spans = {}
-    for key, span, what in _masonry_spans(level_rooms, W, H, envs, hearths, level_index):
+    for key, span, what in _masonry_spans(level_rooms, W, H, envs, hearths, level_index,
+                                          adjoin=adjoin):
         took_spans.setdefault(key, []).append((span, what))
     # what a window meets on an EMPTY face: the doors and the masonry, before any window is seated
     base = {k: list(v) for k, v in occupied.items() if v}
@@ -1827,8 +1878,13 @@ def place(plan, C=None):
         occupied = {}
         _place_interior(rooms, occupied, report,
                         appendages=apx.get(idx) or {}, porches=_porches)
+        # WP-19.1: the runs of each outside wall another room stands against, kept clear of
+        # outward doors and windows alike (`adjoining_spans`)
+        _adj = adjoining_spans(rooms, W, H, envs,
+                               float(((fp.get("wall") or {}).get("exterior_in") or 0.0)) / 12.0)
+        report["adjoining_runs"] = report.get("adjoining_runs", 0) + len(_adj)
         _place_exterior(rooms, occupied, W, H, C, report, envs,
-                        hearths=he, level_index=idx, porches=_porches)
+                        hearths=he, level_index=idx, porches=_porches, adjoin=_adj)
         if centres is None and idx == 0:
             centres, why = window_centres(plan, rooms, W, H, envs)
             # where the entrance front is seated out from, or why it is its own face's centre
@@ -1847,7 +1903,7 @@ def place(plan, C=None):
                                           f"no window on it is aligned to the storey below"})
         _place_windows(rooms, occupied, W, H, report, envs,
                        hearths=he, level_index=idx, doorcase=dc,
-                       pier=pier, centres=centres or {}, below=below)
+                       pier=pier, centres=centres or {}, below=below, adjoin=_adj)
         below_by_level[idx] = opening_axes(rooms, W, H, envs)
         fixture_pass(rooms, C, report, occupied)
         holds.append((rooms, occupied))

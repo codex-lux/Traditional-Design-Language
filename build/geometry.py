@@ -962,6 +962,7 @@ def _through_strip(rooms, x, y, w, h, face, anchor_id, module, tol, rng, out, re
     # tagged Tidewater record the butler's pantry was held on the west face while the dining
     # room it serves was sliced into the east slab, and the pantry lost both its doors. Only
     # where the slab can hold them beside what it already holds.
+    _pulled = False
     if host and want_p and want_r:
         _hid = {r2["id"] for r2 in held}
         _cap = (off if host == "P" else along - off - L) * across
@@ -972,6 +973,7 @@ def _through_strip(rooms, x, y, w, h, face, anchor_id, module, tol, rng, out, re
         if _pull and ah + sum(r["_area"] for r in _pull) <= _cap \
                 and len(free) - len(_pull) >= 1:
             held = held + _pull
+            _pulled = True
             free = [r for r in free if r["id"] not in {r2["id"] for r2 in _pull}]
             ah = sum(r["_area"] for r in held)
     gP, gR = (free, None) if not want_r else ((None, free) if not want_p else (None, None))
@@ -982,6 +984,19 @@ def _through_strip(rooms, x, y, w, h, face, anchor_id, module, tol, rng, out, re
             return False
         if len(free) == 1:
             gP, gR = (free, []) if host == "R" else ([], free)
+        elif _pulled:
+            # THE HOST SLAB IS FILLED TO WHAT IT CAN STILL HOLD, SMALLEST ROOM FIRST. `partition`
+            # grows a group until it CROSSES its share, so with the anchor and its neighbour
+            # already held it sent the largest free room in after them and the slab was a third
+            # over: on the tagged Tidewater record the dining room was drawn 9.5 x 12 ft.
+            _room_left = (aP if host == "P" else aR)
+            _in, _out, _acc = [], [], 0.0
+            for r in sorted(free, key=lambda r: (r["_area"], r["id"])):
+                if _acc + r["_area"] <= _room_left * 1.1 and len(free) - len(_in) > 1:
+                    _in.append(r); _acc += r["_area"]
+                else:
+                    _out.append(r)
+            gP, gR = (_in, _out) if host == "P" else (_out, _in)
         else:
             gP, gR = partition(free, "x" if horiz else "y", rng, frac=aP / max(aP + aR, 1.0))
     gP, gR = list(gP or []), list(gR or [])
