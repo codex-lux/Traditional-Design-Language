@@ -15,6 +15,7 @@ import { elementBounds, wallOf, levelRooms, partitions, windows, doors, bayLines
          divergence, interpunctTitle, relaxationMarks, buildingExtent, ft, levelAppendages, appendageRects,
          massingBlocks, levelBlocks, drawnBreasts, keyObstacles, plateNote } from './derive.js';
 import { fitLabel, fitLine, useFontMetrics } from './label.js';
+import { markBeside } from './divergenceMark.js';
 import { PEN, POCHE, DASH, inked } from './pen.js';
 import { furnitureKeyPlan, keyCount, KEY } from './furnitureKey.js';
 import { engineClaim, statusHead } from './engineClaim.js';
@@ -584,6 +585,8 @@ export function Sheet({ plan, placement, levelIndex = 0, overlays, ghost, select
           // 63% of that area read as a measurement of the declared room.
           const off = divergedIds.has(r.id);
           const lab = roomLabel(r, wall);
+          // beside the dimension where it fits inside the room, else the corner (divergenceMark.js)
+          const besideX = off ? markBeside(lab, r, labelPad(wall)) : null;
           const decl = off && r.declared_width_ft && r.declared_length_ft
             ? ` — the record declares ${ft(r.declared_width_ft)} × ${ft(r.declared_length_ft)}`
             : '';
@@ -614,22 +617,23 @@ export function Sheet({ plan, placement, levelIndex = 0, overlays, ghost, select
                       added to the string shrinks the fit until the dimension drops out
                       of every narrow room, which is what happened to the void
                       disclosure and what the Python renderer's line is frozen against */}
-                  {off && lab.dim && (
-                    <text x={lab.cx + lab.dim.width / 2 + lab.dim.size * 0.45}
+                  {besideX != null && (
+                    <text x={besideX}
                       y={lab.cy - lab.block / 2 + lab.name.height + DIM_GAP + lab.dim.size * 0.6}
                       fontSize={lab.dim.size} fontFamily="var(--serif)"
                       fill="var(--gilt-deep)" dominantBaseline="middle">∗</text>
                   )}
                 </g>
               )}
-              {/* the divergence mark for a room too small to carry its dimension string.
-                  OUTSIDE the label group on purpose: that group may be rotated -90 for a
+              {/* the divergence mark for a room too small to carry its dimension string, or
+                  one whose dimension leaves no room beside it for the mark (an 8 ft porch,
+                  30 Nov 2026 -- divergenceMark.js). OUTSIDE the label group on purpose: that group may be rotated -90 for a
                   slot room, and a mark placed in the room's corner inside it is rotated
                   about the label's centre and lands outside the room. e2e/walk.mjs caught
                   it twice — first under the name on a 9 x 5 cellar stair, then in the
                   corner of a 4 x 25 butler's pantry — because it measures where the glyph
                   actually is rather than where it was meant to be. */}
-              {off && !(lab && lab.dim) && (
+              {off && besideX == null && (
                 <text x={r.x + r.w - labelPad(wall)} y={-r.y - r.h + labelPad(wall)}
                   fontSize={Math.min(0.75, r.w * 0.3, r.h * 0.3)}
                   fontFamily="var(--serif)" fill="var(--gilt-deep)"

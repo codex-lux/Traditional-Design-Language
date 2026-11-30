@@ -1,0 +1,136 @@
+{
+  "ruled": "Lucas, 30 Nov 2026. Asked whether CI should stay red on the Phase 13 coherence gate until the placer holds the type's facts (the 15 Sep ruling: no xfail, no known-failures list), or pin today's failing rows so CI is green and only a NEW failing row turns it red, he chose to pin. This REVERSES the 15 Sep ruling for these rows.",
+  "how": "tests/conftest.py reads this list. A pinned row that fails is reported as XFAIL with its reason, never as a pass; a pinned row that passes is named in the summary so it can be removed. Any test NOT listed fails the build as before. Search-engine rows are pinned exactly as they fail today, because the search is deterministic; prover rows are pinned for the seven type facts the placer is known not to hold, because CP-SAT under a wall clock passes and fails the same row on different runs.",
+  "rows": [
+    {
+      "id": "tests/test_sheet_coherence.py::test_declared_stacks_land_by_containment[careful-heuristic]",
+      "kind": "gate-search",
+      "why": "the placer does not hold the record's declared stacks (the landing over the stair, the upper passage). The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_hearth_breast_stands_on_a_wall_a_stack_stands_on[careful-heuristic]",
+      "kind": "gate-search",
+      "why": "a stated fire is drawn on a wall no flue stands on. The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_declared_door_is_drawable[careful-heuristic]",
+      "kind": "gate-search",
+      "why": "the placer leaves declared doors with no shared wall to stand in. The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_upper_bearing_line_stands_on_a_ground_bearing_line[careful-heuristic]",
+      "kind": "gate-search",
+      "why": "the upper floor's bearing walls are not carried by the ground floor's. The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_elevations_openings_are_the_plans_placed_openings[careful-heuristic]",
+      "kind": "gate-search",
+      "why": "the elevation draws the main block's face and not the dependency's openings (oq/the-elevation-draws-the-main-blocks-face-and-not-the-buildings). The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_declared_stacks_land_by_containment[candidate-heuristic]",
+      "kind": "gate-search",
+      "why": "the placer does not hold the record's declared stacks (the landing over the stair, the upper passage). The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_declared_door_is_drawable[candidate-heuristic]",
+      "kind": "gate-search",
+      "why": "the placer leaves declared doors with no shared wall to stand in. The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_upper_bearing_line_stands_on_a_ground_bearing_line[candidate-heuristic]",
+      "kind": "gate-search",
+      "why": "the upper floor's bearing walls are not carried by the ground floor's. The search is deterministic: this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_declared_stacks_land_by_containment[careful-cp]",
+      "kind": "gate-prover",
+      "why": "the placer does not hold the record's declared stacks (the landing over the stair, the upper passage). On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_declared_door_is_drawable[careful-cp]",
+      "kind": "gate-prover",
+      "why": "the placer leaves declared doors with no shared wall to stand in. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_upper_bearing_line_stands_on_a_ground_bearing_line[careful-cp]",
+      "kind": "gate-prover",
+      "why": "the upper floor's bearing walls are not carried by the ground floor's. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_level_tiles_its_block[careful-cp]",
+      "kind": "gate-prover",
+      "why": "the placement leaves floor inside a massing element that is no room. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_room_edge_carries_a_wall_or_an_opening[careful-cp]",
+      "kind": "gate-prover",
+      "why": "a room edge is drawn as neither wall nor opening where the tiling is incomplete. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_hearth_breast_stands_on_a_wall_a_stack_stands_on[careful-cp]",
+      "kind": "gate-prover",
+      "why": "a stated fire is drawn on a wall no flue stands on. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_elevations_openings_are_the_plans_placed_openings[careful-cp]",
+      "kind": "gate-prover",
+      "why": "the elevation draws the main block's face and not the dependency's openings (oq/the-elevation-draws-the-main-blocks-face-and-not-the-buildings). On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_declared_stacks_land_by_containment[candidate-cp]",
+      "kind": "gate-prover",
+      "why": "the placer does not hold the record's declared stacks (the landing over the stair, the upper passage). On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_declared_door_is_drawable[candidate-cp]",
+      "kind": "gate-prover",
+      "why": "the placer leaves declared doors with no shared wall to stand in. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_upper_bearing_line_stands_on_a_ground_bearing_line[candidate-cp]",
+      "kind": "gate-prover",
+      "why": "the upper floor's bearing walls are not carried by the ground floor's. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_level_tiles_its_block[candidate-cp]",
+      "kind": "gate-prover",
+      "why": "the placement leaves floor inside a massing element that is no room. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_room_edge_carries_a_wall_or_an_opening[candidate-cp]",
+      "kind": "gate-prover",
+      "why": "a room edge is drawn as neither wall nor opening where the tiling is incomplete. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_every_hearth_breast_stands_on_a_wall_a_stack_stands_on[candidate-cp]",
+      "kind": "gate-prover",
+      "why": "a stated fire is drawn on a wall no flue stands on. On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_elevations_openings_are_the_plans_placed_openings[candidate-cp]",
+      "kind": "gate-prover",
+      "why": "the elevation draws the main block's face and not the dependency's openings (oq/the-elevation-draws-the-main-blocks-face-and-not-the-buildings). On the prover under a wall clock the row passes on some runs and fails on others."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_sheet_is_drawn_at_all[candidate-cp]",
+      "kind": "gate-prover",
+      "why": "the composer's candidate is not always placed on the prover inside the 40 s batch budget (the garage report: the +2 ft step is infeasible and slow to prove)."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_no_window_is_pressed_against_a_stack[candidate-cp]",
+      "kind": "gate-prover",
+      "why": "recorded red on the prover in WP-16.4 and WP-16.6 when the candidate is placed; a prover-band row."
+    },
+    {
+      "id": "tests/test_solver.py::test_check_plans_solve_with_stated_downgrades",
+      "kind": "prover-band",
+      "why": "the half bound on downgraded pins, not loosened by ruling; the prover's downgrade count under a wall clock varies (red on 3 of the last 4 CI runs)."
+    },
+    {
+      "id": "tests/test_axis.py::TestTheCriticReadsIt::test_the_shipped_passage_is_on_centre_after_wp_11_2",
+      "kind": "prover-band",
+      "why": "asks the prover for the Tidewater placement; failed once and passed once run alone on one tree (oq/the-prover-draws-a-centre-passage-that-does-not-go-through)."
+    }
+  ]
+}

@@ -86,8 +86,46 @@ named dimension. Eight were found this way in WP-4.6; that is OQ 48. Useful whil
 `python3 build/geometry.py <plan> --engine cp` places a plan by constraint rather than by search
 (`build/geometry_cp.py`; `engine="auto"` is already the default everywhere).
 
-## Where the work stands (28 Nov 2026)
+## Where the work stands (30 Nov 2026)
 
+**CI'S KNOWN REDS ARE PINNED BY NAME, AND TWO STANDING RULINGS WERE REVERSED TO DO IT (30 Nov
+2026).** Lucas asked why so many CI checks fail and then: *"proceed with what would make CI green
+and ask me any questions directly as needed"*. Three questions were put to him as one act and
+answered as another, all three as recommended. Read `tests/fixtures/known_red.json` and
+`workbench/app/e2e/knownUnjudged.mjs` before adding a row to either.
+- **The three rulings.**
+  - **The coherence gate's failing rows are a known-red list.** This REVERSES the 15 Sep ruling
+    ("no ratchet on the prover's figures"). `tests/fixtures/known_red.json` names 26 ids: 8 search
+    rows (deterministic, red every run), 16 prover rows (red on some runs) and two prover-band
+    rows (`test_solver`'s half bound, `test_axis`'s proved spine).
+  - **Both non-composable partis are pinned** in `check_partis.KNOWN_RED`, keyed by parti, kind and
+    fault: the side hall's `even-bay-front` and the cape's unjudged `chimney-omitted`.
+  - **The walk's five could-not-evaluate checks are pinned by name.** This REVERSES the 16 Oct
+    ruling ("leave it red") for those five only. A sixth unjudged check still exits 3.
+- **A pin is never a pass.** `tests/conftest.py`'s hook reports a pinned failure as XFAIL with its
+  reason, prints the pinned rows that failed, and names a pinned row that PASSED so its entry can be
+  removed. A failure not on the list still fails the run. `check_partis.py` prints its pins under
+  KNOWN RED and warns on a pin that no longer occurs. The walk prints the pinned five.
+  `tests/test_known_red.py` drives the hook in a child pytest; three mutations of it, all red.
+- **Three reds were not pins and were fixed:**
+  - `tests/svg_census.py` had no registry row for the shell's own mark (`Chrome.jsx`), red on `main`
+    since `5f5a2a7`. Registered out of scope.
+  - `test_compose_budget.py` banned the literal `time_limit_s=_GEO.BUDGET_COMPOSE_S`, which the
+    ruled 19 Nov repair uses. Re-cut onto the property: the first placement is asked under its
+    share, and only the repair is placed at the whole budget, handed what is left of the set.
+  - The walk's four engine-caption checks read the API's own evaluate, a different solve from the
+    one the page drew. They read the page's own response now (`pageEvaluate`).
+- **Two walk checks were wrong about the sheet, and one was the sheet's defect.**
+  - The bench drew the `∗` beside the fitted dimension whether or not it fitted, and on an 8 ft
+    porch it stood past the wall. `sheet/divergenceMark.js` decides: beside where it fits, else
+    the room's corner. Two mutations, both red.
+  - *The sheet states the doors it could not draw* asserted the line unconditionally, so it failed
+    every draw with no undrawable door. It is held to the served placement now: the line is there
+    exactly when a level-0 door carries `unplaced`.
+- **NOT done:** the pinned defects themselves. Every pinned row is a real gap. The list may only
+  shrink; a pinned row reported as passed should leave it.
+
+**THE WALK'S NEWCOMER-WORD CHECK FAILED BECAUSE THE PALETTE TOOK THE KEYBOARD FROM A TIMER, AND THE
 **THE WALK'S NEWCOMER-WORD CHECK FAILED BECAUSE THE PALETTE TOOK THE KEYBOARD FROM A TIMER, AND THE
 RANKING WAS NEVER WRONG (28 Nov 2026).** Lucas asked why *a newcomer word finds the fault corpus*
 fails on `main`. Read `workbench/app/src/palette.test.mjs` before touching the palette's focus or

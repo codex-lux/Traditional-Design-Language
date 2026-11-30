@@ -21,6 +21,77 @@ for p in (BUILD, MCP):
         sys.path.insert(0, p)
 
 
+# ---------------------------------------------------------------------------------- KNOWN RED
+# Ruled by Lucas, 30 Nov 2026: today's failing rows of the Phase 13 coherence gate and the
+# prover-band rows are PINNED in tests/fixtures/known_red.json, so CI is green and only a test NOT
+# listed fails the build. A pinned failure is reported as XFAIL with its reason -- never as a pass,
+# because unjudged is not passed and a known failure is not a fixed one -- and a pinned row that
+# PASSES is named in the summary so its entry can be removed. `TDL_KNOWN_RED_FILE` points the hook
+# at another list, which is how tests/test_known_red.py drives it without touching this one.
+_KNOWN_RED_PATH = os.environ.get("TDL_KNOWN_RED_FILE") or os.path.join(ROOT, "tests", "fixtures",
+                                                                        "known_red.json")
+
+
+def load_known_red(path=None):
+    """`{nodeid: why}` from the list. Nodeids are written from the repository root
+    (`tests/test_x.py::name[param]`)."""
+    with open(path or _KNOWN_RED_PATH, encoding="utf-8") as fh:
+        return {r["id"]: r["why"] for r in json.load(fh)["rows"]}
+
+
+def _rooted(nodeid, rootdir):
+    """The nodeid as the list writes it, whatever directory pytest was rooted at."""
+    if nodeid.startswith("tests/"):
+        return nodeid
+    rel = os.path.relpath(str(rootdir), ROOT).replace(os.sep, "/")
+    return nodeid if rel in (".", "") else f"{rel}/{nodeid}"
+
+
+def known_red_verdict(known, nodeid, when, outcome):
+    """What the hook does with one phase's report: 'xfail' (a pinned row failed), 'passed-known'
+    (a pinned row's test body passed), or None (not pinned, or a phase that does not decide)."""
+    if nodeid not in known:
+        return None
+    if outcome == "failed" and when in ("setup", "call"):
+        return "xfail"
+    if outcome == "passed" and when == "call":
+        return "passed-known"
+    return None
+
+
+_KNOWN_RED = None
+_KNOWN_RED_SEEN = {"xfail": [], "passed-known": []}
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    global _KNOWN_RED
+    outcome = yield
+    rep = outcome.get_result()
+    if _KNOWN_RED is None:
+        _KNOWN_RED = load_known_red()
+    nid = _rooted(item.nodeid, item.config.rootpath)
+    v = known_red_verdict(_KNOWN_RED, nid, rep.when, rep.outcome)
+    if v == "xfail":
+        rep.outcome = "skipped"
+        rep.wasxfail = f"KNOWN RED (tests/fixtures/known_red.json): {_KNOWN_RED[nid]}"
+        _KNOWN_RED_SEEN["xfail"].append(nid)
+    elif v == "passed-known":
+        _KNOWN_RED_SEEN["passed-known"].append(nid)
+
+
+def pytest_terminal_summary(terminalreporter):
+    failed, passed = _KNOWN_RED_SEEN["xfail"], _KNOWN_RED_SEEN["passed-known"]
+    if failed:
+        terminalreporter.section(f"KNOWN RED: {len(failed)} pinned row(s) failed, reported as XFAIL")
+        for n in failed:
+            terminalreporter.write_line(f"  {n}")
+    if passed:
+        terminalreporter.section(f"KNOWN RED THAT PASSED: {len(passed)} -- remove from tests/fixtures/known_red.json")
+        for n in passed:
+            terminalreporter.write_line(f"  {n}")
+
+
 @pytest.fixture(scope="session")
 def plan_check_module():
     import plan_check

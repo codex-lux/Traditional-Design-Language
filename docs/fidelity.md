@@ -109,6 +109,7 @@ join the app without either a census row or a stated reason it is not an archite
 | period-bar | out-of-scope | `workbench/app/src/dossier/PeriodBar.jsx` | a style's period as a bar of dates: a chart, not a building |
 | conventions-plate | out-of-scope | `workbench/app/src/export/ConventionsPlate.jsx` | an illustration of the dimensioning convention, clear against structural, drawn to no record |
 | front-door | out-of-scope | `workbench/app/src/surfaces/Overview.jsx` | the library cards' glyphs; the hero is the plan sheet render_plan produces, held at its producer |
+| shell-mark | out-of-scope | `workbench/app/src/Chrome.jsx` | the shell's own mark, a small pedimented glyph at 30 x 30 drawn to no record |
 <!-- census:registry:end -->
 
 ## The checks

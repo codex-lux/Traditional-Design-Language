@@ -63,9 +63,53 @@ def test_the_set_loop_and_the_named_diagram_read_the_one_share():
     assert src.count("candidate_share(") >= 2, "the set loop and the named diagram read the share"
     assert "remaining / (n_out" not in src, "a second spelling of the share in compose()"
     assert "1.5 * _GEO.BUDGET_COMPOSE_S" not in src, "the cap is spelled in candidate_share alone"
-    assert "time_limit_s=_GEO.BUDGET_COMPOSE_S" not in src, (
-        "a first placement asked under the whole compose budget whatever its share (R12)")
     assert "reserve_round=" in src, "the loop is asked to refuse a round it cannot fit"
+
+
+def _revise_calls(src):
+    """Every `RV.revise(...)` call in compose(), as (first positional argument, time_limit_s)."""
+    import ast
+    import textwrap
+    out = []
+    for node in ast.walk(ast.parse(textwrap.dedent(src))):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "revise" and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "RV"):
+            limit = next((k.value for k in node.keywords if k.arg == "time_limit_s"), None)
+            out.append((ast.unparse(node.args[0]) if node.args else None,
+                        ast.unparse(limit) if limit is not None else None))
+    return out
+
+
+def test_the_first_placement_is_asked_under_its_share_and_not_the_whole_budget():
+    # R12, ruled 30 Oct 2026: "each first placement bounded by its share". This test once banned the
+    # LITERAL `time_limit_s=_GEO.BUDGET_COMPOSE_S` anywhere in compose(), and the repair ruled on
+    # 19 Nov 2026 ("placed once at the compose budget") is written exactly that way, so the guard
+    # was red from fdfb0ff on while the property held. Re-cut 30 Nov 2026 to the property: the
+    # FIRST placement -- the revise of the record as composed -- reads `limit_s`, and `limit_s`
+    # is the share's (`placement_time_limit_s(share, ...)`). The repair's budget is guarded by its
+    # own refusal below.
+    src = inspect.getsource(CO.compose)
+    calls = _revise_calls(src)
+    first = [lim for arg, lim in calls if arg == 'c["plan"]' or arg == "c['plan']"]
+    assert first, f"no revise of the record as composed in compose(): {calls}"
+    assert first == ["limit_s"], (
+        "a first placement asked under something other than its share (R12): %s" % first)
+    assert "limit_s = placement_time_limit_s(share," in src, "the first placement's limit is the share's"
+    whole = [arg for arg, lim in calls if lim == "_GEO.BUDGET_COMPOSE_S"]
+    assert whole == ["repaired"], (
+        "only the ruled repair may be placed at the whole compose budget: %s" % whole)
+
+
+def test_the_repair_at_the_whole_budget_is_handed_what_is_left_of_the_set():
+    # The one placement at the whole compose budget is the repair, and it is not begun where what is
+    # left of the set's budget cannot hold one placement (the decision itself is driven in
+    # tests/test_refusal_repair.py::...::test_a_repair_the_set_cannot_hold_is_refused_and_said).
+    # This holds the JOIN: compose() hands the decision the set's remaining seconds, not None.
+    src = inspect.getsource(CO.compose)
+    call = src.split("repair = repair_decision(", 1)[1][:400]
+    assert "deadline - time.perf_counter()" in call, (
+        "the repair decision is not handed what is left of the set's budget")
 
 
 def test_the_derived_budget_for_four_candidates_is_560_and_600_binds_from_five():
