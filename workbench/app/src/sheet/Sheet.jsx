@@ -788,7 +788,8 @@ export function Sheet({ plan, placement, levelIndex = 0, overlays, ghost, select
             <rect x={ap.rect.x_ft} y={-ap.rect.y_ft - ap.rect.depth_ft}
               width={ap.rect.width_ft} height={ap.rect.depth_ft}
               style={PEN.fine} vectorEffect="non-scaling-stroke">
-              <title>{`at grade, unroofed, appended to ${(ap.serves || []).join(', ')} on its ${ap.wall} face`}</title>
+              <title>{ap.drawn_as
+                || `at grade, unroofed, appended to ${(ap.serves || []).join(', ')} on its ${ap.wall} face`}</title>
             </rect>
             {/* the name in the room voice, sized in model feet like every other room label
                 on this plate, and drawn only where it fits across the appendage. There is no

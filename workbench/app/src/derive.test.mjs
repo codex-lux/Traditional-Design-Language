@@ -72,6 +72,31 @@ test('a door to an at-grade appendage is drawn once the appendage is passed in',
   assert.equal(d.swingRight, true, 'the swing reads the appendage rectangle, so it opens out');
 });
 
+/* WP-19.1 — a door onto an appended entry porch is an OUTSIDE door of the house. The record
+   says so on the house's side with `outward`, and `to` still names the porch. Hand-built for
+   the reason the test above gives; `tests/test_porch_outside.py::
+   test_the_sheet_draws_the_porch_door_as_an_outside_door` holds the Python half. */
+test('a door onto an appended porch is drawn as an exterior door and not as an interior one', () => {
+  const rects = [{
+    id: 'passage', type: 'centre-passage', name: 'Passage', x: 16, y: 0, w: 12, h: 36,
+    windows: [], exterior_walls: ['S', 'N'],
+    doors: [{ to: 'porch', width_ft: 3.5, wall: 'S', position_ft: 22, outward: true, hinge: 'low' }],
+  }];
+  const porch = [{ id: 'porch', x: 17, y: -4, w: 10, h: 4 }];
+  const out = doors(rects, 45, 36, 0.6, porch);
+  assert.equal(out.interior.length, 0, 'it is not an interior door between two rooms');
+  assert.equal(out.undrawable.length, 0);
+  assert.equal(out.exterior.length, 1);
+  assert.equal(out.exterior[0].wall, 'S');
+  assert.equal(out.exterior[0].room, 'passage');
+
+  // the same record without the word is the terrace's case, drawn as before
+  const plain = doors([{ ...rects[0], doors: [{ ...rects[0].doors[0], outward: undefined }] }],
+    45, 36, 0.6, porch);
+  assert.equal(plain.exterior.length, 0);
+  assert.equal(plain.interior.length, 1);
+});
+
 for (const fx of fixtures) {
   const W = fx.footprint.width_ft, H = fx.footprint.depth_ft;
 

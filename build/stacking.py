@@ -104,8 +104,23 @@ PLACED_LEVEL_INDICES = (0, 1)
 OUTDOOR_FUNCTION_CLASSES = {"outdoor"}
 
 
+def is_appended_porch(rtype, catalogue):
+    """A THRESHOLD room whose own record puts it outside the block with a roof and no walls
+    (WP-19.1). Today: `entry-porch`, alone. The record states all three facts in its `void`
+    block and this reads nothing else: not the room's name, and not the style's kit.
+
+    It takes no rectangle in the footprint, so the placer never sees it. `build/appendages.py`
+    hangs it on the face of the room it doors into, and that room takes the front wall."""
+    r = (catalogue or {}).get(rtype) or {}
+    v = r.get("void")
+    return (r.get("function_class") == "threshold" and isinstance(v, dict)
+            and v.get("within_footprint") is False and bool(v.get("open_sided")))
+
+
 def takes_a_rectangle(rtype, catalogue):
     r = (catalogue or {}).get(rtype) or {}
+    if is_appended_porch(rtype, catalogue):
+        return False                                  # WP-19.1: in front of the door, no walls
     if r.get("function_class") not in OUTDOOR_FUNCTION_CLASSES:
         return True                                   # every indoor room
     return bool((r.get("void") or {}).get("within_footprint"))   # OQ 55's reserved voids

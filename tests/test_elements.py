@@ -430,7 +430,14 @@ def test_export_ifc_writes_one_slab_per_element_per_storey():
 # grid (27 x 23 ft where the two-quantum allowance made it 27 x 26.68; the hyphen 16 ft for 18). Measured
 # per plan against the parent commit `6fcc665` on the search engine: 15 of the 16 shipped placements are
 # byte-identical and the sixteenth is `plans/tidewater-georgian-careful.json`, the one tagged record.
-CORPUS_PLACEMENT_SHA = "d35a1ff2d00dfce5"   # was 0e454336df58c1fa
+# WP-19.1 (30 Nov 2026): d35a1ff2d00dfce5 -> 1aac081038508e91. An entry porch takes no rectangle
+# in the block now. It is appended outside, and the room behind it is anchored on the entrance
+# front, so every plan with an entry-porch room is re-placed. Re-derived per plan with this test's
+# own arithmetic against a worktree of the parent commit `32de6a2`, which reproduced both old pins
+# first: eleven of sixteen placements differ and they are exactly the eleven plans that carry an
+# entry-porch room. The five with none (bad-03, bad-06, good-03, good-05, good-07) are
+# byte-identical on both digests.
+CORPUS_PLACEMENT_SHA = "1aac081038508e91"   # was d35a1ff2d00dfce5
 # WP-11.10 MOVED THIS ONE ON PURPOSE, and it is the only thing that package moves here.
 # `f7c7430ec31dae3c` -> `770a886c7387f3ab`: the terrace at grade is placed, so the door the
 # record has always declared from a room to its terrace is seated instead of refused, on the
@@ -500,7 +507,11 @@ CORPUS_PLACEMENT_SHA = "d35a1ff2d00dfce5"   # was 0e454336df58c1fa
 # [33.0, 40.5]). No door, fixture or furniture layout moved, and no other room's windows.
 # Re-derived at Phase 17 with CORPUS_PLACEMENT_SHA above, by the same per-plan harness, which reproduces
 # both of the parent's values to the character: only the Tidewater record's openings moved.
-CORPUS_OPENINGS_SHA = "6b571e57c2614d61"   # was ee74fd3885e61464
+# WP-19.1 (30 Nov 2026): 6b571e57c2614d61 -> 853525523f4cbcaf, with the placement digest above
+# and for the same eleven plans. An opening is placed against a wall of the room it is in, so the
+# re-placed houses move on both; the front door also carries `outward` and the porch's own door
+# `open_side`. The five plans with no entry-porch room are byte-identical on this digest too.
+CORPUS_OPENINGS_SHA = "853525523f4cbcaf"   # was 6b571e57c2614d61
 
 
 def test_teaching_six_layers_about_elements_moved_no_shipped_placement():

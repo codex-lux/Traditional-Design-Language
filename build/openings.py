@@ -117,7 +117,8 @@ def required_wall_ft(width_ft):
 PLACEMENT_PLAN_KEYS = ("footprint", "geometry_report", "stair", "opening_report",
                        "threshold", "hearths", "appendages")
 PLACEMENT_ROOM_KEYS = ("geometry", "fixture_layout", "furniture_layout")
-PLACEMENT_DOOR_KEYS = ("wall", "position_ft", "positions_ft", "hinge", "swing_into", "unplaced")
+PLACEMENT_DOOR_KEYS = ("wall", "position_ft", "positions_ft", "hinge", "swing_into", "unplaced",
+                       "outward", "open_side")
 PLACEMENT_WINDOW_KEYS = ("position_ft", "positions_ft", "unplaced")
 
 
@@ -371,7 +372,7 @@ def _door_pairs(level_rooms):
     return out
 
 
-def _place_interior(level_rooms, occupied, report, appendages=None):
+def _place_interior(level_rooms, occupied, report, appendages=None, porches=()):
     """Every door between two rooms on one level.
 
     WP-11.10. `appendages` is `{room_id: (x, y, w, h)}` for the at-grade appendages
@@ -465,6 +466,19 @@ def _place_interior(level_rooms, occupied, report, appendages=None):
         da["swing_into"] = b["id"]
         da["hinge"] = "low"
         da.pop("unplaced", None)
+        # WP-19.1. A DOOR ONTO AN APPENDED PORCH IS AN OUTSIDE DOOR OF THE HOUSE, and the
+        # record says so on the house's side of it. `to` still names the porch, which is what
+        # the author wrote; `outward` is placement output and is what every reader of "an
+        # exterior door" tests beside `to == "exterior"`. The leaf swings into the house.
+        for _hd, _house, _porch in ((da, a, b), (db, b, a)):
+            if _hd is not None:
+                _hd.pop("outward", None)
+            if _porch["id"] in porches and _hd is not None:
+                _hd["outward"] = True
+        if b["id"] in porches:
+            da["swing_into"] = a["id"]
+        elif a["id"] in porches:
+            da["swing_into"] = b["id"]
         if db:
             db["wall"] = _OPPOSITE[wall_a]
             db["position_ft"] = round(pos, 3)
@@ -475,7 +489,7 @@ def _place_interior(level_rooms, occupied, report, appendages=None):
 
 
 def _place_exterior(level_rooms, occupied, W, H, C, report, envs=None, hearths=None,
-                    level_index=0):
+                    level_index=0, porches=()):
     """Exterior doors, and the one rule that fixes the reported symptom.
 
     op-passage-axis. styles/tidewater-georgian.json c03 is HARD — "Centre passage 10-14 ft
@@ -493,6 +507,14 @@ def _place_exterior(level_rooms, occupied, W, H, C, report, envs=None, hearths=N
         rect = _rect(r)
         ext_doors = [d for d in (r.get("doors") or []) if d["to"] == "exterior"]
         if not ext_doors:
+            continue
+        if not rect and r["id"] in porches:
+            # WP-19.1. A porch has no wall to hang a door in: its way out is its own open
+            # side. Said on the record, seated nowhere, and not counted as a door that could
+            # not be drawn.
+            for d in ext_doors:
+                d.pop("unplaced", None)
+                d["open_side"] = True
             continue
         if not rect:
             for d in ext_doors:
@@ -533,7 +555,11 @@ def _place_exterior(level_rooms, occupied, W, H, C, report, envs=None, hearths=N
             axis_pref = [w for w in pairs if w not in served] or pairs
         order = axis_pref + [w for w in declared if w not in axis_pref]
 
-        used = set()
+        # WP-19.1. A wall that already carries the door onto an appended porch is the front
+        # door's wall. A second outside door of the same room is not seated beside it: on a
+        # passage that does not reach the rear that drew two front doors and two stoops.
+        used = {d2["wall"] for d2 in (r.get("doors") or [])
+                if d2.get("outward") and d2.get("wall") and not d2.get("unplaced")}
         for d in ext_doors:
             width = d.get("width_ft") or 3.5
             seat = None
@@ -696,7 +722,8 @@ def _entrance_door(plan, level_rooms, W, H, envs):
                 or face not in _boundary_walls(rect, W, H):
             continue
         for d in (r.get("doors") or []):
-            if d.get("to") == "exterior" and d.get("wall") == face and d.get("position_ft") is not None:
+            if (d.get("to") == "exterior" or d.get("outward")) and d.get("wall") == face \
+                    and d.get("position_ft") is not None:
                 cands.append((r, d))
     i = DC.entrance_index([(d.get("width_ft") or 3.5, d["position_ft"]) for _r, d in cands])
     if i is None:
@@ -911,7 +938,8 @@ def opening_axes(level_rooms, W, H, envs):
                 for p in (win.get("positions_ft") or []):
                     out.setdefault(line, []).append((float(p), "window", r["id"]))
         for d in (r.get("doors") or []):
-            if d.get("to") == "exterior" and d.get("wall") in ("N", "E", "S", "W") \
+            if (d.get("to") == "exterior" or d.get("outward")) \
+                    and d.get("wall") in ("N", "E", "S", "W") \
                     and d.get("position_ft") is not None:
                 line, _ = face_line(env, d["wall"], W, H)
                 out.setdefault(line, []).append((float(d["position_ft"]), "door", r["id"]))
@@ -1756,8 +1784,17 @@ def place(plan, C=None):
     # reason -- it reads placed doors. Nothing here touches a room's `geometry`, so every
     # placement in this corpus is byte-identical across the package; what moves is the
     # openings on the five plans that declare a terrace, which is the deliverable.
+    # WP-19.1: the entry porch is placed here too. It needs the plan's stated entrance walls
+    # (which face a wrapped porch hangs on) and the kit's own stoop size, both passed in
+    # because the pass is a leaf.
+    _ef = (plan.get("context") or {}).get("entrance_faces")
     apx = _appd().appendage_pass(plan, C["rooms"], report,
-                                 _elem().bounds_index, _elem().boundary_walls)
+                                 _elem().bounds_index, _elem().boundary_walls,
+                                 entrance=tuple(w for w in (_ef or "") if w in "NESW")
+                                 if isinstance(_ef, str) else (),
+                                 kit_porch=_thresh().kit_porch(plan))
+    _porches = {a["room"] for a in ((plan.get("appendages") or {}).get("placed") or [])
+                if a.get("kind") == "porch"}
     # `envelopes` IS THE ELEMENT MAP, AND THE MERGE KEEPS MAIN'S SPELLING OF IT. Both Phase 11s
     # threaded each room's own element down to these two passes -- this branch as a
     # `bounds_index` of `(x, y, W, H)` per level, main as `envelopes(plan)` of `(x0, y0, x1, y1)`
@@ -1789,9 +1826,9 @@ def place(plan, C=None):
         rooms = [r for r in lv["rooms"]]
         occupied = {}
         _place_interior(rooms, occupied, report,
-                        appendages=apx.get(idx) or {})
+                        appendages=apx.get(idx) or {}, porches=_porches)
         _place_exterior(rooms, occupied, W, H, C, report, envs,
-                        hearths=he, level_index=idx)
+                        hearths=he, level_index=idx, porches=_porches)
         if centres is None and idx == 0:
             centres, why = window_centres(plan, rooms, W, H, envs)
             # where the entrance front is seated out from, or why it is its own face's centre

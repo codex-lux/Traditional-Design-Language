@@ -221,15 +221,27 @@ class TestOpeningsReadsTheRoomsOwnElement:
         deps = dep_rooms(placed)
         envs = OP.envelopes(placed)
         W, H = placed["footprint"]["width_ft"], placed["footprint"]["depth_ft"]
+        judged = 0
         for lv in placed["levels"]:
             for r in lv["rooms"]:
                 if r["id"] not in deps:
                     continue
                 reach = set(OP._boundary_walls(OP._rect(r), W, H, env=envs[r["id"]]))
                 for w in r.get("windows") or []:
-                    if w.get("unplaced"):
-                        assert w["wall"] not in reach, (r["id"], w["wall"], reach,
-                                                         "a window refused on a face its room reaches")
+                    # WP-19.1 (30 Nov 2026): the fixture is re-placed behind its porch and the
+                    # wing is laid out again. Its rooms reach every face they declare a window
+                    # on, so no window is refused for its face now, and the one refusal left is
+                    # the breakfast room's second E unit, refused by the pier floor (WP-16.6)
+                    # on a face the room does reach. That is a true refusal of another kind, so
+                    # the assertion is scoped to the refusal this test is about and is held in
+                    # both directions over every dependency window: a window is refused for
+                    # its face exactly where its room does not reach that face.
+                    for_its_face = "no such boundary wall" in ((w.get("unplaced") or {}).get("reason") or "")
+                    judged += 1
+                    assert for_its_face == (w["wall"] not in reach), (
+                        r["id"], w["wall"], reach, w.get("unplaced"),
+                        "a window refused on a face its room reaches, or seated on one it does not")
+        assert judged >= 5, f"only {judged} dependency windows were read; the fixture has gone quiet"
         kitchen = next(r for lv in placed["levels"] for r in lv["rooms"] if r["id"] == "kitchen")
         el = envs["kitchen"]
         reach = set(OP._boundary_walls(OP._rect(kitchen), W, H, env=el))
@@ -345,7 +357,12 @@ class TestStructureIsPerElement:
         # the reason it is a control rather than a house. The SHIPPED (tagged) record's worst
         # span is unchanged at 45.0 ft. The 20 ft capacity and `bearing_lines`' 0.75 ft
         # tolerance are untouched, and the span is still OVER it and therefore judged.
-        assert round(max(s["span_ft"] for s in over), 2) == 63.0
+        # WP-19.1 (30 Nov 2026): 63.0 -> 44.45 ft on this fixture. The porch is outside the
+        # block and the passage is laid as a strip from the front wall to the rear, so a wall
+        # runs the whole depth of the house on the bay grid and the upper floor's worst clear
+        # run stops at it. The capacity and the tolerance are untouched, and the span is still
+        # over 20 ft and therefore judged, which is what the line is for.
+        assert round(max(s["span_ft"] for s in over), 2) == 44.45
 
 
 def _forced(placed):
@@ -464,7 +481,11 @@ class TestTheCriticReadsTheRoomsOwnElement:
         # spans the wing's full width at its south and reaches E, S and W; the breakfast room sits
         # at its north-west and reaches N and W. Still measured against the ELEMENT, still `[]`
         # against the main block.
-        assert by["kitchen"] == ["E", "S", "W"] and by["breakfast"] == ["N", "W"], by
+        # WP-19.1 (30 Nov 2026): the fixture is re-placed behind its porch and the wing is laid
+        # out again. The kitchen is the wing's west half over its full depth (N, S and W); the
+        # breakfast room is its south-east corner (E and S). Read off the placed rectangles
+        # against the wing's own box. Both are still `[]` against the main block.
+        assert by["kitchen"] == ["N", "S", "W"] and by["breakfast"] == ["E", "S"], by
 
     def test_A_WALL_FACING_THE_GAP_IS_NAMED_exterior_to_the_weather_interior_to_the_view(
             self, placed):
@@ -768,7 +789,29 @@ class TestTheCriticReadsTheRoomsOwnElement:
                 # cellarstair` is judged as a servicing claim now and is drawn sharing no wall with
                 # it. The spec Colonial is UNMOVED. Both watched layers UNMOVED. Old digest:
                 # c6bca85abf6c88ab.
-                ("tidewater-georgian-careful", "437196390ae0f0b4", 202,
+                # WP-19.1 (30 Nov 2026), both plans. Each carries an entry porch, so each is
+                # re-placed: the porch is outside the block and the room behind it is anchored
+                # on the entrance front. Diffed row by row through this test's own fixture
+                # path against a worktree of the parent commit `32de6a2`, which reproduces
+                # both old digests to the character. A re-placed house moves most of its drawn
+                # rows, so the attribution is by layer and then by name where a row is a fault:
+                #   - every row outside the `drawn` and `fault` layers is unmoved on both
+                #     plans. Those layers read the declared record, which did not change.
+                #   - Tidewater fixture 202 -> 206: 63 rows out (60 drawn, 3 fault) and 67 in
+                #     (66 drawn, 1 fault). Faults out: The Four-Foot Porch (the stoop is not
+                #     measured as a porch), The Front With No Centre, and The Blank Wall On
+                #     The Public Side at 0.1375; in, the same Blank Wall at 0.14. On this
+                #     untagged fixture the search lays the passage strip at the east end of
+                #     the 63 ft front ("bay 7 of 7", 25.5 ft off centre, both serious rows),
+                #     and `unreachable` goes 4 out and 11 in: fatal 7 -> 13 on the fixture.
+                #     The shipped, tagged record centres its passage and is not this house.
+                #   - spec Colonial 233 -> 219: 66 rows out (63 drawn, 3 fault) and 52 in
+                #     (49 drawn, 3 fault). The three faults are the same three with new
+                #     figures: Blank Wall 0.0235 -> 0.0443, The Four-Foot Porch 5.5 -> 4.0 and
+                #     The Porch Nobody Can Sit On 5.5 -> 4.0. `unreachable` 9 out and 7 in.
+                # Both watched layers unmoved at 13/18 and 11/17. Old digests:
+                # 437196390ae0f0b4 / 9865f87b726e7187.
+                ("tidewater-georgian-careful", "3f66968cf1282758", 206,
                  {"daylight": 13, "grouping": 18}),
                 # RE-DERIVED 3 OCT 2026 (the audit of WP-16.8's own diff), THE SPEC COLONIAL
                 # ALONE, AND BOTH ROWS ARE U16. Diffed row by row through this test's own fixture
@@ -782,7 +825,7 @@ class TestTheCriticReadsTheRoomsOwnElement:
                 # U16 withholds them (taken as recommended under Lucas's standing instruction of
                 # 1 Oct 2026, never put): both faults could-not-evaluate. Both watched layers
                 # UNMOVED at 13/18 and 11/17. Old digest: 676a56c7cc1e8cb7.
-                ("spec-builder-colonial", "9865f87b726e7187", 233,
+                ("spec-builder-colonial", "f7d671ede9bee864", 219,
                  {"daylight": 11, "grouping": 17})):
             GEO._SOLVE_CACHE.clear()
             q = _shipped_untagged() if name == "tidewater-georgian-careful" \
@@ -1084,8 +1127,14 @@ class TestTheLotCapIsOnTheBuiltExtent:
                 # CAP -- what this test is about -- are unmoved on BOTH, which is what
                 # makes this a re-derivation of a number that rides along rather than a
                 # re-pin of the property.
-                ("tidewater-georgian-careful", 889.0, 63, False),
-                ("spec-builder-colonial", 779.5, 50.0, True)):
+                # WP-19.1 (30 Nov 2026): 889.0 -> 853.1 and 779.5 -> 643.4. Both records
+                # carry an entry porch, which is appended outside the block now, so both are
+                # re-placed and the score rides along. On the same two fixtures the critic
+                # reads fatal 7 -> 13 and serious 66 -> 60 on the untagged Tidewater, and
+                # fatal 14 -> 12 and serious 96 -> 92 on the spec Colonial. The width and the
+                # cap, which are what this test is about, are unmoved on both.
+                ("tidewater-georgian-careful", 853.1, 63, False),
+                ("spec-builder-colonial", 643.4, 50.0, True)):
             GEO._SOLVE_CACHE.clear()
             q = _shipped_untagged() if name == "tidewater-georgian-careful" \
                 else json.load(open(os.path.join(ROOT, "plans", f"{name}.json")))
@@ -1669,8 +1718,12 @@ class TestTheFlankIsStatedRatherThanSearchedFor:
         # (the shipped record is tagged) and is one of the plans that pays.
         # AND AGAIN AT THE 17 SEP MERGE: 1017.2 -> 889.0 here, the spec Colonial unmoved at
         # 779.5, and the width unmoved on both -- only the Tidewater placement moves.
-        for name, score, w in (("tidewater-georgian-careful", 889.0, 63),
-                               ("spec-builder-colonial", 779.5, 50.0)):
+        # WP-19.1 (30 Nov 2026): 889.0 -> 853.1 and 779.5 -> 643.4, the same two figures the
+        # lot-cap test above carries and for the same cause: each record has an entry porch,
+        # which is appended outside the block, so each is re-placed. The widths are unmoved and
+        # neither record gets a hyphen anchor, which is what this test is about.
+        for name, score, w in (("tidewater-georgian-careful", 853.1, 63),
+                               ("spec-builder-colonial", 643.4, 50.0)):
             GEO._SOLVE_CACHE.clear()
             q = _shipped_untagged() if name == "tidewater-georgian-careful" \
                 else json.load(open(os.path.join(ROOT, "plans", f"{name}.json")))

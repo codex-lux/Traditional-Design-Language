@@ -393,15 +393,28 @@ def test_a_door_on_another_elements_face_is_not_the_entrance():
 
 
 # ------------------------------------------------------------------ what the sheet and the DXF say
+def _flanking_window(el, face, ent):
+    """The placed window nearest the entrance door on the door's own storey, on either side.
+
+    WP-19.1 (30 Nov 2026): this read the nearest window to the door's LEFT. The Tidewater front
+    door is the passage's own now, on the block's centre line, and west of it the front is the
+    dining room and the butler's pantry, which declare no window on that wall. So the ground
+    front carries no window left of the door, and the nearest one is the library's, to its
+    right. The drives below set the window where each test needs it, on the left or the right
+    of the doorcase, so which side it starts on does not enter what they assert."""
+    same = [p for p in el["faces"][face]["placed"] if p["kind"] == "window"
+            and p["storey"] == ent["storey"]]
+    assert same, "the premise: the entrance storey of the front carries a placed window to drive"
+    return min(same, key=lambda q: abs(q["cx_in"] - ent["cx_in"]))
+
+
 def _move_window(el, face, to_clear_in):
     """DRIVE the flanking window back toward the doorcase until the wall between them is
     `to_clear_in` (negative stands it over the casing), shifting every field the rect is read from."""
     rects = EL.opening_rects(el, face)["rects"]
     (ent,) = [r for r in rects if r.get("entrance")]
     cas = ent["entrance"]["casing_width_in"]
-    placed = [p for p in el["faces"][face]["placed"] if p["kind"] == "window"
-              and p["storey"] == ent["storey"] and p["cx_in"] < ent["cx_in"]]
-    p = max(placed, key=lambda q: q["cx_in"])
+    p = _flanking_window(el, face, ent)
     target = ent["x0_in"] - cas - to_clear_in - p["width_in"] / 2.0
     d_in = target - p["cx_in"]
     p["cx_in"] += d_in
@@ -451,8 +464,7 @@ def _move_window_right(el, face, to_clear_in):
     rects = EL.opening_rects(el, face)["rects"]
     (ent,) = [r for r in rects if r.get("entrance")]
     cas = ent["entrance"]["casing_width_in"]
-    p = max((q for q in el["faces"][face]["placed"] if q["kind"] == "window"
-             and q["storey"] == ent["storey"] and q["cx_in"] < ent["cx_in"]), key=lambda q: q["cx_in"])
+    p = _flanking_window(el, face, ent)
     d_in = (ent["x1_in"] + cas + to_clear_in + p["width_in"] / 2.0) - p["cx_in"]
     p["cx_in"] += d_in
     p["u_ft"] = round(p["u_ft"] + d_in / 12.0, 4)
@@ -464,6 +476,11 @@ def test_a_short_side_on_the_right_is_measured_the_right_way_round(corpus):
     """D11 (auditor M): every judged doorcase in the corpus has its window on the LEFT and a door on
     its right, so a right-hand clearance with its sign flipped -- which calls a window 5 in clear
     one standing 5 in over the casing, and prints a false TOUCHES -- passed. Driven."""
+    # WP-19.1 (30 Nov 2026): the Tidewater front has its nearest window on the right now and
+    # none on the left (see `_flanking_window`). The drive still sets that window 5 in clear of
+    # the right-hand casing, so the right-hand clearance is measured at a stated figure and not
+    # at wherever the placer happened to seat the window. The left-hand side is the one that is
+    # only driven now, by `_move_window`.
     _placed, el0 = corpus["tidewater-georgian-careful"]
     el = copy.deepcopy(el0)
     face = el["entrance_face"]
@@ -492,6 +509,9 @@ def test_the_wall_is_measured_to_the_nearest_window_and_not_the_farthest(corpus)
     """D07 (auditor M): measuring to the FARTHEST window on the left passed, because the Tidewater
     front draws one window to the left of its doorcase (the drawing room's and the library's are
     refused). A second window is set further along, and the side is still the nearer one's."""
+    # WP-19.1 (30 Nov 2026): the Tidewater front draws no window to the left of its doorcase
+    # now, so both left-hand windows here are driven: the nearest window is moved to 5 in clear
+    # on the left, and its copy set 60 in further along.
     _placed, el0 = corpus["tidewater-georgian-careful"]
     el = copy.deepcopy(el0)
     face = el["entrance_face"]

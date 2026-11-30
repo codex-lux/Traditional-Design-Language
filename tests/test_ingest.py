@@ -256,7 +256,9 @@ def test_provenance_validates_and_gates_method():
     # output -- where a house's one flanking range stands along the main block's depth (ruled).
     # The composer writes it on a house with a dependency; no shipped record carries it, so the
     # sixteen placed records validate exactly as they did.
-    assert schema["version"] == "0.14.0"
+    # 0.15.0 (WP-19.1, 30 Nov 2026): `outward` and `open_side` on a door and `kind: porch` on
+    # an appendage. Placement output, all three: an entry porch is appended outside the block.
+    assert schema["version"] == "0.15.0"
     plan = json.load(open(os.path.join(ROOT, "plans", "tidewater-georgian-careful.json")))
     plan["provenance"] = {
         "source": "HABS VA-1234 sheet 2", "method": "traced",

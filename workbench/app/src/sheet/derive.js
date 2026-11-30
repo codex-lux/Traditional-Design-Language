@@ -299,7 +299,9 @@ export function doors(rooms, W, H, tol = 0.6, appendages = null, bounds = null) 
   for (const r of rooms) {
     const usedWalls = new Set();
     for (const d of r.doors) {
-      const isExt = d.to === 'exterior';
+      // WP-19.1: a door onto an appended porch is an outside door of the house, as in
+      // build/render_plan.py::derive_openings -- `outward` is the record's own word for it
+      const isExt = d.to === 'exterior' || !!d.outward;
       const declaredW = d.width_ft;
       const width = declaredW || (isExt ? DEFAULT_EXT_DOOR_FT : DEFAULT_DOOR_FT);
       if (declaredW == null) inferredWidths += 1;

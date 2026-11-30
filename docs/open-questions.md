@@ -19,14 +19,14 @@ it, so the mechanism that collided five times is unavailable rather than discour
 Decisions deferred rather than made quietly. Two of these came from authoring the
 Georgian kit end to end, which was the point of doing it.
 
-**291 questions, of which 162 are open.** A question is OPEN while
+**293 questions, of which 164 are open.** A question is OPEN while
 it awaits a ruling; the two HALF CLOSED entries count as open, because a half-closed
 question is an open one. Status words in use, and no others —
 **open:** `OPEN`, `STILL OPEN`, `HALF CLOSED`, `PARTLY`, `IN PROGRESS`;
 **settled:** `CLOSED`, `RESOLVED`, `RULED`, `FIXED`, `CONFIRMED`, `ANSWERED`, `LEFT AS A STANDING DISCLOSURE`, `SUPERSEDED`, `WITHDRAWN`.
 `build/check_ids.py` fails the build on any other word rather than assuming it benign.
 
-## Open — 162
+## Open — 164
 
 Awaiting a ruling. This is the list to read first.
 
@@ -93,6 +93,7 @@ Awaiting a ruling. This is the list to read first.
 | **oq/a-placement-finding-is-classed-by-what-the-engine-is-for-five-kinds** | HALF CLOSED | [the analyst's `placement` class reads the record's fields for four drawn kinds and the engine's name for five](open-questions/oq-a-placement-finding-is-classed-by-what-the-engine-is-for-five-kinds.md) |
 | **oq/a-placement-rule-is-free-at-a-pool-the-server-cannot-afford** | OPEN | [the candidate count is a design input nobody has priced](open-questions/oq-a-placement-rule-is-free-at-a-pool-the-server-cannot-afford.md) |
 | **oq/a-plan-does-not-name-the-parti-it-was-built-from** | OPEN | [so no checker can hold a plan to the diagram it is a house of](open-questions/oq-a-plan-does-not-name-the-parti-it-was-built-from.md) |
+| **oq/a-porch-on-a-flank-is-roofed-ground-the-lot-cap-does-not-count** | OPEN | [the lot cap is measured without a porch](open-questions/oq-a-porch-on-a-flank-is-roofed-ground-the-lot-cap-does-not-count.md) |
 | **oq/a-rake-record-left-uncorrected-on-an-undrawn-style** | OPEN | [folk-victorian inherits a rake its own kit contradicts](open-questions/oq-a-rake-record-left-uncorrected-on-an-undrawn-style.md) |
 | **oq/a-roof-form-is-ranked-in-roof-pitch** | OPEN | [two kits rank roof forms in the pitch slot, and B1 reads the form slot](open-questions/oq-a-roof-form-is-ranked-in-roof-pitch.md) |
 | **oq/a-room-count-cap-on-the-heavy-routes** | OPEN | [nothing bounds how many rooms a heavy route will solve, and the body cap is 2,000 times too loose to be the bound](open-questions/oq-a-room-count-cap-on-the-heavy-routes.md) |
@@ -124,6 +125,7 @@ Awaiting a ruling. This is the list to read first.
 | **oq/fifteen-of-sixteen-plans-name-no-parti** | OPEN | [the facade layer is silent on 94% of this corpus](open-questions/oq-fifteen-of-sixteen-plans-name-no-parti.md) |
 | **oq/four-assemblies-state-projection-parts-as-a-run-a-face-or-a-width** | OPEN | [four assemblies write a horizontal run, a face length or a pier width in the field that means a projection, and the plate draws each as a projection](open-questions/oq-four-assemblies-state-projection-parts-as-a-run-a-face-or-a-width.md) |
 | **oq/four-attic-bases-project-a-third-of-a-diameter** | OPEN | [the corpus says Palladio gives his Doric base a sixth](open-questions/oq-four-attic-bases-project-a-third-of-a-diameter.md) |
+| **oq/four-styles-inherit-a-recessed-loggia-as-their-porch** | OPEN | [a Georgian Revival kit says its porch is carved out of the block](open-questions/oq-four-styles-inherit-a-recessed-loggia-as-their-porch.md) |
 | **oq/fourteen-of-sixteen-plans-name-no-massing** | OPEN | [every massing-gated check is silent on 87.5% of the plan records](open-questions/oq-fourteen-of-sixteen-plans-name-no-massing.md) |
 | **oq/no-plan-record-states-its-bearing** | OPEN | [the compass rule is executed under an assumption on 16 of 16 plans](open-questions/oq-no-plan-record-states-its-bearing.md) |
 | **oq/no-rake-id-states-a-parapeted-or-tumbled-gable** | OPEN | [the town gable has no word in the rake vocabulary](open-questions/oq-no-rake-id-states-a-parapeted-or-tumbled-gable.md) |

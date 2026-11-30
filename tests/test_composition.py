@@ -159,6 +159,44 @@ class TestCentreHallSymmetry:
         assert geometry_module.centre_hall_symmetry_score(rects, rooms, 20, 10) == 0.0
 
 
+def _porch_stands_on(result, face, porch_id="porch"):
+    """WP-19.1 (30 Nov 2026): where the entry porch stands, read off the placed record.
+
+    The porch takes no rectangle in the block now, so `porch["geometry"]["y_ft"] <= 0.6` has
+    nothing to read. The same property is three facts the record states: the porch is placed
+    as an appendage on `face`, its rectangle lies wholly outside that face, and the room it
+    serves stands on that face with the front door (`outward`) seated in it. Returns the
+    reasons it does not hold; an empty list is the porch on the front. `face` is S here."""
+    assert face == "S", "this reader is written for a south front"
+    why = []
+    rooms = {r["id"]: r for lv in result["levels"] for r in lv["rooms"]}
+    if rooms[porch_id].get("geometry"):
+        why.append("the porch is a rectangle in the block again")
+    ap = next((a for a in (result.get("appendages") or {}).get("placed") or []
+               if a.get("room") == porch_id), None)
+    if ap is None:
+        return why + ["the porch is not placed"]
+    if ap.get("kind") != "porch" or ap.get("wall") != face:
+        why.append(f"the porch is appended on {ap.get('wall')!r}, kind {ap.get('kind')!r}")
+    rect = ap["rect"]
+    if abs(rect["y_ft"] + rect["depth_ft"]) > 0.6:
+        why.append(f"the porch's rectangle does not stand against the front wall: {rect}")
+    for rid in ap.get("serves") or []:
+        g = rooms[rid].get("geometry") or {}
+        if g.get("y_ft", 99.0) > 0.6:
+            why.append(f"{rid}, the room behind the porch, is off the front wall: {g}")
+        front = [d for d in rooms[rid].get("doors") or []
+                 if d.get("outward") and d.get("to") == porch_id and not d.get("unplaced")]
+        if not front or front[0].get("wall") != face:
+            why.append(f"{rid} has no front door seated in its {face} wall: {front}")
+        elif not (rect["x_ft"] - 0.01 <= front[0]["position_ft"]
+                  <= rect["x_ft"] + rect["width_ft"] + 0.01):
+            why.append(f"the front door at {front[0]['position_ft']} is not behind the porch {rect}")
+    if not ap.get("serves"):
+        why.append("the porch serves no room")
+    return why
+
+
 class TestSolveIntegration:
     """End-to-end against the shipped tidewater-georgian-careful.json, PLAN-OF-ACTION.md's own
     acceptance example. Two of its three sub-claims hold outright; the third is documented as a
@@ -189,17 +227,24 @@ class TestSolveIntegration:
 
         proved = geometry_module.solve(load_plan("tidewater-georgian-careful"), engine="cp")
         if ((proved["geometry_report"].get("solver") or {}).get("engine")) == "cp-sat":
-            pr = next(r for lv in proved["levels"] for r in lv["rooms"] if r["id"] == "porch")
-            assert pr["geometry"]["y_ft"] <= 0.6, (
+            # WP-19.1 (30 Nov 2026): the porch is appended outside the block and has no
+            # rectangle among the rooms, so the clause is read off the appendage, the room
+            # behind it and the front door. One prover run here: the stoop at y -4.0 to 0.0
+            # on S, the passage at y 0.0 behind it. The tolerance is still 0.6 ft.
+            why = _porch_stands_on(proved, "S")
+            assert not why, (
                 f"the PROVING engine no longer lands the entry porch on the S (entrance) wall: "
-                f"{pr['geometry']}.")
+                f"{why}.")
         # else: COULD NOT EVALUATE without a proof, and not a pass
 
         result = geometry_module.solve(plan, engine="heuristic")
-        porch = next(r for lv in result["levels"] for r in lv["rooms"] if r["id"] == "porch")
-        assert porch["geometry"]["y_ft"] <= 0.6, (
+        # WP-19.1 (30 Nov 2026): as above. On the search the stoop is 10.2 x 4.0 ft at
+        # (17.4, -4.0), the passage is 12 x 36.02 at (16.5, 0) and the front door is in its S
+        # wall at 22.5. The control drew the porch as a room in the block at y 0.0.
+        why = _porch_stands_on(result, "S")
+        assert not why, (
             f"the SEARCH no longer lands the entry porch on the S (entrance) wall: "
-            f"{porch['geometry']}. WP-11.17 states that front as an anchor, so this is a "
+            f"{why}. WP-11.17 states that front as an anchor, so this is a "
             "regression in `geometry.entrance_anchors` or `_partial_flank` rather than a cost "
             "to be re-pinned -- and check the CENSUS, not this winner: a winner can be right "
             "by the luck of one draw.")
@@ -376,7 +421,10 @@ class TestSolveIntegration:
             fp = res["footprint"]
             W, H = fp["width_ft"], fp["depth_ft"]
             rear = {geometry_module._OPPOSITE[w] for w in ("S",)}
-            porch = next(r for r in res["levels"][0]["rooms"] if r["id"] == "porch")["geometry"]
+            # WP-19.1 (30 Nov 2026): the porch has no rectangle in the block on either reading
+            # now; "on the front" is read by `_porch_stands_on` (the stoop at y -4.0 on S, the
+            # passage behind it at y 0, on both readings).
+            porch_off_front = _porch_stands_on(res, "S")
             charge = 0.0
             for r in res["levels"][0]["rooms"]:
                 g = r.get("geometry")
@@ -404,7 +452,7 @@ class TestSolveIntegration:
                                   geometry_module._touches_wall(rect, "N", W, H),
                                   geometry_module._touches_wall(rect, "S", W, H),
                                   r.get("block"), c)
-            return porch["y_ft"] <= 0.6, charge, rooms
+            return not porch_off_front, charge, rooms
 
         on_front_one, charge_one, rooms_one = read(plan_one)
         on_front_cont, charge_cont, rooms_cont = read(plan_cont)

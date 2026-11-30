@@ -501,7 +501,10 @@ def _ground_exterior_doors(plan):
     for lv in plan.get("levels", [])[:1]:          # the ground floor and only it
         for r in lv.get("rooms", []):
             for d in (r.get("doors") or []):
-                if d.get("to") == "exterior" and not d.get("unplaced"):
+                # WP-19.1: a door onto an appended porch is an outside door of the house
+                if d.get("open_side"):
+                    continue          # a porch's own open front: no wall, no leaf, no steps
+                if (d.get("to") == "exterior" or d.get("outward")) and not d.get("unplaced"):
                     yield r, d
 
 
@@ -527,6 +530,40 @@ def _on_the_entrance_front(plan, r, d, face):
 def _other_exterior_doors(plan, face):
     return [(r, d) for r, d in _ground_exterior_doors(plan)
             if not _on_the_entrance_front(plan, r, d, face)]
+
+
+def kit_porch(plan):
+    """The kit's own size for the platform in front of the door, or None (WP-19.1).
+
+    ONLY WHERE `stoop-only` IS THE STYLE'S ONE CANONICAL PORCH TYPE. There the kit says the
+    house has a stoop and states its size twice over: the depth all three stated depths admit
+    (`_stoop_depth_ft`) and `steps_and_stoop.platform_width_in`. A parti's porch room on such
+    a house is that stoop, so `build/appendages.py` draws it at the kit's figures and not at
+    the room's. Any other canonical set, or none, or either figure unjudged, returns None and
+    the room's own declared figures stand. The kits name a porch's depth under seven different
+    parameter names and this reads none of them: see the WP-19.1 report."""
+    slots = resolved_slots(plan.get("style"))
+    if not slots:
+        return None
+    can = _canonical(slots.get("porch_type") or {})
+    if not can or any(v != "stoop-only" for v in can):
+        return None
+    d = _stoop_depth_ft(slots)
+    wfig = _figure(slots, "platform_width_in", "th-platform-width")
+    if d.get("value") is None or wfig.get("value") is None:
+        return None
+    return {"depth_ft": float(d["value"]), "run_ft": round(float(wfig["value"]) / 12.0, 3),
+            "stated": d.get("stated"), "canonical": list(can)}
+
+
+def _porch_of(plan, door):
+    """The placed porch this outward door opens onto, or None."""
+    if not door.get("outward"):
+        return None
+    for a in ((plan.get("appendages") or {}).get("placed") or []):
+        if a.get("room") == door.get("to") and a.get("kind") == "porch":
+            return a
+    return None
 
 
 def entrance_pass(plan, C, report):
@@ -575,7 +612,8 @@ def entrance_pass(plan, C, report):
     else:
         ent, svc = _entrance_doors(plan, face, C)
         for r, d in ent:
-            out["steps"].append(_one_stoop(r, d, face, t_ft, figs, W, D))
+            out["steps"].append(_one_stoop(r, d, face, t_ft, figs, W, D,
+                                           porch=_porch_of(plan, d)))
         for r, d in svc:
             out["unplaced"].append({
                 "what": f"steps at the {d['wall']} door of {r['id']}",
@@ -668,7 +706,7 @@ def _stoop_depth_ft(slots):
             **_graded("th-platform-depth")}
 
 
-def _one_stoop(room, door, face, t_ft, figs, W, D):
+def _one_stoop(room, door, face, t_ft, figs, W, D, porch=None):
     """The platform and the flight, in model feet, outside the block.
 
     THE ROOM'S OWN FLOOR IS THE PLATFORM WHERE THE RECORD SAYS SO. Where the entrance door
@@ -697,7 +735,18 @@ def _one_stoop(room, door, face, t_ft, figs, W, D):
     lo = max(w_lo, hi - plat_w)
 
     is_porch = room.get("type") == "entry-porch"
-    entry = {"room": room["id"], "wall": door["wall"], "door_position_ft": pos,
+    if porch:
+        # WP-19.1. The door opens onto an appended porch: the porch is the platform and the
+        # flight descends from the porch's own outer edge, within the porch's own run.
+        pr = porch["rect"]
+        p_lo = pr["x_ft"] if along_horizontal else pr["y_ft"]
+        p_hi = p_lo + (pr["width_ft"] if along_horizontal else pr["depth_ft"])
+        pw = min(plat_w, p_hi - p_lo)
+        lo = max(p_lo, min(pos - pw / 2.0, p_hi - pw))
+        hi = lo + pw
+        is_porch = True
+    entry = {"room": porch["room"] if porch else room["id"],
+             "wall": door["wall"], "door_position_ft": pos,
              "riser_count": n, "riser_height_in": figs["riser_height_in"]["value"],
              "tread_depth_in": figs["tread_depth_in"]["value"],
              "platform_is_the_room": is_porch,
@@ -705,6 +754,11 @@ def _one_stoop(room, door, face, t_ft, figs, W, D):
     # the outward coordinate of the block's OUTSIDE face on this wall
     face0 = {"S": -t_ft, "N": D + t_ft, "W": -t_ft, "E": W + t_ft}[door["wall"]]
     at = face0
+    if porch:
+        pr = porch["rect"]
+        at = {"S": pr["y_ft"], "N": pr["y_ft"] + pr["depth_ft"],
+              "W": pr["x_ft"], "E": pr["x_ft"] + pr["width_ft"]}[door["wall"]]
+        entry["from_room"] = room["id"]
     if not is_porch:
         entry["platform"] = _band(door["wall"], lo, hi, at, depth)
         at = face0 - depth if door["wall"] in ("S", "W") else face0 + depth

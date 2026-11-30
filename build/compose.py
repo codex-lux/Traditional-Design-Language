@@ -33,6 +33,16 @@ def _mod(name, path):
 PC = _mod("plan_check", f"{ROOT}/build/plan_check.py")
 TF = _mod("typefacts", f"{ROOT}/build/typefacts.py")   # the leaf that mints a refusal's kinds
 C = PC.load_corpus()
+STK = _mod("stacking", f"{ROOT}/build/stacking.py")
+
+
+def _in_the_block(rtype):
+    """Whether a room's area is floor inside the walled block, which is what a brief's target
+    area buys. An outdoor room is not, and since WP-19.1 neither is an entry porch: its own
+    record puts it in front of the door with no walls (`stacking.is_appended_porch`). A porch
+    keeps the size its own record gives it and the rooms behind it are scaled to the brief."""
+    return (C["rooms"].get(rtype, {}).get("function_class") != "outdoor"
+            and not STK.is_appended_porch(rtype, C["rooms"]))
 PARTIS = {}
 for f in sorted(glob.glob(f"{ROOT}/partis/*.json")):
     p = json.load(open(f)); PARTIS[p["id"]] = p
@@ -819,7 +829,7 @@ def instantiate(parti_id, brief):
     # been spent. A void is now held out of the scaling entirely: it keeps the size its own
     # weight and catalogue give it, and the ranges around it are scaled to the brief.
     voids = {r["id"] for r in rooms
-             if C["rooms"].get(r["type"], {}).get("function_class") == "outdoor"}
+             if not _in_the_block(r["type"])}
 
     # OQ 62, ruled 24 Aug 2026: `area_weight` is a SHARE OF THE BRIEF'S TARGET, and until now it
     # was read as a boolean -- "nudge this room 10% if it has a weight at all" -- after which one
@@ -1314,7 +1324,7 @@ def compose_to_the_type(plan, parti, brief, log):
 
     def _heated():
         return sum(r["width_ft"] * r["length_ft"] for _l, r in rooms.values()
-                   if C["rooms"].get(r["type"], {}).get("function_class") != "outdoor")
+                   if _in_the_block(r["type"]))
 
     start = _heated()
     if target and start < target * (1 - tol):
@@ -1325,7 +1335,7 @@ def compose_to_the_type(plan, parti, brief, log):
                 break
             free = [r for rid, (_l, r) in rooms.items()
                     if rid not in held and not r.get("area_weight")
-                    and C["rooms"].get(r["type"], {}).get("function_class") != "outdoor"]
+                    and _in_the_block(r["type"])]
             free_a = sum(r["width_ft"] * r["length_ft"] for r in free)
             if free_a <= 0:
                 break
@@ -2232,7 +2242,7 @@ def reclaim(plan, target, tol, res):
     flagged = {f.get("room") for f in res["findings"] if f["severity"] in ("fatal", "serious")}
     def area():
         return sum(r.get("width_ft", 0) * r.get("length_ft", 0) for r in idx.values()
-                   if C["rooms"].get(r["type"], {}).get("function_class") != "outdoor")
+                   if _in_the_block(r["type"]))
     log = []
     for _ in range(4):
         over = area() - target
@@ -2267,7 +2277,7 @@ def lot_usable_width_ft(plan):
 def footprint(plan, parti):
     lv0 = next((l for l in plan["levels"] if l.get("index") == 0), plan["levels"][0])
     a0 = sum(r.get("width_ft", 0) * r.get("length_ft", 0) for r in lv0["rooms"]
-             if C["rooms"].get(r["type"], {}).get("function_class") != "outdoor")
+             if _in_the_block(r["type"]))
     bm = (parti.get("scaling") or {}).get("bay_module_ft") or 10
     mx = (parti.get("scaling") or {}).get("max_bay_count") or 5
     # The floor a diagram cannot go below. Three is right for almost everything and is the
@@ -2765,7 +2775,7 @@ def compose(brief, candidates=4, on_candidate=None, revise=True, revise_rounds=4
                 rlog += clog
         area = sum(r.get("width_ft", 0) * r.get("length_ft", 0)
                    for lv in plan["levels"] for r in lv["rooms"]
-                   if C["rooms"].get(r["type"], {}).get("function_class") != "outdoor")
+                   if _in_the_block(r["type"]))
         tol = brief.get("area_tolerance", 0.12)
         miss = abs(area - brief["target_area_sf"]) / brief["target_area_sf"]
         counts = res["counts"]
@@ -3059,7 +3069,7 @@ def compose(brief, candidates=4, on_candidate=None, revise=True, revise_rounds=4
         res2 = PC.check(declared, C)
         area2 = sum(r.get("width_ft", 0) * r.get("length_ft", 0)
                     for lv in plan2["levels"] for r in lv["rooms"]
-                    if C["rooms"].get(r["type"], {}).get("function_class") != "outdoor")
+                    if _in_the_block(r["type"]))
         miss2 = abs(area2 - brief["target_area_sf"]) / brief["target_area_sf"]
         fp2 = footprint(plan2, parti_rec)
         card2 = score_candidate(res2, plan2, brief, c["style_fit"], fp2, miss2, tol)

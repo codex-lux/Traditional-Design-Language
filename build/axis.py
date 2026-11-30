@@ -109,7 +109,9 @@ def through_axis(room):
     itself spans the block, which is a question about geometry."""
     walls = set()
     for d in (room.get("doors") or []):
-        if d.get("to") == "exterior" and not d.get("unplaced") and d.get("wall"):
+        # WP-19.1: a door onto an appended porch reaches the outside on its own wall
+        if (d.get("to") == "exterior" or d.get("outward")) and not d.get("unplaced") \
+                and d.get("wall"):
             walls.add(d["wall"])
     for w in (room.get("windows") or []):
         # a partly seated window reaches its wall with the units it seated (WP-15.8's audit)
@@ -256,7 +258,7 @@ def front_openings(plan, level=0):
                     here.append({"room": r["id"], "kind": "window", "pos_ft": round(x, 3),
                                  "width_ft": w.get("width_ft")})
             for d in (r.get("doors") or []):
-                if d.get("to") != "exterior" or d.get("unplaced"):
+                if not (d.get("to") == "exterior" or d.get("outward")) or d.get("unplaced"):
                     continue
                 if (d.get("wall") or "").upper() != front or d.get("position_ft") is None:
                     continue

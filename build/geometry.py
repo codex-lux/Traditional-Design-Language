@@ -646,7 +646,21 @@ def entrance_anchors(plan, blocks, level=0):
     for lv in plan.get("levels", []):
         if (lv.get("index") or 0) != level:
             continue
+        _byid = {r["id"]: r for r in lv.get("rooms", [])}
         for r in lv.get("rooms", []):
+            if STK.is_appended_porch(r.get("type"), C["rooms"]):
+                # WP-19.1. THE PORCH STANDS OUTSIDE, SO THE ROOM IT DOORS INTO TAKES THE FRONT.
+                # The same narrow selector as below, read one door inward: the porch declares
+                # exactly one entrance wall and doors into exactly one placed room. A porch
+                # serving two rooms names no single room for the front, and none is anchored.
+                faces = ew & set(r.get("exterior_walls") or [])
+                into = [(_d.get("to") if isinstance(_d, dict) else _d)
+                        for _d in (r.get("doors") or [])]
+                into = [_byid[t] for t in into if t in _byid and is_placed(_byid[t].get("type"))]
+                if len(faces) == 1 and len(into) == 1 \
+                        and not any(c[0]["id"] == into[0]["id"] for c in cands):
+                    cands.append((into[0], next(iter(faces)), True))
+                continue
             if not is_placed(r.get("type")):
                 continue
             if C["rooms"].get(r["type"], {}).get("function_class") != "threshold":
@@ -654,7 +668,14 @@ def entrance_anchors(plan, blocks, level=0):
             faces = ew & set(r.get("exterior_walls") or [])
             if len(faces) != 1:
                 continue
-            cands.append((r, faces.pop()))
+            if any(c[0]["id"] == r["id"] for c in cands):
+                continue
+            cands.append((r, faces.pop(), False))
+    _via_porch = [c for c in cands if c[2]]
+    if _via_porch:
+        # a room entered from an appended porch IS the room that reaches the outside
+        cands = _via_porch
+    cands = [(c[0], c[1]) for c in cands]
     if len(cands) > 1:
         # THE ROOM THAT REACHES THE OUTSIDE. See the docstring: this is the record saying which
         # of two front rooms you come in through, and where no candidate says it the tie stands.
@@ -672,7 +693,7 @@ def entrance_anchors(plan, blocks, level=0):
 
 
 def _partial_flank(rooms, x, y, w, h, face, anchor_ids, module, tol, rng, out, relax, run,
-                   span=None, later=()):
+                   span=None, later=(), through=()):
     """`flank_slice`'s partial branch: the anchor gets a rectangle of ITS OWN AREA on the face.
 
     Three guillotine cuts, in this order, and every one of them is a real cut of a real rectangle
@@ -737,6 +758,10 @@ def _partial_flank(rooms, x, y, w, h, face, anchor_ids, module, tol, rng, out, r
     Returns False having placed nothing where the element cannot hold the cuts, exactly as
     `flank_slice` does, so the caller falls back to the ordinary slice."""
     want = set(anchor_ids)
+    if len(anchor_ids) == 1 and anchor_ids[0] in through and span is None:
+        # WP-19.1: a through room takes a strip across the element, not its area on the front
+        return _through_strip(rooms, x, y, w, h, face, anchor_ids[0], module, tol, rng, out,
+                              relax, run, later=later, through=through)
     keep = [r for r in rooms if r["id"] in want]
     rest = [r for r in rooms if r["id"] not in want]
     if not keep or not rest:
@@ -857,7 +882,130 @@ def _partial_flank(rooms, x, y, w, h, face, anchor_ids, module, tol, rng, out, r
         # So the four are a stated cost rather than a silence.
         if key == host and _partial_flank(rs, rc[0], rc[1], rc[2], rc[3], later[0][0],
                                           later[0][1], module, tol, rng, _o, _rx, later[0][3],
-                                          span=later[0][2], later=later[1:]):
+                                          span=later[0][2], later=later[1:], through=through):
+            continue
+        slice_rect(copy.deepcopy(rs), rc[0], rc[1], rc[2], rc[3], module, tol, rng, _o, _rx)
+    out.update(_o)
+    relax.extend(_rx)
+    return True
+
+
+def through_rooms(plan, level=0):
+    """The ids of rooms that declare an OPPOSITE PAIR of exterior walls on this level.
+
+    WP-19.1. A room that declares both the front and the rear is a through room: a centre
+    passage, in every record that has one. Laid as an entrance anchor it takes a strip across
+    the whole depth of its element, as wide as its own shorter declared side, and not a
+    rectangle of its area on the front."""
+    out = {}
+    for lv in plan.get("levels", []):
+        if (lv.get("index") or 0) != level:
+            continue
+        for r in lv.get("rooms", []):
+            ex = set(r.get("exterior_walls") or [])
+            if {"S", "N"} <= ex:
+                out[r["id"]] = ("S", "N")
+            elif {"W", "E"} <= ex:
+                out[r["id"]] = ("W", "E")
+    return out
+
+
+def _through_strip(rooms, x, y, w, h, face, anchor_id, module, tol, rng, out, relax, run,
+                   later=(), through=()):
+    """Lay one through room as a strip from `face` to the face opposite it (WP-19.1).
+
+        cut 1, along the face at `off`       ->  P  |  (the rest)
+        cut 2, along the face at `off + L`   ->       anchor | R
+
+    `L` is the room's own shorter declared side, clamped as `_partial_flank` clamps. `off` is
+    the same three-way draw, low end, centre, high end, and the score picks. Returns False
+    having placed nothing where the element cannot hold the cuts.
+
+    THE STRIP IS LAID FIRST AND A SECOND ANCHOR IS HOSTED IN ITS SLAB. `P` and `R` are
+    full-depth slabs standing on the two faces beside the front, so an anchor stated for one
+    of those faces (a hyphen crossing) is laid inside that slab by `_partial_flank`, with its
+    rooms held out of the split. Laid the other way round the passage is hosted in whatever
+    rectangle the first anchor left on the front, which is not the element's depth: measured
+    on the tagged Tidewater record, a passage 27 x 12 ft along the front."""
+    keep = [r for r in rooms if r["id"] == anchor_id]
+    rest = [r for r in rooms if r["id"] != anchor_id]
+    if not keep or not rest:
+        return False
+    horiz = face in ("S", "N")
+    along = w if horiz else h
+    across = h if horiz else w
+    floor_ = module * 0.55
+    L = max(floor_, min(run, along - floor_))
+    if along - L < floor_:
+        return False
+    off = [0.0, (along - L) / 2.0, along - L][rng.randrange(3)]
+    if off < floor_:
+        off = 0.0
+    elif along - off - L < floor_:
+        off = along - L
+    want_p, want_r = off > 0.0, along - off - L > 0.0
+    if len(rest) < int(want_p) + int(want_r):
+        return False
+    host, held = None, []
+    if later:
+        host = ({"W": "P", "E": "R"} if horiz else {"S": "P", "N": "R"}).get(later[0][0])
+        if (host == "P" and not want_p) or (host == "R" and not want_r):
+            host = None
+        if host:
+            held = [r for r in rest if r["id"] in set(later[0][1])]
+            if not held:
+                host = None
+    free = [r for r in rest if r["id"] not in {r2["id"] for r2 in held}]
+    ah = sum(r["_area"] for r in held)
+    # THE ROOMS A HELD ANCHOR DOORS INTO GO INTO ITS SLAB WITH IT. The strip stands between the
+    # two slabs, so a room left on the far side of it can share no wall with the anchor: on the
+    # tagged Tidewater record the butler's pantry was held on the west face while the dining
+    # room it serves was sliced into the east slab, and the pantry lost both its doors. Only
+    # where the slab can hold them beside what it already holds.
+    if host and want_p and want_r:
+        _hid = {r2["id"] for r2 in held}
+        _cap = (off if host == "P" else along - off - L) * across
+        _pull = [r for r in free
+                 if any((d.get("to") if isinstance(d, dict) else d) in _hid
+                        for d in (r.get("doors") or []))]
+        _pull = [r for r in _pull if r["id"] != anchor_id]
+        if _pull and ah + sum(r["_area"] for r in _pull) <= _cap \
+                and len(free) - len(_pull) >= 1:
+            held = held + _pull
+            free = [r for r in free if r["id"] not in {r2["id"] for r2 in _pull}]
+            ah = sum(r["_area"] for r in held)
+    gP, gR = (free, None) if not want_r else ((None, free) if not want_p else (None, None))
+    if want_p and want_r:
+        aP = max(0.0, off * across - (ah if host == "P" else 0.0))
+        aR = max(0.0, (along - off - L) * across - (ah if host == "R" else 0.0))
+        if not free:
+            return False
+        if len(free) == 1:
+            gP, gR = (free, []) if host == "R" else ([], free)
+        else:
+            gP, gR = partition(free, "x" if horiz else "y", rng, frac=aP / max(aP + aR, 1.0))
+    gP, gR = list(gP or []), list(gR or [])
+    if host == "P":
+        gP += held
+    elif host == "R":
+        gR += held
+    if (want_p and not gP) or (want_r and not gR):
+        return False
+
+    def rect(u, ulen):
+        return (round(x + u, 2), round(y, 2), round(ulen, 2), round(h, 2)) if horiz \
+            else (round(x, 2), round(y + u, 2), round(w, 2), round(ulen, 2))
+
+    _o, _rx = {}, []
+    ax, ay, aw, ah = rect(off, L)
+    _o[anchor_id] = (ax, ay, aw, ah)
+    for key, rs, rc in (("P", gP, rect(0.0, off) if want_p else None),
+                        ("R", gR, rect(off + L, along - off - L) if want_r else None)):
+        if rc is None or not rs:
+            continue
+        if key == host and _partial_flank(rs, rc[0], rc[1], rc[2], rc[3], later[0][0],
+                                          later[0][1], module, tol, rng, _o, _rx, later[0][3],
+                                          span=later[0][2], later=later[1:], through=through):
             continue
         slice_rect(copy.deepcopy(rs), rc[0], rc[1], rc[2], rc[3], module, tol, rng, _o, _rx)
     out.update(_o)
@@ -922,7 +1070,7 @@ def _host_for(face, element, rects, n_free):
 
 
 def flank_slice(rooms, x, y, w, h, face, anchor_ids, module, tol, rng, out, relax, run=None,
-                span=None, later=()):
+                span=None, later=(), through=()):
     """Lay `anchor_ids` as a strip against `face` of this element, then slice the rest.
 
     The same statement `courtyard_slice` makes about a corredor, at one element's scale: a room
@@ -942,7 +1090,7 @@ def flank_slice(rooms, x, y, w, h, face, anchor_ids, module, tol, rng, out, rela
     the pool."""
     if run is not None:
         return _partial_flank(rooms, x, y, w, h, face, anchor_ids, module, tol, rng, out,
-                              relax, run, span=span, later=later)
+                              relax, run, span=span, later=later, through=through)
     want = set(anchor_ids)
     along = h if face in ("E", "W") else w
     across = w if face in ("E", "W") else h
@@ -1347,7 +1495,28 @@ def _dist_from_walls(rect, walls, W, H):
         best = d if best is None else min(best, d)
     return max(0.0, best) if best is not None else 0.0
 
-def entrance_score(rects, rooms, W, H, ewalls):
+def porch_served(plan, level=0):
+    """`{room id: {entrance walls its appended porch declares}}` for this level (WP-19.1)."""
+    ew = entrance_walls(plan)
+    out = {}
+    for lv in plan.get("levels", []):
+        if (lv.get("index") or 0) != level:
+            continue
+        ids = {r["id"] for r in lv.get("rooms", []) if is_placed(r.get("type"))}
+        for r in lv.get("rooms", []):
+            if not STK.is_appended_porch(r.get("type"), C["rooms"]):
+                continue
+            faces = ew & set(r.get("exterior_walls") or [])
+            if not faces:
+                continue
+            for d in (r.get("doors") or []):
+                t = d.get("to") if isinstance(d, dict) else d
+                if t in ids:
+                    out.setdefault(t, set()).update(faces)
+    return out
+
+
+def entrance_score(rects, rooms, W, H, ewalls, porch_served=None):
     """WP-2.2: the entry-porch (function_class 'threshold') and whatever it opens into
     (typically an entrance-hall or centre-passage, function_class 'circulation') must sit on
     the entrance front. This is the specific bug PLAN-OF-ACTION.md names -- 'the current
@@ -1358,6 +1527,11 @@ def entrance_score(rects, rooms, W, H, ewalls):
     if not ewalls: return 0.0
     s = 0.0
     byid = {r["id"]: r for r in rooms}
+    # WP-19.1. AN APPENDED PORCH IS NOT IN `rooms` (it takes no rectangle), so the room it
+    # doors into carries the charge the porch used to: 100 where that room is off the front.
+    for rid, face in (porch_served or {}).items():
+        if rid in rects and not any(_touches_wall(rects[rid], w, W, H) for w in (face or ewalls)):
+            s += 100.0
     for r in rooms:
         if r["id"] not in rects: continue
         fc = C["rooms"].get(r["type"], {}).get("function_class")
@@ -3227,11 +3401,28 @@ def solve_heuristic(plan, parti=None, candidates=250, seed=7, level_aware=True):
     # element rectangles, neither of which a candidate moves.
     _anchors = hyphen_anchors(plan, gblocks, 0)
     _eanchors = entrance_anchors(plan, gblocks, 0)
+    _pserved = porch_served(plan, 0)
     # THE RUN ALONG THE FACE IS THE ROOM'S OWN LONGER DECLARED DIMENSION, which is not a taste:
     # `_partial_flank` derives the depth as `area / run`, so this hands it the room's own declared
     # rectangle with its long side on the front, and a threshold room standing on a front is what
     # it is by being wider than it is deep (6 x 12 and 4 x 6 on the two shipped records).
     _run = {r["id"]: max(r.get("width_ft") or 10, r.get("length_ft") or 12) for r in prep[0]}
+    # WP-19.1. A THROUGH ROOM ON THE FRONT PRESENTS ITS SHORT SIDE. The passage an appended
+    # porch doors into declares the front and the rear; its run along the front is its own
+    # shorter declared dimension and it takes the element's whole depth (`_through_strip`).
+    _through = {rid for rid, pair in through_rooms(plan, 0).items()
+                if any(f in pair for _e in _eanchors.values() for f, (ids, _s) in _e.items()
+                       if rid in ids)}
+    # AND A HALL ENTERED FROM AN APPENDED PORCH RUNS BACK FROM ITS DOOR. rooms/entrance-hall.json:
+    # "the hall is its front end, and the axis must continue to a rear opening". So a threshold
+    # or circulation room behind a porch presents its shorter side too, with its own area
+    # (`_partial_flank`). Measured on the sixteen plans against the longer side on the front:
+    # fatal 146 -> 137, serious 658 -> 670. Any other room behind a porch keeps the longer side.
+    for _r in prep[0]:
+        _hall = _r["id"] in _pserved and C["rooms"].get(_r["type"], {}).get(
+            "function_class") in ("threshold", "circulation")
+        if _r["id"] in _through or _hall:
+            _run[_r["id"]] = min(_r.get("width_ft") or 10, _r.get("length_ft") or 12)
 
     def _anchor_list(bid):
         """Every anchor stated for this element, `(face, ids, band, run)`, IN THE ORDER LAID.
@@ -3264,6 +3455,8 @@ def solve_heuristic(plan, parti=None, candidates=250, seed=7, level_aware=True):
                 out.append((f, list(ids), span,
                             _run.get(ids[0]) if len(ids) == 1 else None))
         out.sort(key=lambda e: (e[2] is None, e[3] is None))
+        # WP-19.1: a through room on the front is laid first, and hosts the rest in its slabs
+        out.sort(key=lambda e: not (len(e[1]) == 1 and e[1][0] in _through))
         return out
     best = None
     # DECLARED STACKING AS A RULE RATHER THAN A CHARGE (WP-11.5). Two incumbents: the best
@@ -3302,14 +3495,15 @@ def solve_heuristic(plan, parti=None, candidates=250, seed=7, level_aware=True):
                     _laid = flank_slice(
                         _rs, _b["x"], _b["y"], _b["W"], _b["H"], _f, _ids, bay, tol, rng,
                         gr, grelax, run=_rn, span=_span,
-                        later=tuple(e for e in _al[_i + 1:] if e[3] is not None))
+                        later=tuple(e for e in _al[_i + 1:] if e[3] is not None),
+                        through=_through)
                     if _laid:
                         break
                 if not _laid:
                     slice_rect(copy.deepcopy(_rs), _b["x"], _b["y"], _b["W"], _b["H"],
                                bay, tol, rng, gr, grelax)
         sg = (level_score(gr, prep[0]) + exterior_score(gr, prep[0], W, H, bounds=gbounds) + adjacency_score(gr, prep[0], levels[0]["rooms"])
-              + entrance_score(gr, prep[0], W, H, ewalls) + principal_and_service_score(gr, prep[0], W, H, ewalls)
+              + entrance_score(gr, prep[0], W, H, ewalls, _pserved) + principal_and_service_score(gr, prep[0], W, H, ewalls)
               + ceremonial_score(gr, prep[0], W, H, ewalls) + centre_hall_symmetry_score(gr, prep[0], W, H)
               + void_enclosure_score(gr, prep[0], W, H, void_shape))
         ur, urelax = {}, []
@@ -4020,9 +4214,28 @@ def _disclose_at_grade(plan):
     whoever writes a site plan; this states both.
     """
     row = ((plan.get("geometry_report") or {}).get("lot_extent"))
-    aps = ((plan.get("appendages") or {}).get("placed") or [])
+    _all_aps = ((plan.get("appendages") or {}).get("placed") or [])
     if not isinstance(row, dict):
         return
+    # WP-19.1. AN ENTRY PORCH IS ROOFED GROUND AND IS NOT AT GRADE, so it is counted apart.
+    # WP-11.9 put a hyphen in the built extent because "the hyphen is roofed ground"; whether a
+    # porch on a flank is built extent by the same sentence is NOT ruled, so the lot cap is
+    # measured without it and the width it covers is published beside the cap:
+    # oq/a-porch-on-a-flank-is-roofed-ground-the-lot-cap-does-not-count.
+    _porches = [a for a in _all_aps if a.get("kind") == "porch"]
+    row.pop("porches", None)
+    if _porches:
+        _els = _elements().elements(plan)
+        _iv = [(e["x"], e["x"] + e["W"]) for e in _els] + \
+              [(a["rect"]["x_ft"], a["rect"]["x_ft"] + a["rect"]["width_ft"]) for a in _porches]
+        row["porches"] = {
+            "count": len(_porches),
+            "covered_width_ft": round(_elements().union_measure(_iv), 2),
+            "in_the_built_extent": False,
+            "note": ("An entry porch is roofed ground outside the block. `built_extent_width_ft` "
+                     "and `fits_lot` are measured WITHOUT it; whether a porch on a flank is "
+                     "built extent is not ruled.")}
+    aps = [a for a in _all_aps if a.get("at_grade")]
     if not aps:
         row.pop("at_grade", None)
         return

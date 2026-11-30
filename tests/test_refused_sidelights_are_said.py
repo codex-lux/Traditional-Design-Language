@@ -60,10 +60,21 @@ def front():
     elev = copy.deepcopy(placed_elev)
     # DRIVE the passage window back to where the placer seated it before WP-15.6: its right jamb
     # MIN_SOLID_FT (12 in) from the leaf, every field the rect is read from shifted together
-    win = max((p for p in elev["faces"][face]["placed"] if p["kind"] == "window"
-               and p["storey"] == ctl["storey"] and p["cx_in"] < ctl["cx_in"]),
-              key=lambda p: p["cx_in"])
-    d_in = (ctl["x0_in"] - 12.0 - win["width_in"] / 2.0) - win["cx_in"]
+    # WP-19.1 (30 Nov 2026): the window driven is the nearest one on the door's storey, on
+    # whichever side it stands. The front door is the passage's own now, on the block's centre
+    # line at 22.5 ft, and the placer refuses the passage's one front window for want of a run
+    # beside the doorcase. West of the door the front is the dining room and the butler's
+    # pantry, which declare no window on it, so no ground window stands to the door's left.
+    # The nearest is the library's, to its right, and it is moved until its near jamb is 12 in
+    # from the leaf, as the passage window was before.
+    same = [p for p in elev["faces"][face]["placed"] if p["kind"] == "window"
+            and p["storey"] == ctl["storey"]]
+    assert same, "the premise: the entrance storey of the front carries a placed window to drive"
+    win = min(same, key=lambda p: abs(p["cx_in"] - ctl["cx_in"]))
+    if win["cx_in"] < ctl["cx_in"]:
+        d_in = (ctl["x0_in"] - 12.0 - win["width_in"] / 2.0) - win["cx_in"]
+    else:
+        d_in = (ctl["x1_in"] + 12.0 + win["width_in"] / 2.0) - win["cx_in"]
     win["cx_in"] += d_in
     win["u_ft"] = round(win["u_ft"] + d_in / 12.0, 4)
     win["along_ft"] += d_in / 12.0

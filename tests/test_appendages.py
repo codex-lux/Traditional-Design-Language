@@ -161,8 +161,12 @@ def test_the_corpus_places_three_appendages_and_refuses_three_by_name():
     placed, refused = [], []
     for name, sol in _all():
         ap = sol.get("appendages") or {}
-        placed += [(name, e["room"], e["wall"]) for e in ap.get("placed", [])]
-        refused += [(name, e["room"], e["code"]) for e in ap.get("unplaced", [])]
+        # WP-19.1: the pass places entry porches too. This census is of the at-grade
+        # appendages it was written for; tests/test_porch_outside.py counts the porches.
+        placed += [(name, e["room"], e["wall"]) for e in ap.get("placed", [])
+                   if e.get("type") != "entry-porch"]
+        refused += [(name, e["room"], e["code"]) for e in ap.get("unplaced", [])
+                    if e.get("type") != "entry-porch"]
     assert len(placed) == PLACED, placed
     assert len(refused) == REFUSED, refused
     assert sorted(placed) == [
@@ -360,13 +364,20 @@ def test_the_shipped_terrace_really_is_refused_now():
     passing for a reason that has stopped being true."""
     sol = _solved(str(ROOT / "plans" / "tidewater-georgian-careful.json"))
     ap = sol.get("appendages") or {}
-    assert [e["room"] for e in ap.get("placed", [])] == []
+    # WP-19.1 places this house's entry porch through the same pass; the terrace is the subject
+    assert [e["room"] for e in ap.get("placed", []) if e.get("kind") != "porch"] == []
     ref = {e["room"]: e for e in ap.get("unplaced", [])}
     assert ref["terrace"]["code"] == "no-face-both-readings-admit"
     assert sorted(ref["terrace"]["declared"]) == ["E", "N", "S"]
     # `["S", "W"]` until Phase 17: the gridded wing (ruling 4) is 3.68 ft shallower and centred on
     # the main block, so the breakfast room in it reaches only the S boundary now
-    assert sorted(ref["terrace"]["outside"]) == ["S"]
+    # WP-19.1 (30 Nov 2026): `["S"]` -> `["N", "W"]`. The house is re-placed behind its porch, the
+    # main block is 36.02 ft deep where it was 37.24, and the breakfast room is drawn in the
+    # wing's north-west corner where it stood on the wing's south side. The property is unmoved
+    # and is asserted first: E, the one face both readings admit, is not a face the placement
+    # puts outside, so the terrace is still refused by name.
+    assert "E" not in ref["terrace"]["outside"]
+    assert sorted(ref["terrace"]["outside"]) == ["N", "W"]
     # AND THE STRIP NO LONGER PUTS IT BACK, WHICH IS A FINDING AND NOT A BROKEN FIXTURE.
     # Measured on the merged tree, the one-rectangle reading refuses the terrace TOO, and by a
     # different route: it declares E/N/S, so WP-11.10's both-readings rule admits E alone (N and
@@ -379,7 +390,10 @@ def test_the_shipped_terrace_really_is_refused_now():
     # second reading -- and re-authoring the declared faces to place it is what that entry
     # forbids.
     one = _one_rectangle_solved()
-    assert [e["room"] for e in (one.get("appendages") or {}).get("placed", [])] == []
+    # WP-19.1 (30 Nov 2026): the one-rectangle reading places its entry porch through this pass
+    # as the shipped one does; the terrace is the subject, and it is still not placed.
+    assert [e["room"] for e in (one.get("appendages") or {}).get("placed", [])
+            if e.get("kind") != "porch"] == []
     assert {e["room"]: e["code"] for e in (one.get("appendages") or {}).get("unplaced", [])} \
         == {"terrace": "no-face-both-readings-admit"}
     # THE PREMISE THIS CONTROL IS ACTUALLY FOR: the strip must not be a no-op. It was asserted
@@ -424,7 +438,10 @@ def test_place_interior_reads_the_appendage_rects_and_rect_is_left_alone():
     unplaced. The rectangle is threaded into the ONE reader that needs it, on WP-11.9's
     `bounds=` precedent."""
     src = (ROOT / "build" / "openings.py").read_text()
-    assert "def _place_interior(level_rooms, occupied, report, appendages=None):" in src
+    # the PARAMETER ORDER, not the literal line: WP-19.1 added `porches` after `appendages`
+    import inspect
+    assert list(inspect.signature(OP._place_interior).parameters)[:4] == [
+        "level_rooms", "occupied", "report", "appendages"]
     assert "ra, rb = _r(a), _r(b)" in src
     assert src.count("def _rect(r):") == 1
     body = src[src.index("def _rect(r):"):src.index("def _shared(")]
@@ -492,9 +509,11 @@ def test_the_one_cause_of_twenty_seven_fatals_is_named_once_beside_them():
         for f in PC.check(sol)["findings"]:
             if f.get("kind") == "outside-is-only-an-appendage":
                 named.append(name)
-    assert sorted(named) == ["good-02-portico-library-house.json",
-                             "good-04-rambling-porch-farmhouse.json",
-                             "good-07-diamond-plan-house.json"], named
+    # THREE PLANS UNTIL WP-19.1 (30 Nov 2026), ONE SINCE. `good-02` and `good-04` each carry an
+    # entry porch, and a placed porch is outside too: it is the way in, where a terrace is a
+    # garden, so on those two the walk no longer starts at a terrace alone. `good-07` has no
+    # porch and no placed outside door, and its row is unmoved.
+    assert sorted(named) == ["good-07-diamond-plan-house.json"], named
     # AND THE NUMBER IS PINNED, because the report quotes it and a quoted number nothing holds
     # goes stale in silence. The first draft of that report said "26" -- the NET, one cleared
     # against twenty-seven created -- and published it as the number created. Both halves are
@@ -504,13 +523,15 @@ def test_the_one_cause_of_twenty_seven_fatals_is_named_once_beside_them():
         n = len([f for f in PC.check(sol)["findings"] if f.get("kind") == "unreachable"])
         if n:
             per[name] = n
-    assert per["good-02-portico-library-house.json"] == 7
+    # 7 -> 4 AT WP-19.1: entered through its portico, three more rooms have a route
+    assert per["good-02-portico-library-house.json"] == 4
     # 10 -> 7 AT WP-11.18. `good-04` names an entrance face, so `partition`'s closer-side rule
     # re-places it; three of its ten unreachable rooms get a door the placement can draw. Its
     # `outside-is-only-an-appendage` row above is UNMOVED, which is the half this test is about:
     # the plan still has no placed exterior door, so the walk still starts at the terrace.
     # `good-02`, which the entrance selector refuses, is unmoved at 7 -- the control.
-    assert per["good-04-rambling-porch-farmhouse.json"] == 7
+    # AND 7 -> 4 AT WP-19.1, by its two porches
+    assert per["good-04-rambling-porch-farmhouse.json"] == 4
     # 10 -> 4 AT WP-11.18, the same cause as `good-04` above and the largest movement in the
     # corpus: this plan's fatal count falls 13 -> 7 and its undrawable doors 17 -> 8. Its
     # `outside-is-only-an-appendage` row is likewise unmoved -- the cause is still named once
@@ -571,9 +592,15 @@ def test_the_ground_an_appendage_covers_is_beside_the_built_extent_and_not_in_it
     assert row["built_extent_width_ft"] == fw
     ag = row["at_grade"]
     assert ag["appendages"] == 1 and ag["in_the_built_extent"] is False
+    # WP-19.1: this house's portico is placed by the same pass and is counted APART, under
+    # `porches`. It is roofed ground and not at grade, and it stands on the front, inside the
+    # block's own width: oq/a-porch-on-a-flank-is-roofed-ground-the-lot-cap-does-not-count
+    assert row["porches"]["count"] == 1 and row["porches"]["in_the_built_extent"] is False
+    assert row["porches"]["covered_width_ft"] == fw
     # the terrace's own DEPTH is what it adds across the width, read off the placed rectangle
     # rather than pinned: a literal here could only ever be bumped.
-    dep = float(sol["appendages"]["placed"][0]["rect"]["width_ft"])
+    dep = float(next(a for a in sol["appendages"]["placed"]
+                     if a.get("kind") != "porch")["rect"]["width_ft"])
     assert ag["covered_width_ft"] == fw + dep, (
         "the terrace's depth is outside the built extent and inside the covered figure")
     assert ag["covered_width_ft"] > row["built_extent_width_ft"], (
@@ -709,7 +736,13 @@ def test_derive_openings_draws_a_door_to_an_appendage_and_refuses_it_without_one
     # `passage-library`, `passage-stair` and `upperpassage-chamber2` drawable, and `backhall-kitchen`,
     # `cellarstair-kitchen`, `drawing-dining`, `dressing-primarybath`, `landing-upperpassage` and
     # `primary-primarybath` undrawable. Seven out, six in, on one record; `good-02` unmoved at 5.
-    for pf, n in ((ROOT / "plans" / "tidewater-georgian-careful.json", 11),
+    # WP-19.1 (30 Nov 2026): 11 -> 5 on the Tidewater record, the figure that package's report
+    # publishes. The porch is outside the block and the passage runs from the front wall to the
+    # rear, so the rooms off it share wall with it again. The five left are `butlers-backhall`,
+    # `backhall-kitchen`, `breakfast-terrace`, `landing-upperpassage` and `upperpassage-chamber3`.
+    # `good-02` reads 5 again and is no longer the control: it carries a portico, so it was
+    # re-placed too and its five are a different five.
+    for pf, n in ((ROOT / "plans" / "tidewater-georgian-careful.json", 5),
                   (ROOT / "plans" / "reference" / "good-02-portico-library-house.json", 5)):
         sol = _one_rectangle_solved() if pf is None else _solved(str(pf))
         fp = sol["footprint"]
@@ -729,7 +762,13 @@ def test_derive_openings_draws_a_door_to_an_appendage_and_refuses_it_without_one
         # door to a room with no rectangle is correctly undrawable -- which is the OTHER half of
         # this very test, three assertions above. The claim being guarded is that a PLACED
         # appendage's door is drawable, so it is asserted where there is one.
-        if sol["appendages"]["placed"]:
+        # WP-19.1 (30 Nov 2026): `placed` holds the house's entry porch too, so "has a placed
+        # appendage" would be true of the Tidewater record whose terrace is refused. The branch
+        # reads the terrace itself, and both branches are asserted to be reached.
+        _terrace_placed = [a for a in sol["appendages"]["placed"] if a["room"] == "terrace"]
+        assert bool(_terrace_placed) == (pf.name.startswith("good-02")), (
+            "the specimens swapped: one plan must place its terrace and the other refuse it")
+        if _terrace_placed:
             assert not [u for u in und if "terrace" in (u["from"], u["to"])]
         else:
             assert [u for u in und if "terrace" in (u["from"], u["to"])], (
@@ -753,7 +792,9 @@ def test_the_appendage_is_drawn_open_and_not_as_a_mass():
     finally:
         out.unlink(missing_ok=True)
     assert svg.count('data-appendage="terrace"') == 1
-    assert svg.count('<rect class="ap"') == 1
+    # two since WP-19.1: the terrace and this house's portico, both drawn open
+    assert svg.count('<rect class="ap"') == 2
+    assert svg.count('data-appendage="portico"') == 1
     assert ">TERRACE<" in svg, "the appendage is drawn without its name"
     # `.ap` is the fine pen with no fill -- not poché, which is what `.st` (the stoop) takes
     style = svg[svg.index("<style>"):svg.index("</style>")]
@@ -773,15 +814,19 @@ def test_the_appendage_rect_is_inside_the_drawn_plate():
     # states -- one of the block's two vertical faces, not a particular one.
     sol = _solved(str(ROOT / "plans" / "reference" /
                       "good-02-portico-library-house.json"))
-    rects = RP.appendage_rects(sol)
+    # the terrace's rectangle; WP-19.1 places this house's portico through the same list
+    _terr = [a for a in sol["appendages"]["placed"] if a.get("kind") != "porch"]
+    assert len(RP.appendage_rects(sol)) == 2 and len(_terr) == 1
+    rects = [r for r in RP.appendage_rects(sol)
+             if (r["x_ft"], r["y_ft"]) == (_terr[0]["rect"]["x_ft"], _terr[0]["rect"]["y_ft"])]
     assert len(rects) == 1
-    wall = sol["appendages"]["placed"][0]["wall"]
+    wall = _terr[0]["wall"]
     fw = float(sol["footprint"]["width_ft"])
     assert wall in ("E", "W"), "this specimen is a side terrace; the depth runs across x"
     near = rects[0]["x_ft"] + rects[0]["width_ft"] if wall == "W" else rects[0]["x_ft"]
     assert near == (0.0 if wall == "W" else fw), (
         f"the terrace does not abut the block's {wall} face: {rects[0]}")
-    assert rects[0]["width_ft"] == float(sol["appendages"]["placed"][0]["rect"]["width_ft"])
+    assert rects[0]["width_ft"] == float(_terr[0]["rect"]["width_ft"])
     assert rects[0]["area_sf"] == round(rects[0]["width_ft"] * rects[0]["depth_ft"])
     # AND THE DRAWN MARK IS ON THE PLATE, which is the question `appendage_rects` exists to
     # answer. Reading the function's return would pass with the call removed from `_pts`.
@@ -858,7 +903,13 @@ def test_the_appendage_rect_is_inside_the_drawn_plate():
 # grid (27 x 23 ft where the two-quantum allowance made it 27 x 26.68; the hyphen 16 ft for 18). Measured
 # per plan against the parent commit `6fcc665` on the search engine: 15 of the 16 shipped placements are
 # byte-identical and the sixteenth is `plans/tidewater-georgian-careful.json`, the one tagged record.
-CORPUS_PLACEMENT_SHA = "d35a1ff2d00dfce5"   # was 0e454336df58c1fa
+# WP-19.1 (30 Nov 2026): d35a1ff2d00dfce5 -> 1aac081038508e91, with `tests/test_elements.py`'s
+# copy. An entry porch takes no rectangle in the block now and the room behind it is anchored on
+# the entrance front. Re-derived per plan against a worktree of the parent commit `32de6a2`, which
+# reproduced the old pin first: eleven of sixteen placements differ, exactly the eleven plans with
+# an entry-porch room, and bad-03, bad-06, good-03, good-05 and good-07 are byte-identical. The
+# terrace pass still writes nothing to a room; what moved the placement is the porch.
+CORPUS_PLACEMENT_SHA = "1aac081038508e91"   # was d35a1ff2d00dfce5
 
 
 def test_placing_the_terrace_moved_no_shipped_placement():

@@ -297,7 +297,8 @@ def room_front_bays(plan, level=0, C=None):
             spans = [b["bay"] for b in r["bays_out"] if x0 - 1e-9 <= b["centre_ft"] <= x1 + 1e-9]
             declared = sum(int(w.get("count") or 1) for w in (rm.get("windows") or [])
                            if (w.get("wall") or "").upper() == front)
-            has_door = any(d.get("to") == "exterior" and (d.get("wall") or "").upper() == front
+            has_door = any((d.get("to") == "exterior" or d.get("outward"))
+                           and (d.get("wall") or "").upper() == front
                            for d in (rm.get("doors") or []))
             # The door's bay is not a window bay, so a room carrying the front door wants one
             # fewer window than it spans bays. Stated rather than folded in silently.

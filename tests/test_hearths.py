@@ -418,9 +418,40 @@ class TestTheStackStandsOverAFire:
     def test_two_fires_on_one_flue_are_one_stack(self):
         """The drawing room and the dining room share `west-stack`, which is what a pair of
         paired end chimneys joined by an arched curtain means."""
-        placed = GEO.solve(tidewater_one_element(), None, 60, engine="heuristic")
-        ch = RF.build_roof(placed, section=ST.build_section(placed))["chimneys"]
+        # WP-19.1 (30 Nov 2026): read on the record as shipped, and then driven. The porch is
+        # outside the block and the passage runs front to rear, and on the one-element reading
+        # this used, that leaves the library's fire alone on a boundary wall: one stack. The
+        # shipped record draws a stack at each gable again (the drawing room's fire on the west
+        # face, the library's on the east), so it is the house that "draws two stacks" the
+        # helper's docstring asks for. Its third fire, the dining room's, is refused 7.0 ft
+        # inboard, so no flue on it serves two fires. That was already so on the reading this
+        # replaced, where the west flue served the dining room alone. The second half puts the
+        # dining room on the west face by hand, so the west flue does serve two fires, and the
+        # count is still two.
+        import copy
+        saved = GEO._SOLVE_CACHE
+        GEO._SOLVE_CACHE = {}
+        try:
+            placed = copy.deepcopy(GEO.solve(tidewater(), None, 60, engine="heuristic"))
+        finally:
+            GEO._SOLVE_CACHE = saved
+        ch = RF.build_roof(placed, section=ST.build_section(placed, geometry_result=placed))["chimneys"]
         assert len(ch["positions"]) == 2, "three fires on two flues must give two stacks"
+        assert sorted(f["flue"] for f in placed["hearths"]["flues"]) == ["east-stack", "west-stack"]
+        # the drive: the dining room and the butler's pantry, which stands between it and the
+        # west face, change rectangles. The pantry states no hearth.
+        TH = modcache.load("threshold", os.path.join(ROOT, "build", "threshold.py"))
+        rooms = {r["id"]: r for r in placed["levels"][0]["rooms"]}
+        din, but = rooms["dining"], rooms["butlers"]
+        assert but["geometry"]["x_ft"] == 0.0 and din["geometry"]["x_ft"] > 0.0, (
+            "the premise: the pantry holds the west face in front of the dining room")
+        din["geometry"], but["geometry"] = but["geometry"], din["geometry"]
+        TH.hearth_pass(placed, PC.load_corpus(), {})
+        west = next(f for f in placed["hearths"]["flues"] if f["flue"] == "west-stack")
+        assert sorted(west["serves"]) == ["dining", "drawing"], (
+            "the drive did not put two fires on the west flue", west)
+        ch = RF.build_roof(placed, section=ST.build_section(placed, geometry_result=placed))["chimneys"]
+        assert len(ch["positions"]) == 2, "two fires on one flue drew a stack apiece"
 
     def test_a_declared_record_says_it_could_not_position_them(self):
         """THE STATE A TWO-STATE NOTE GOT WRONG ON ITS FIRST RUN. This plan states three
@@ -713,22 +744,31 @@ def test_an_opening_no_record_states_is_drawn_at_the_named_default_and_said(tmp_
         GEO._SOLVE_CACHE = saved
     scale = 13.0
 
+    # WP-19.1 (30 Nov 2026): the specimen is the first fire the placement draws, read off the
+    # record, where this named the dining room. The dining room is drawn inboard beside the
+    # butler's pantry now and its fire is refused, so the plate draws no opening for it. On
+    # this placement the first drawn fire is the drawing room's.
+    row = next((b for b in placed["hearths"]["breasts"] if b["drawn"]), None)
+    assert row, "the premise: the placement draws at least one fire"
+    rid = row["room"]
+    name = next(r for lv in placed["levels"] for r in lv["rooms"] if r["id"] == rid)["name"]
+
     def drawn(rec):
         out = str(tmp_path / "p.svg")
         RP.render(rec, out)
-        m = re.search(r'<title>Dining Room: fireplace([^<]*)</title></rect>\s*'
+        m = re.search(r'<title>' + re.escape(name) + r': fireplace([^<]*)</title></rect>\s*'
                       r'<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"',
                       open(out, encoding="utf-8").read())
-        assert m, "the premise: the dining room's breast and its opening are drawn"
+        assert m, f"the premise: the breast of {rid} and its opening are drawn"
         x1, y1, x2, y2 = (float(v) for v in m.groups()[1:])
         return m.group(1), ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
 
-    dining = next(r for lv in placed["levels"] for r in lv["rooms"] if r["id"] == "dining")
-    stated = dining["hearth"][0]["width_in"]
+    dining = next(r for lv in placed["levels"] for r in lv["rooms"] if r["id"] == rid)
+    stated = dining["hearth"][row["index"]]["width_in"]
     said, length = drawn(placed)
     assert f"{stated} in opening" in said and abs(length - stated / 12 * scale) < 0.2, (said, length)
     unstated = copy.deepcopy(placed)
-    next(r for lv in unstated["levels"] for r in lv["rooms"] if r["id"] == "dining")["hearth"][0].pop("width_in")
+    next(r for lv in unstated["levels"] for r in lv["rooms"] if r["id"] == rid)["hearth"][row["index"]].pop("width_in")
     said, length = drawn(unstated)
     assert "opening not stated, drawn at 36 in (hearths.DEFAULT_OPENING_IN" in said, said
     assert abs(length - HE.DEFAULT_OPENING_IN / 12 * scale) < 0.2, length

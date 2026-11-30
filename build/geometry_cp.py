@@ -1313,6 +1313,12 @@ def _build(plan, prep, fpd, ewalls, downgraded=frozenset(), objective=True,
         # room, or more than one, the axis is UNJUDGED and nothing is pinned: a spine the record
         # does not single out is not one this engine may invent.
         _entered = set()
+        if lvl == 0:
+            # WP-19.1. An appended porch is not in the model (it takes no rectangle), and the
+            # room it doors into is the room the front door opens into.
+            for _t in GEO.porch_served(plan, 0):
+                if (lvl, _t) in rooms and _cls((idx0.get(_t) or {}).get("type")) == "circulation":
+                    _entered.add(_t)
         for r in rs:
             if _cls(r.get("type")) != "threshold":
                 continue
@@ -1697,6 +1703,28 @@ def _build(plan, prep, fpd, ewalls, downgraded=frozenset(), objective=True,
     Wi0, Hi0 = int(round(fpd["W"] * U)), int(round(fpd["H"] * U))
     if ewalls:
         byid = {r["id"]: r for r in ground}
+        # WP-19.1. THE ROOM BEHIND AN APPENDED PORCH IS THE ENTRY. The porch stands outside
+        # the block and is not in this model; the room it doors into must stand on the face
+        # the porch declares, on its own element's boundary. Hard, and one literal per room,
+        # exactly as the threshold room's pin below.
+        for _t, _faces in sorted(GEO.porch_served(plan, 0).items()):
+            if (0, _t) not in rooms:
+                continue
+            v = rooms[(0, _t)]
+            _p0x, _p0y, _p1x, _p1y = boxes[(0, _t)]
+            pins = {"S": v["y"] == _p0y, "N": v["y"] + v["h"] == _p1y,
+                    "W": v["x"] == _p0x, "E": v["x"] + v["w"] == _p1x}
+            onb = []
+            for wl in sorted(_faces):
+                b = m.NewBoolVar("")
+                m.Add(pins[wl]).OnlyEnforceIf(b)
+                onb.append(b)
+            if onb:
+                _nm = byid.get(_t, {}).get("name") or _t
+                lit = reqs.lit(f"the entrance faces {'/'.join(sorted(_faces))} and {_nm} is "
+                               f"entered from the porch in front of it — it must sit on that "
+                               f"front", kind="entrance")
+                m.AddBoolOr(onb).OnlyEnforceIf(lit)
         for r in ground:
             if _cls(r["type"]) != "threshold" or (0, r["id"]) not in rooms:
                 continue
@@ -2292,7 +2320,7 @@ def _score(rects_by_level, prep, levels, plan, fpd, ewalls, relax, bounds=None,
     ur = rects_by_level.get(1, {})
     sg = (GEO.level_score(gr, prep[0]) + GEO.exterior_score(gr, prep[0], W, H, bounds=bounds)
           + GEO.adjacency_score(gr, prep[0], levels[0]["rooms"])
-          + GEO.entrance_score(gr, prep[0], W, H, ewalls)
+          + GEO.entrance_score(gr, prep[0], W, H, ewalls, GEO.porch_served(plan, 0))
           + GEO.principal_and_service_score(gr, prep[0], W, H, ewalls)
           + GEO.ceremonial_score(gr, prep[0], W, H, ewalls)
           + GEO.centre_hall_symmetry_score(gr, prep[0], W, H))
@@ -3549,7 +3577,13 @@ def hard_fact_violations(plan, out, extra_downgraded=None):
 
 def _feasible_fixture():
     """A small plan whose declared facts CAN all hold: unique corners, a real
-    entry on the entrance front, satisfiable doors."""
+    entry on the entrance front, satisfiable doors.
+
+    RE-CUT AT WP-19.1 (30 Nov 2026). The porch is no longer in the model, so the block is
+    three rooms and not four, and the kitchen's declared N wall and the parlor's S could not
+    both hold with the hall on the front (proved: each restored alone has no placement). The
+    declared walls are the ones this block can keep: the parlor across the rear, the kitchen
+    on the west beside the hall."""
     return {
         "id": "cp-selftest-feasible", "name": "CP selftest, feasible",
         "style": "georgian-colonial-american",
@@ -3560,9 +3594,9 @@ def _feasible_fixture():
             {"id": "hall", "type": "entrance-hall", "width_ft": 10, "length_ft": 14,
              "doors": [{"to": "porch"}, {"to": "parlor"}, {"to": "kitchen"}]},
             {"id": "parlor", "type": "parlor", "width_ft": 14, "length_ft": 16,
-             "exterior_walls": ["S", "W"], "doors": [{"to": "hall"}]},
+             "exterior_walls": ["N", "W"], "doors": [{"to": "hall"}]},
             {"id": "kitchen", "type": "kitchen", "width_ft": 12, "length_ft": 14,
-             "exterior_walls": ["N"], "doors": [{"to": "hall"}]},
+             "exterior_walls": ["W"], "doors": [{"to": "hall"}]},
         ]}]}
 
 
@@ -3636,22 +3670,25 @@ def selftest():
         g = res["best"]["ground"]
         W, H = res["fpd"]["W"], res["fpd"]["H"]
         probs = []
-        px, py, pw, ph = g["porch"]
-        if py > 0.01:
-            probs.append("the entry porch is off the S front")
+        # WP-19.1. THE PORCH IS NOT IN THE MODEL: it stands outside the block and takes no
+        # rectangle. The entry is the hall it doors into, and that hall must stand on the
+        # front the porch declares -- the one hard `entrance` literal.
+        if "porch" in g:
+            probs.append("the entry porch took a rectangle in the block")
         kx, ky, kw, kh = g["kitchen"]
-        if abs((ky + kh) - H) > 0.01:
-            probs.append("kitchen is off its declared N wall")
+        if kx > 0.01:
+            probs.append("kitchen is off its declared W wall")
+        if res["solver"].get("downgraded_wall_pins"):
+            probs.append("a declared wall was released: "
+                         + ", ".join(res["solver"]["downgraded_wall_pins"]))
         hx, hy, hw, hh = g["hall"]
-        touching = (abs(px + pw - hx) < 0.01 or abs(hx + hw - px) < 0.01
-                    or abs(py + ph - hy) < 0.01 or abs(hy + hh - py) < 0.01)
-        if not touching:
-            probs.append("porch and hall do not share a wall despite their door")
+        if hy > 0.01:
+            probs.append("the hall behind the porch is off the S front")
         if probs:
             print("  FAIL feasible fixture: " + "; ".join(probs))
             failures += 1
         else:
-            print(f"  OK   feasible fixture: solved, entry on the front, doors touch "
+            print(f"  OK   feasible fixture: solved, the hall behind the porch on the front "
                   f"({res['solver']['status']}, {res['solver']['wall_time_s']}s)")
 
     res = solve_cp(_k5_fixture(), time_limit_s=25)

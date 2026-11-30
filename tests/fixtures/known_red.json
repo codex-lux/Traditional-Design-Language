@@ -28,11 +28,6 @@
       "why": "the elevation draws the main block's face and not the dependency's openings (oq/the-elevation-draws-the-main-blocks-face-and-not-the-buildings). The search is deterministic: this row fails on every run."
     },
     {
-      "id": "tests/test_sheet_coherence.py::test_declared_stacks_land_by_containment[candidate-heuristic]",
-      "kind": "gate-search",
-      "why": "the placer does not hold the record's declared stacks (the landing over the stair, the upper passage). The search is deterministic: this row fails on every run."
-    },
-    {
       "id": "tests/test_sheet_coherence.py::test_every_declared_door_is_drawable[candidate-heuristic]",
       "kind": "gate-search",
       "why": "the placer leaves declared doors with no shared wall to stand in. The search is deterministic: this row fails on every run."
@@ -153,39 +148,14 @@
       "why": "the stair is fitted into the hall the placer left; no landing above covers the well and the upper plate draws no stair. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
     },
     {
-      "id": "tests/test_sheet_coherence.py::test_no_entry_porch_is_enclosed_in_the_block[careful-heuristic]",
-      "kind": "phase-19-gate",
-      "why": "the placer tiles the footprint, so an entry porch is a room inside the block. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
-    },
-    {
-      "id": "tests/test_sheet_coherence.py::test_no_entry_porch_is_enclosed_in_the_block[careful-cp]",
-      "kind": "phase-19-gate",
-      "why": "the placer tiles the footprint, so an entry porch is a room inside the block. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
-    },
-    {
-      "id": "tests/test_sheet_coherence.py::test_no_entry_porch_is_enclosed_in_the_block[candidate-heuristic]",
-      "kind": "phase-19-gate",
-      "why": "the placer tiles the footprint, so an entry porch is a room inside the block. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
-    },
-    {
-      "id": "tests/test_sheet_coherence.py::test_no_entry_porch_is_enclosed_in_the_block[candidate-cp]",
-      "kind": "phase-19-gate",
-      "why": "the placer tiles the footprint, so an entry porch is a room inside the block. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
-    },
-    {
-      "id": "tests/test_sheet_coherence.py::test_the_centre_passage_runs_from_the_front_to_the_rear[careful-heuristic]",
-      "kind": "phase-19-gate",
-      "why": "a parti states no positions, so the passage is not held across the pile. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
-    },
-    {
       "id": "tests/test_sheet_coherence.py::test_the_centre_passage_runs_from_the_front_to_the_rear[careful-cp]",
       "kind": "phase-19-gate",
-      "why": "a parti states no positions, so the passage is not held across the pile. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
+      "why": "WP-19.1 put the porch outside and the passage on the front wall. On the prover the passage reaches the rear wall on some runs and stops short on others (oq/the-prover-draws-a-centre-passage-that-does-not-go-through); WP-19.2 states the arrangement."
     },
     {
       "id": "tests/test_sheet_coherence.py::test_the_centre_passage_runs_from_the_front_to_the_rear[candidate-cp]",
       "kind": "phase-19-gate",
-      "why": "a parti states no positions, so the passage is not held across the pile. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
+      "why": "WP-19.1 put the porch outside and the passage on the front wall. On the prover the passage reaches the rear wall on some runs and stops short on others (oq/the-prover-draws-a-centre-passage-that-does-not-go-through); WP-19.2 states the arrangement."
     },
     {
       "id": "tests/test_sheet_coherence.py::test_no_loose_piece_stands_against_another_piece[careful-heuristic]",
@@ -221,6 +191,11 @@
       "id": "tests/test_sheet_coherence.py::test_the_composed_double_pile_seats_no_outward_opening_against_another_room",
       "kind": "phase-19-gate",
       "why": "an outward door or window is seated on a wall an adjoining wing stands against: 4 of 28 on the frozen prover placement, the kitchen's outside door among them. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). The fixture is frozen, so this row fails on every run."
+    },
+    {
+      "id": "tests/test_sheet_coherence.py::test_the_elevations_openings_are_the_plans_placed_openings[candidate-heuristic]",
+      "kind": "gate-search",
+      "why": "the elevation draws the main block's face and not the dependency's openings (oq/the-elevation-draws-the-main-blocks-face-and-not-the-buildings). Since WP-19.1 the composer's candidate on the search is the double pile with an east wing, and its two wing openings at 55.29 and 59.51 ft are not on the main block's face. Pinned on Lucas's ruling of 30 Nov 2026 (asked: fix four, pin one). The search is deterministic: this row fails on every run."
     }
   ]
 }

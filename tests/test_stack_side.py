@@ -59,15 +59,21 @@ def shipped():
 @pytest.fixture(scope="module")
 def rear():
     """The dining room's stated fire moved to its N wall, on a flue of its own (auditor D's drive)."""
+    # WP-19.1 (30 Nov 2026): the drive moves the drawing room's fire, not the dining room's.
+    # With the porch outside the block and the passage running front to rear, the dining room
+    # is drawn in the block's south-west corner behind the butler's pantry and its N wall is an
+    # interior wall, so a fire moved there is refused and no stack is seated. The drawing room
+    # stands behind it on the rear (N) wall. The premise below still requires one stack
+    # outboard of the rear wall, whichever room carries it.
     plan = _tidewater()
     moved = 0
     for lv in plan["levels"]:
         for r in lv["rooms"]:
-            if r["id"] == "dining":
+            if r["id"] == "drawing":
                 r["hearth"][0]["wall"] = "N"
                 r["hearth"][0]["flue"] = "north-stack"
                 moved += 1
-    assert moved == 1, "the premise: the shipped record states the dining room's fire"
+    assert moved == 1, "the premise: the shipped record states the drawing room's fire"
     el = _elevation(plan)
     fp = el["footprint"]
     north = [c for c in el["roof_record"]["chimneys"]["positions"]
@@ -134,7 +140,7 @@ def test_the_front_sees_the_rear_stack_above_the_ridge_only(rear):
     assert "THEY STAND BEHIND THE FAR WALL, SO THE HOUSE HIDES THEM UP TO THE RIDGE" in said
 
 
-def test_its_own_wall_and_both_gables_see_it_from_the_ground(rear):
+def test_its_own_wall_and_both_gables_see_it_from_the_ground(rear, shipped):
     el, stack = rear
     D = el["footprint"]["depth_ft"]
     for face, rel in (("N", "front"), ("E", "end"), ("W", "end")):
@@ -162,6 +168,17 @@ def test_its_own_wall_and_both_gables_see_it_from_the_ground(rear):
     assert ("THEY STAND AT THE FAR END" in said) == bool(far_end), (
         "the far-end note does not follow the far-end stacks the E face draws above the roof",
         len(far_end))
+    # WP-19.1 (30 Nov 2026): the drive moves the drawing room's fire north now, and the dining
+    # room's fire, left on the west flue, is refused 7.0 ft inboard. So the driven house has no
+    # west stack, the E face draws no far-end stack, and the note is not said. That leaves the
+    # equality above holding on its empty side only. The side where the note is said is read on
+    # the shipped record, whose west stack shows above the roof on the E face.
+    assert not far_end, ("the driven house seats a far-end stack again; say which", far_end)
+    sfp = shipped["footprint"]
+    s_above = [mk for mk in EL.stack_marks(shipped, "E")["marks"] if not mk["from_grade"]]
+    assert [EL.stack_side(mk["stack"], sfp) for mk in s_above] == ["W"], (
+        "the premise: the shipped E face draws the west stack above the roof", s_above)
+    assert "THEY STAND AT THE FAR END" in " ".join(_svg(shipped, "E").split())
 
 
 def test_a_stack_beside_the_face_is_drawn_behind_it_and_one_before_its_wall_in_front(rear):

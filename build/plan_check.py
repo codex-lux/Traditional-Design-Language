@@ -782,6 +782,12 @@ def drawn_layer(plan, rooms, level_of, C, F):
         if _ap.get("at_grade") and not _ap.get("roofed") and _ap.get("room") in ok_edges:
             outside.add(_ap["room"])
             _from_appendage.add(_ap["room"])
+        # WP-19.1. A PLACED ENTRY PORCH IS OUTSIDE TOO, and it is not the roofed mass the
+        # sentence above keeps out: its own record says it has no walls, and the pass wrote
+        # `open_sided` from that. A person standing on it has not yet come in. It is NOT
+        # counted in `_from_appendage`: a porch is the way in, where a terrace is a garden.
+        elif _ap.get("kind") == "porch" and _ap.get("open_sided") and _ap.get("room") in ok_edges:
+            outside.add(_ap["room"])
     # AND THE ROOT CAUSE IS NAMED ONCE BESIDE THE ROOMS IT STRANDS. Measured on the sixteen
     # plans: seeding `outside` from a terrace clears one fatal on `tidewater-georgian-careful`
     # and turns three COULD-NOT-EVALUATE verdicts into 27 `unreachable` fatals -- `good-02` 7,
@@ -1483,8 +1489,8 @@ def drawn_layer(plan, rooms, level_of, C, F):
         for d in (room.get("doors") or []):
             if d.get("unplaced") or d.get("wall") != wall:
                 continue
-            if d.get("to") == "exterior":
-                return d
+            if d.get("to") == "exterior" or d.get("outward"):
+                return d                      # WP-19.1: or onto an appended porch
             nb = rooms.get(d.get("to"))
             if nb and (C["rooms"].get(nb["type"]) or {}).get("function_class") == "threshold":
                 if any(x.get("to") == "exterior" and not x.get("unplaced")
@@ -1494,7 +1500,39 @@ def drawn_layer(plan, rooms, level_of, C, F):
 
     axis_census = {"no_threshold_room": 0, "no_exterior_door": 0,
                    "entry_door_unplaced": 0,
-                   "passage_has_no_through_axis": 0, "compared": 0, "found": 0}
+                   "passage_has_no_through_axis": 0, "compared": 0, "found": 0,
+                   "entered_from_an_appended_porch": 0}
+    # WP-19.1. WHERE THE PORCH STANDS OUTSIDE THE BLOCK THE FRONT DOOR IS THE ROOM'S OWN.
+    # There is one opening and not two, so no offset between them exists to measure. What
+    # can still be wrong is the wall: a front door in the flank of a room that runs through.
+    for rid, r in rooms.items():
+        if not placed.get(rid):
+            continue
+        for d in (r.get("doors") or []):
+            if not d.get("outward") or d.get("unplaced") or not d.get("wall"):
+                continue
+            axis_census["entered_from_an_appended_porch"] += 1
+            if (C["rooms"].get(r["type"]) or {}).get("function_class") != "circulation":
+                continue
+            _thr = None
+            for a, b in (("N", "S"), ("E", "W")):
+                if _reaches_outside(r, a) and _reaches_outside(r, b):
+                    _thr = (a, b)
+                    break
+            if not _thr:
+                axis_census["passage_has_no_through_axis"] += 1
+                continue
+            axis_census["compared"] += 1
+            if d["wall"] not in _thr:
+                axis_census["found"] += 1
+                _add("serious", "drawn",
+                      f"The front door is in the {d['wall']} wall while "
+                      f"{r.get('name') or rid} runs {_thr[0]} to {_thr[1]} — you arrive on "
+                      f"its flank and turn, rather than at the end of its axis. "
+                      f"rooms/entrance-hall.json: \"the hall is its front end, and the axis "
+                      f"must continue to a rear opening\".",
+                      room=rid, kind="drawn-entrance-off-axis",
+                      fix="Bring the porch onto the end of the passage.")
     for rid, r in rooms.items():
         if (C["rooms"].get(r["type"]) or {}).get("function_class") != "threshold":
             continue
@@ -1611,7 +1649,8 @@ def drawn_layer(plan, rooms, level_of, C, F):
             if fc not in ("threshold", "circulation"):
                 continue
             for d in (r.get("doors") or []):
-                if d.get("to") == "exterior" and not d.get("unplaced") and d.get("wall"):
+                if (d.get("to") == "exterior" or d.get("outward")) and not d.get("unplaced") \
+                        and d.get("wall"):
                     g = placed[rid]
                     # the face of the front door, as a point on the wall it sits in
                     if d["wall"] in ("N", "S"):
@@ -1620,7 +1659,7 @@ def drawn_layer(plan, rooms, level_of, C, F):
                     else:
                         pt = (g["x_ft"] + (g["width_ft"] if d["wall"] == "E" else 0.0),
                               float(d.get("position_ft") or g["y_ft"]))
-                    if front is None:
+                    if front is None or d.get("outward"):
                         front = pt
         if front and setback_rule and setback_rule.get("min_setback_ft"):
             need = float(setback_rule["min_setback_ft"])

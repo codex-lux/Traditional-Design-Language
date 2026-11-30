@@ -2818,6 +2818,18 @@ def _derive_measurements(elev):
 
     porch = next((r for lv in elev["section"]["geometry"]["levels"] for r in lv["rooms"]
                   if C["rooms"].get(r.get("type"), {}).get("id") == "entry-porch" and r.get("geometry")), None)
+    if not porch:
+        # WP-19.1. The porch stands outside the block and is on `plan.appendages`. Its depth
+        # is the figure the pass drew it at. WHERE THE KIT SIZED IT AS A STOOP IT IS NOT
+        # MEASURED AS A PORCH: rooms/entry-porch.json says a platform under 5 ft "has become
+        # a stoop, which is a legitimate thing with its own name", and the porch faults ask
+        # for a depth a person can sit in.
+        _ap = next((a for a in ((elev["section"]["geometry"].get("appendages") or {})
+                                .get("placed") or []) if a.get("kind") == "porch"), None)
+        _fig = ((_ap or {}).get("figures") or {}).get("depth_ft") or {}
+        if _ap and _fig.get("rule") != "ap-the-kit-sizes-a-stoop" and _fig.get("value"):
+            porch = {"geometry": {"width_ft": float(_fig["value"]),
+                                  "depth_ft": float(_fig["value"])}}
     if porch:
         g = porch["geometry"]
         porch_depth_ft = min(g["width_ft"], g["depth_ft"])

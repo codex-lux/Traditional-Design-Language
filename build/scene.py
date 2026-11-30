@@ -1086,6 +1086,18 @@ def _porch(plan, section, states):
                       u.get("reason") or "the record states no reason",
                       f"plan.threshold.unplaced[{u.get('rule')}]", cls="threshold")
 
+    # WP-19.1. AN ENTRY PORCH NOW STANDS OUTSIDE THE BLOCK, on `plan.appendages`, and this
+    # layer draws neither its floor nor its roof. While the porch was a room inside the
+    # footprint its floor was the ground slab and its roof the main roof, which is why nothing
+    # was missing; outside the block it has neither, and that is said rather than left blank.
+    for n, ap in enumerate((plan.get("appendages") or {}).get("placed") or []):
+        if ap.get("kind") == "porch":
+            states.cannot(f"the entry porch {ap.get('name') or ap.get('room')}",
+                          "the record appends it outside the block as a roofed platform with "
+                          f"no walls ({ap.get('rect')}); this layer draws no deck and no porch "
+                          "roof, and no record states the porch roof's form",
+                          f"plan.appendages.placed[{n}]", cls="threshold")
+
     g0 = next((st for st in (section.get("storeys") or []) if st.get("index") == 0), None) or {}
     floor = g0.get("grade_to_floor_ft")
     for n, st in enumerate(thr.get("steps") or []):

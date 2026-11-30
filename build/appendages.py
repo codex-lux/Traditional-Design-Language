@@ -51,9 +51,10 @@ REFUSALS = {
         "this room is not an at-grade appendage: its own record does not put it outside the "
         "block",
     "roofed":
-        "the record says this appendage is ROOFED, which makes it a mass with a roof over it "
-        "rather than a floor at grade; a roofed appended mass is a massing element and this "
-        "pass will not place one (oq/the-proving-engine-cannot-place-a-second-massing-element)",
+        "the record says this appendage is ROOFED and does not say it has no walls, which "
+        "makes it a mass with a roof over it rather than a floor at grade; a roofed appended "
+        "mass is a massing element and this pass will not place one "
+        "(oq/the-proving-engine-cannot-place-a-second-massing-element)",
     "not-on-the-ground":
         "an at-grade appendage stands on the ground and this one is declared above it",
     "no-door":
@@ -89,7 +90,18 @@ def is_at_grade_appendage(rtype, rooms):
     return isinstance(v, dict) and v.get("within_footprint") is False
 
 
-def served_face(appendage, served_rooms_boundaries):
+def is_open_porch(rtype, rooms):
+    """WP-19.1. A THRESHOLD room whose own record puts it outside the block with a roof and no
+    walls: the entry porch. `build/stacking.py::is_appended_porch` is the same three facts read
+    for the placer; this module is a leaf and may not load it, so `tests/test_porch_outside.py`
+    holds the two to one answer over every room record."""
+    r = (rooms or {}).get(rtype) or {}
+    v = r.get("void")
+    return (r.get("function_class") == "threshold" and isinstance(v, dict)
+            and v.get("within_footprint") is False and bool(v.get("open_sided")))
+
+
+def served_face(appendage, served_rooms_boundaries, entrance=()):
     """Which face of the house this appendage hangs on, or None where the record does not say.
 
     THE RECORD MEANS TWO DIFFERENT THINGS BY `exterior_walls` ON AN OUTDOOR ROOM, and the
@@ -123,6 +135,13 @@ def served_face(appendage, served_rooms_boundaries):
     for b in served_rooms_boundaries:
         outside |= set(b)
     cands = sorted(both & outside)
+    if len(cands) > 1 and entrance:
+        # WP-19.1. Where the record leaves more than one face, the entrance front decides, and
+        # only where it names exactly one of them. A wrapped porch declares two faces and is
+        # hung on the front; its return along the flank is not drawn, and the entry says so.
+        front = sorted(set(cands) & set(entrance))
+        if len(front) == 1:
+            return front[0]
     return cands[0] if len(cands) == 1 else None
 
 
@@ -167,6 +186,29 @@ def figures_for(appendage, depth_ft, run_ft, run_drawn):
     return out
 
 
+PORCH_RULES = [
+    {"id": "ap-the-porch-stands-in-front-of-its-door", "grade": "reading",
+     "statement": "An entry porch is appended outside the block on the face of the room it "
+                  "doors into. It takes no rectangle among the walled rooms, and the door "
+                  "between the two is the outside door of the house.",
+     "basis": "rooms/entry-porch.json description: \"The roofed platform in front of the door, "
+              "and the first room of the house even though it has no walls.\""},
+    {"id": "ap-a-wrapped-porch-hangs-on-the-front", "grade": "editorial",
+     "statement": "Where a porch's declared faces leave more than one the placement put "
+                  "outside, it hangs on the entrance front if that is exactly one of them. "
+                  "Its return along the other face is not drawn.",
+     "basis": "No record states which face of a wrapped porch carries the door; the entrance "
+              "front is the plan's own stated `entrance_faces`."},
+    {"id": "ap-the-kit-sizes-a-stoop", "grade": "reading",
+     "statement": "Where the style's kit makes `stoop-only` its one canonical porch type, the "
+                  "platform takes the kit's own stoop depth and platform width in place of "
+                  "the room's declared figures. Elsewhere the room's own figures stand.",
+     "basis": "build/threshold.py reads the kit's `steps_and_stoop` and `porch_depth` slots: "
+              "the depth is the one value all three stated depths admit (WP-11.4), and the "
+              "run is `platform_width_in`."},
+]
+
+
 RULES = [
     {"id": "ap-hangs-on-the-room-it-opens-to", "grade": "reading",
      "statement": "An at-grade appendage hangs on a room it declares a door to, and on no "
@@ -195,12 +237,17 @@ RULES = [
 
 # ------------------------------------------------------------------ the pass
 
-def appendage_pass(plan, rooms_catalogue, report, bounds_index, boundary_walls):
+def appendage_pass(plan, rooms_catalogue, report, bounds_index, boundary_walls,
+                   entrance=(), kit_porch=None):
     """Write `plan["appendages"]` and return `{level_index: {room_id: (x, y, w, h)}}`.
 
     `bounds_index(plan, level_rooms) -> {room_id: (x, y, W, H)}` and
     `boundary_walls(rect, bounds) -> {wall: (lo, hi)}` are `build/elements.py`'s, passed in
     because this module is a leaf. Nothing else is derived: every figure comes off the record.
+
+    WP-19.1. `entrance` is the plan's stated entrance walls and `kit_porch` is
+    `threshold.kit_porch(plan)`'s reading of the style's kit, both passed in for the same
+    reason. An entry porch is placed here too: see `is_open_porch` and `PORCH_RULES`.
     """
     placed, unplaced = [], []
     rects = {}
@@ -214,7 +261,8 @@ def appendage_pass(plan, rooms_catalogue, report, bounds_index, boundary_walls):
         idx = {r.get("id"): r for r in level_rooms}
         eb = bounds_index(plan, level_rooms)
         for r in level_rooms:
-            if not is_at_grade_appendage(r.get("type"), rooms_catalogue):
+            porch = is_open_porch(r.get("type"), rooms_catalogue)
+            if not porch and not is_at_grade_appendage(r.get("type"), rooms_catalogue):
                 continue
             rec = (rooms_catalogue or {}).get(r.get("type")) or {}
             void = rec.get("void") or {}
@@ -228,7 +276,7 @@ def appendage_pass(plan, rooms_catalogue, report, bounds_index, boundary_walls):
             def _refuse(code, **extra):
                 unplaced.append(dict(entry, reason=REFUSALS[code], code=code, **extra))
 
-            if void.get("roofed"):
+            if void.get("roofed") and not porch:
                 _refuse("roofed")
                 continue
             if lvi != 0:
@@ -251,7 +299,7 @@ def appendage_pass(plan, rooms_catalogue, report, bounds_index, boundary_walls):
                 bounds.append(boundary_walls(
                     (g["x_ft"], g["y_ft"], g["width_ft"], g["depth_ft"]),
                     eb.get(s["id"], (0.0, 0.0, 0.0, 0.0))))
-            face = served_face(r, bounds)
+            face = served_face(r, bounds, entrance if porch else ())
             if face is None:
                 _refuse("no-face-both-readings-admit", serves=serves,
                         declared=sorted(r.get("exterior_walls") or []),
@@ -259,6 +307,12 @@ def appendage_pass(plan, rooms_catalogue, report, bounds_index, boundary_walls):
                 continue
             depth_ft = r.get("width_ft")
             run_ft = r.get("length_ft")
+            kit_fig = None
+            if porch and kit_porch and kit_porch.get("depth_ft") and kit_porch.get("run_ft"):
+                # ap-the-kit-sizes-a-stoop: both figures or neither. One kit figure beside one
+                # of the room's would be a rectangle no record states.
+                kit_fig = kit_porch
+                depth_ft, run_ft = kit_porch["depth_ft"], kit_porch["run_ft"]
             if not depth_ft:
                 _refuse("no-depth", serves=serves)
                 continue
@@ -281,15 +335,46 @@ def appendage_pass(plan, rooms_catalogue, report, bounds_index, boundary_walls):
             x, y, w, h = (round(v, 3) for v in rect)
             drawn_run = h if face in ("E", "W") else w
             rects.setdefault(lvi, {})[r["id"]] = (x, y, w, h)
-            placed.append(dict(
-                entry, serves=serves, wall=face, at_grade=True,
+            figs = figures_for(r, float(depth_ft), float(run_ft), drawn_run)
+            if kit_fig:
+                for k in ("depth_ft", "run_ft"):
+                    figs[k]["rule"] = "ap-the-kit-sizes-a-stoop"
+                    figs[k]["declared"] = r.get("width_ft" if k == "depth_ft" else "length_ft")
+                figs["depth_ft"]["stated"] = kit_fig.get("stated")
+            item = dict(
+                entry, serves=serves, wall=face, at_grade=not porch,
                 roofed=bool(void.get("roofed")),
                 rect={"x_ft": x, "y_ft": y, "width_ft": w, "depth_ft": h},
-                figures=figures_for(r, float(depth_ft), float(run_ft), drawn_run),
-                rule="ap-the-face-both-readings-admit", grade="reading"))
+                figures=figs,
+                rule=("ap-the-porch-stands-in-front-of-its-door" if porch
+                      else "ap-the-face-both-readings-admit"), grade="reading")
+            if porch:
+                # the three facts a reader needs and may not look up: it is a porch, it is
+                # open on its outer sides, and nothing draws the roof the record says it has
+                item["kind"] = "porch"
+                item["open_sided"] = True
+                item["roof_drawn"] = False
+                # ONE SENTENCE, WRITTEN HERE AND PRINTED BY BOTH SHEETS. The bench may not
+                # compose a sentence about the corpus (the copy ratchet), and two renderers
+                # each wording it would be two spellings of one fact.
+                item["drawn_as"] = ("entry porch: a platform with no walls in front of %s on "
+                                    "its %s face; its roof is not drawn"
+                                    % (", ".join(serves), face))
+                decl = [w_ for w_ in (r.get("exterior_walls") or []) if w_ in WALLS]
+                both = sorted(w_ for w_ in decl if OPPOSITE[w_] not in decl)
+                if len(both) > 1:
+                    item["return_not_drawn"] = [w_ for w_ in both if w_ != face]
+            placed.append(item)
     plan["appendages"] = {
-        "placed": placed, "unplaced": unplaced, "rules": [dict(x) for x in RULES],
-        "note": ("An at-grade appendage is drawn outside the block and is NOT a massing "
+        "placed": placed, "unplaced": unplaced,
+        "rules": [dict(x) for x in RULES] + (
+            [dict(x) for x in PORCH_RULES]
+            if any(a.get("kind") == "porch" for a in placed)
+            or any(is_open_porch(u.get("type"), rooms_catalogue) for u in unplaced) else []),
+        "note": (("An entry porch is drawn outside the block as a platform with no walls; "
+                  "its roof is drawn by no layer. " if any(a.get("kind") == "porch"
+                                                           for a in placed) else "")
+                 + "An at-grade appendage is drawn outside the block and is NOT a massing "
                  "element: it has no walls, no storey, no roof plane, and it is not in the "
                  "built extent the lot cap is measured on (WP-11.9, ruling 2). It takes no "
                  "rectangle in the footprint, so its drawn size is not held against its own "

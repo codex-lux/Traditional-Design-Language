@@ -32,11 +32,26 @@ GEO = mc.load("geometry", os.path.join(BUILD, "geometry.py"))
 # door is written on both of its rooms -- and `spec-builder-colonial`'s are not, which is the
 # only shipped plan where the arithmetic under test can be wrong. It was wrong, and this file
 # certified it: see `test_a_room_whose_doors_were_all_unplaced...` below.
-PLANS = ["tidewater-georgian-careful", "spec-builder-colonial"]
+#
+# WP-19.1 (30 Nov 2026): a third plan joins them. With the entry porch outside the block both
+# shipped plans are re-placed, and on the new placement no stranded room of either is named by
+# a pair it did not declare: the spec Colonial's Family Room, the one instance, is reached now
+# (the control strands it at 2 declared, 1 realised, 2 pairs). Swept over the sixteen plans on
+# `engine="heuristic"`, exactly one stranded room still has the shape:
+# `bad-01-grilling-porch-ranch`'s `bedroom2` declares two doors, one is placed, and `clst2`
+# declares a door to it that it does not declare back, so it carries two unplaced pairs against
+# one unplaced door of its own. The retired `declared - len(pairs)` reads 0 there and the
+# record says 1, which is the case the guard below exists for.
+PLANS = ["tidewater-georgian-careful", "spec-builder-colonial",
+         "bad-01-grilling-porch-ranch"]
+
+
+def _load(pid):
+    return load_reference_plan(pid) if pid.startswith(("bad-", "good-")) else load_plan(pid)
 
 
 def _rows(pid):
-    placed = GEO.solve(load_plan(pid), engine="heuristic")
+    placed = GEO.solve(_load(pid), engine="heuristic")
     rooms = {r["id"]: r for lv in placed["levels"] for r in lv["rooms"]}
     out = []
     for f in PC.check(placed)["findings"]:
@@ -73,6 +88,12 @@ def test_the_premise_holds_some_room_declares_a_door_its_neighbour_does_not(rows
             if len(f["unplaced_pairs"]) > sum(1 for d in (room.get("doors") or []) if d.get("unplaced"))]
     assert asym, ("no stranded room is named by a pair it did not declare -- the case "
                   "`realised_doors` was getting wrong is no longer in the corpus")
+    # WP-19.1 (30 Nov 2026): and the miscount must DIFFER from the truth on one of them, or the
+    # premise holds and the guard below still could not tell the two expressions apart. A room
+    # with none of its own doors placed reads 0 under both.
+    differ = [f["room"] for f, room in rows
+              if max(0, f["declared_doors"] - len(f["unplaced_pairs"])) != _truly_realised(room)]
+    assert differ, "no stranded room separates the pair count from the room's own count"
 
 
 def test_every_stranded_room_states_what_was_realised(rows):
@@ -167,9 +188,35 @@ def test_a_plan_with_no_way_in_is_not_silent_about_rooms_joined_to_nothing():
     24 new ones on five plans (bad-01 7, bad-05 10, good-03 3, good-05 3, bad-04 1). This
     drives the state rather than naming one of those, so a corpus that stops producing it
     fails here rather than going quietly green."""
-    rows, noout, rooms = _cutoff("bad-05-two-story-spec-colonial")
-    assert noout, "premise: this plan places no exterior door, so the walk has no outside"
-    assert rows, "a plan with no way in said nothing about rooms joined to nothing"
+    # WP-19.1 (30 Nov 2026): the state is driven now, as the paragraph above always said it
+    # was. This test named `bad-05`, whose foyer had no way in. Its entry porch stands outside
+    # the block now and a placed porch is outside for the walk, so the walk starts there and
+    # reports 15 rooms unreachable where it reported none (and no `no-outside`). Every door to
+    # the outside or to a porch is removed from the declared record before it is placed, which
+    # is the house with no way in again. `good-03`, which states no entry porch and is
+    # byte-identical to the control, is read beside it undriven so the corpus's own instance
+    # is still held.
+    def _no_way_in(plan):
+        porches = {r["id"] for lv in plan["levels"] for r in lv["rooms"]
+                   if r.get("type") == "entry-porch"}
+        for lv in plan["levels"]:
+            for r in lv["rooms"]:
+                r["doors"] = [d for d in (r.get("doors") or [])
+                              if d["to"] != "exterior" and d["to"] not in porches
+                              and r["id"] not in porches]
+
+    _, undriven, _ = _cutoff("bad-05-two-story-spec-colonial")
+    assert not undriven, ("premise of the drive: as shipped, this plan's porch is its way in; "
+                          "if it has none again, name it undriven")
+    for pid, mutate in (("bad-05-two-story-spec-colonial", _no_way_in),
+                        ("good-03-parlor-drawing-room-house", None)):
+        rows, noout, rooms = _cutoff(pid, mutate)
+        assert noout, f"premise: {pid} places no outside door, so the walk has no outside"
+        assert rows, f"{pid}: a plan with no way in said nothing about rooms joined to nothing"
+        _check_cut_off_rows(rows, rooms)
+
+
+def _check_cut_off_rows(rows, rooms):
     for f in rows:
         r = rooms[f["room"]]
         interior = [d for d in (r.get("doors") or []) if d["to"] != "exterior"]
@@ -202,22 +249,38 @@ def test_the_cut_off_sentence_says_how_many_were_realised():
     # which is reachable only by editing the placed record. One room is given a seated door to
     # nowhere and every other door of its own is unplaced, so it joins nothing and the count
     # the sentence quotes is not zero.
-    placed = GEO.solve(load_plan("spec-builder-colonial"), engine="heuristic")
+    placed = GEO.solve(load_plan("tidewater-georgian-careful"), engine="heuristic")
     victim = None
     for lv in placed["levels"]:
         for r in lv["rooms"]:
             ds = [d for d in (r.get("doors") or []) if d["to"] != "exterior"]
+            # WP-19.1 (30 Nov 2026): the specimen moved to the Tidewater record. On the spec
+            # Colonial the room this picked was the porch itself, which had a placed door
+            # `to: exterior` and a rectangle. The porch is outside the block now and takes no
+            # rectangle, its own outside door is its open side, and the only other outside
+            # door on that plan (the garage's) is left unplaced by the search. The Tidewater
+            # record still seats a door `to: exterior` in a walled room: its back hall and its
+            # kitchen. The room entered from an appended porch is passed over, because the
+            # walk counts the porch as a room it joins and so never reports it here.
             out = [d for d in (r.get("doors") or []) if d["to"] == "exterior"
                    and not d.get("unplaced")]
+            porch_door = any(d.get("outward") for d in (r.get("doors") or []))
             # it must still be REACHABLE, or it is reported `unreachable` and the dedup above
             # correctly keeps it out of this list -- one defect is not said twice
-            if ds and out and victim is None:
+            if ds and out and r.get("geometry") and not porch_door and victim is None:
                 victim = r["id"]
                 ds[0]["to"] = "no-such-room-on-this-plan"
                 ds[0].pop("unplaced", None)
                 for d in ds[1:]:
                     d["unplaced"] = "driven: no shared wall"
-    assert victim, "premise: some room has a placed exterior door and an interior one"
+    assert victim, "premise: some walled room has a placed exterior door and an interior one"
+    # A neighbour's own placed door to the driven room would still join it to that neighbour.
+    # On the spec Colonial the porch's one neighbour had left that door unplaced already.
+    for lv in placed["levels"]:
+        for r in lv["rooms"]:
+            for d in (r.get("doors") or []):
+                if d["to"] == victim and r["id"] != victim:
+                    d["unplaced"] = "driven: no shared wall"
     rows = [f for f in PC.check(placed)["findings"] if f.get("kind") == "cut-off"]
     some = [f for f in rows if f["room"] == victim and f.get("realised_doors", 0) > 0]
     assert some, ("the driven room places a door that names no room on the plan; "

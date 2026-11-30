@@ -1495,6 +1495,9 @@ def render(plan, path, scale=PX_PER_FT, register="working"):
                      f'data-appendage-wall="{_attr(ap["wall"])}">')
             why = ("at grade, unroofed, appended to %s on its %s face"
                    % (", ".join(ap["serves"]), ap["wall"]))
+            if ap.get("drawn_as"):
+                # WP-19.1: an entry porch says what it is drawn as, on the record
+                why = ap["drawn_as"]
             s.append(f'<rect class="ap" x="{X(r_["x_ft"]):.1f}" '
                      f'y="{Y(r_["y_ft"] + r_["depth_ft"]):.1f}" '
                      f'width="{r_["width_ft"]*scale:.1f}" '
@@ -2282,7 +2285,9 @@ def derive_openings(rooms, W, H, tol=0.6, appendages=None, bounds=None):
         used_walls = set()
         for d in (r.get("doors") or []):
             to = d["to"]
-            is_ext = to == "exterior"
+            # WP-19.1: a door onto an appended porch is an outside door of the house, drawn
+            # in the exterior wall with the exterior leaf
+            is_ext = to == "exterior" or bool(d.get("outward"))
             declared_w = d.get("width_ft")
             width = declared_w or (DEFAULT_EXT_DOOR_FT if is_ext else DEFAULT_DOOR_FT)
             if declared_w is None: inferred_widths += 1

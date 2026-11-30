@@ -9,6 +9,12 @@
     "gallery (Gulf South)"
   ],
   "function_class": "threshold",
+  "void": {
+    "within_footprint": false,
+    "roofed": true,
+    "open_sided": true,
+    "note": "WP-19.1, 30 Nov 2026. This record's own description: \"The roofed platform in front of the door, and the first room of the house even though it has no walls.\" In front of the door is outside the block, and a room with no walls takes no rectangle among the walled ones, so the porch is appended to the face its door is in and the room behind it takes the front wall. A porch cut INTO the block is a different room and has its own record (loggia, piazza). Its roof is drawn by no layer yet."
+  },
   "description": "The roofed platform in front of the door, and the first room of the house even though it has no walls. Its work is social before it is climatic: it is the place where a caller can be received without being admitted, where a household can occupy the street without leaving the property, and where the transition from public to private happens over about eight feet rather than at a line. A porch you cannot sit on is not a porch; it is a canopy that has been given a porch's name.",
   "history": {
     "appears": 1700,
