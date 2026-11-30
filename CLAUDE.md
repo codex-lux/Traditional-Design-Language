@@ -104,7 +104,8 @@ THE FRONT WALL TO THE REAR (30 Nov 2026).** Read
   - the room behind it is anchored on the front. A room declaring both the front and the rear is
     laid first, as a strip across its element (`_through_strip`), and hosts a hyphen anchor in
     its slab. The rooms that anchor doors into are held on its side, and the slab is then
-    filled only to what it can still hold;
+    filled only to what it can still hold. Where the diagram wants a centre bay the strip is
+    centred on every candidate;
   - the prover pins that room to the porch's face with one hard literal;
   - the door between them carries `outward: true` and `to` still names the porch. A reader of an
     outside door tests `outward` beside `to == "exterior"`;
@@ -116,11 +117,11 @@ THE FRONT WALL TO THE REAR (30 Nov 2026).** Read
 - **Measured on the search engine against a worktree of `32de6a2`:**
   - 11 of 16 placements moved, and they are exactly the 11 plans with an entry-porch room;
   - 14 porches are placed outside and 2 are refused by name;
-  - fatal 145 to 135, serious 698 to 670, minor 1064 to 1066;
+  - fatal 145 to 133, serious 698 to 665, minor 1064 to 1070;
   - the shipped Tidewater passage is 12 x 36 ft from the front wall to the rear, where it was
     38 x 12 ft along the house. Both its outside doors stand on its centre line. Its dining
-    room is 16.5 x 24 ft on the west and north walls it declares. The critic reads fatal 6,
-    the parent's figure, and serious 55 against 59.
+    room is 16.5 x 24 ft on the west and north walls it declares. The critic reads fatal 4
+    against the parent's 6, and serious 50 against 59.
 - **Three plans read worse, and the report says why.** `bad-05` goes from 8 fatal to 23: its
   rooms were could-not-evaluate while the walk had no way in, and the porch is the way in now.
 - **The cost on the shipped Tidewater record:** the butler's pantry shares 2.0 ft with the hyphen
@@ -136,7 +137,7 @@ THE FRONT WALL TO THE REAR (30 Nov 2026).** Read
   `oq/a-porch-on-a-flank-is-roofed-ground-the-lot-cap-does-not-count`.
 - **Not done:** the porch's roof and columns, a wrapped porch's return, a porch's furniture, and
   the prover's passage reaching the rear.
-- **35 mutations of the new guards, all red in the end.** Five were blind on the first run. Four
+- **36 mutations of the new guards, all red in the end.** Five were blind on the first run. Four
   got a driven test and the fifth was a dead line, removed.
 - **The first whole build had 144 tests red, every one a pin or a premise the re-placement
   moved.** Each was confirmed green on the parent before it was re-cut. A digest was re-pinned

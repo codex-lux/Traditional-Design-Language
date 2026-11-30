@@ -358,6 +358,25 @@ def test_the_anchor_is_the_room_behind_the_porch_and_a_two_room_porch_names_none
     assert G.entrance_anchors(two, blocks, 0) == {}
 
 
+def test_a_through_passage_is_centred_where_the_diagram_wants_a_centre_bay():
+    """The strip's place along the front was a three-way draw the score picked from, and the
+    score does not rank an end passage out: with its container tags stripped, the shipped
+    record laid its centre passage at the east end of a 63 ft front. Where the diagram wants
+    a centre bay the strip is centred, on every candidate."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tests"))
+    from conftest import as_one_element
+    plan = json.loads(TIDEWATER.read_text())
+    assert as_one_element(plan) > 0, "the strip stripped nothing"     # it edits in place
+    assert G.wants_a_centre_bay(plan, None, G.C["massings"].get(plan.get("massing")))[0]
+    sol = G.solve(plan, engine="heuristic")
+    g = _room(sol, "passage")["geometry"]
+    W = sol["footprint"]["width_ft"]
+    assert g["x_ft"] + g["width_ft"] / 2 == pytest.approx(W / 2, abs=0.51), (g, W)
+    assert g["y_ft"] == pytest.approx(0.0)
+    assert g["y_ft"] + g["depth_ft"] == pytest.approx(sol["footprint"]["depth_ft"], abs=0.01)
+
+
 def test_the_porch_faults_do_not_measure_a_stoop():
     """`rooms/entry-porch.json`: below 5 ft a porch "has become a stoop, which is a legitimate
     thing with its own name". The kit-sized stoop publishes no porch depth; a real porch does."""

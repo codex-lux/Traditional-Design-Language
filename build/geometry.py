@@ -939,6 +939,13 @@ def _through_strip(rooms, x, y, w, h, face, anchor_id, module, tol, rng, out, re
     if along - L < floor_:
         return False
     off = [0.0, (along - L) / 2.0, along - L][rng.randrange(3)]
+    if isinstance(through, dict) and through.get(anchor_id):
+        # WHERE THE DIAGRAM WANTS A CENTRE BAY THE STRIP IS IN THE CENTRE, and the draw above is
+        # taken and not used, so the stream of draws is the same either way. Left to the draw,
+        # a composed single-pile house had its centre passage at the west end of a 70 ft front
+        # and the shipped record with its container stripped had it at the east end: the score
+        # does not rank an end passage out.
+        off = (along - L) / 2.0
     if off < floor_:
         off = 0.0
     elif along - off - L < floor_:
@@ -3425,7 +3432,8 @@ def solve_heuristic(plan, parti=None, candidates=250, seed=7, level_aware=True):
     # WP-19.1. A THROUGH ROOM ON THE FRONT PRESENTS ITS SHORT SIDE. The passage an appended
     # porch doors into declares the front and the rear; its run along the front is its own
     # shorter declared dimension and it takes the element's whole depth (`_through_strip`).
-    _through = {rid for rid, pair in through_rooms(plan, 0).items()
+    _centre_wanted = bool(wants_a_centre_bay(plan, parti, C["massings"].get(plan.get("massing")))[0])
+    _through = {rid: _centre_wanted for rid, pair in through_rooms(plan, 0).items()
                 if any(f in pair for _e in _eanchors.values() for f, (ids, _s) in _e.items()
                        if rid in ids)}
     # AND A HALL ENTERED FROM AN APPENDED PORCH RUNS BACK FROM ITS DOOR. rooms/entrance-hall.json:
