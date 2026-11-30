@@ -385,3 +385,31 @@ def test_the_label_loop_and_the_key_read_one_account_of_the_labels_fit():
             if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "_room_label":
                 callers.add(fn.name)
     assert callers == {"render", "furniture_key_plan"}, callers
+
+
+# ------------------------------------------------------------------ the wrapped margin key
+
+def test_a_wrapped_margin_key_keeps_each_numeral_with_its_name(tmp_path):
+    """WP-19.1 (30 Nov 2026). A margin key too long for the schedule's width wraps. Broken after
+    a numeral, one row ended "; 4" and the next began "NIGHTSTAND", so the numeral on the mark
+    named nothing on its own row. Found on the gate's composed candidate; two shipped sheets had
+    it too. `good-02-portico-library-house` on the search is the specimen, and the premise (its
+    margin key wraps) is asserted so the guard cannot go quiet."""
+    GEO, RP = _load("geometry"), _load("render_plan")
+    plan = json.load(open(os.path.join(ROOT, "plans", "reference", "good-02-portico-library-house.json")))
+    out = GEO.solve(plan, None, 250, engine="heuristic")
+    path = str(tmp_path / "s.svg")
+    RP.render(out, path, register="presentation")
+    rows = re.findall(r'<text class="lb"[^>]*>([^<]*)</text>', open(path, encoding="utf-8").read())
+    wrapped = 0
+    for i, row in enumerate(rows):
+        if not row.startswith("FURNITURE KEY, "):
+            continue
+        j = i + 1
+        while j < len(rows) and re.match(r"\d+ \S", rows[j]):   # a continuation row of this key
+            wrapped += 1
+            assert not re.search(r"(^|[;:] )\d+$", rows[j - 1].rstrip()), (rows[j - 1], rows[j])
+            j += 1
+        assert not re.search(r"[;:] \d+$", rows[j - 1].rstrip()), (
+            f"a key row ends on a bare numeral: {rows[j - 1][-60:]!r} then {rows[j][:30] if j < len(rows) else ''!r}")
+    assert wrapped, "no margin key wraps on this sheet any more: pick another specimen"

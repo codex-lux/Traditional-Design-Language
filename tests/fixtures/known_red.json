@@ -8,6 +8,11 @@
       "why": "the placer does not hold the record's declared stacks (the landing over the stair, the upper passage). The search is deterministic: this row fails on every run."
     },
     {
+      "id": "tests/test_sheet_coherence.py::test_declared_stacks_land_by_containment[candidate-heuristic]",
+      "kind": "gate-search",
+      "why": "the placer does not hold the record's declared stacks (the landing over the stair, the upper passage). The search is deterministic: this row fails on every run. This is the pin Lucas ruled on 30 Nov 2026, restored the same day: WP-19.1 took it out when the row passed on one intermediate placement of the candidate, and on the final placement it fails again for the cause the pin names."
+    },
+    {
       "id": "tests/test_sheet_coherence.py::test_every_hearth_breast_stands_on_a_wall_a_stack_stands_on[careful-heuristic]",
       "kind": "gate-search",
       "why": "a stated fire is drawn on a wall no flue stands on. The search is deterministic: this row fails on every run."
@@ -186,11 +191,6 @@
       "id": "tests/test_sheet_coherence.py::test_a_clear_route_joins_every_pair_of_a_rooms_doors[candidate-cp]",
       "kind": "phase-19-gate",
       "why": "no route between a room's doors is modelled. Phase 19's at-a-glance gate, pinned at introduction (ruling R2, 30 Nov 2026). Failed on its first whole run, both engines installed, 30 Nov 2026."
-    },
-    {
-      "id": "tests/test_sheet_coherence.py::test_the_elevations_openings_are_the_plans_placed_openings[candidate-heuristic]",
-      "kind": "gate-search",
-      "why": "the elevation draws the main block's face and not the dependency's openings (oq/the-elevation-draws-the-main-blocks-face-and-not-the-buildings). Since WP-19.1 the composer's candidate on the search is the double pile with an east wing, whose wing openings are not on the main block's face. Pinned on Lucas's answer of 30 Nov 2026 to a direct question: \"Fix four, pin one\". The search is deterministic: this row fails on every run."
     },
     {
       "id": "tests/test_element_awareness.py::TestTheFlankIsStatedRatherThanSearchedFor::test_THE_SHIPPED_RECORD_DRAWS_ITS_PANTRY_AT_ITS_DECLARED_SIZE_ON_THE_BAND",

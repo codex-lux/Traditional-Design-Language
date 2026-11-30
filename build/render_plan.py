@@ -1283,10 +1283,18 @@ def render(plan, path, scale=PX_PER_FT, register="working"):
     wrapped = []
     for ink, line in schedule:
         words, cur = line.split(" "), ""
+        _is_key = line.startswith("FURNITURE KEY, ")
         for word in words:
             trial = (cur + " " + word).strip()
             if cur and _text_w(trial, 8.5, mono=True, track=0.22) > sched_w:
-                wrapped.append((ink, cur)); cur = word
+                # WP-19.1 (30 Nov 2026): a furniture key's numeral goes to the next row with
+                # its name. Broken after the numeral, the row ended "; 4" and the next began
+                # "NIGHTSTAND", so the numeral on the mark named nothing a reader could find.
+                _head, _sep, _last = cur.rpartition(" ")
+                if _is_key and _last.isdigit() and _head:
+                    wrapped.append((ink, _head)); cur = _last + " " + word
+                else:
+                    wrapped.append((ink, cur)); cur = word
             else:
                 cur = trial
         wrapped.append((ink, cur))

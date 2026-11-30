@@ -437,8 +437,15 @@ def test_the_two_renderers_take_bounds_in_the_same_place():
 # byte-identical and the sixteenth is that record. Against the worktree of `32de6a2`, where it
 # reproduces 5ed78242b6838397 / fbedb981ee8263b2: the same eleven sheets with an `entry-porch`
 # room moved and the same five are byte-identical.
-CORPUS_SHEET_SHA = "c0ca7e730d5a3600"           # was cd6a61884714a645, and 5ed78242b6838397 before WP-19.1
-CORPUS_SHEET_SHA_NO_FRAME = "82b6473395b4967a"  # was 9676db6dc3112c43, and fbedb981ee8263b2 before WP-19.1
+# WP-19.1, the key line (30 Nov 2026): c0ca7e730d5a3600 / 82b6473395b4967a ->
+# 2a00314d336abd95 / d70d3e0f4cab57dc, two sheets, and this time the renderer moved and no
+# placement did. A furniture key that wraps in the margin schedule keeps each numeral with its
+# name: `bad-07-octagon-dinette-colonial` and `good-02-portico-library-house` each ended a row
+# on a bare numeral and began the next with the item it names. Every sheet was hashed per plan
+# in both registers on `d9a6af1` and on this tree: those two differ and fourteen are
+# byte-identical. The gate's composed candidate is where it was found.
+CORPUS_SHEET_SHA = "2a00314d336abd95"           # was c0ca7e730d5a3600, and 5ed78242b6838397 before WP-19.1
+CORPUS_SHEET_SHA_NO_FRAME = "d70d3e0f4cab57dc"  # was 82b6473395b4967a, and fbedb981ee8263b2 before WP-19.1
 
 
 @pytest.mark.parametrize("engine", ["heuristic"])

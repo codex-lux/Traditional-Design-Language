@@ -759,8 +759,22 @@ def test_every_furniture_mark_carries_its_name(sheets, kind, engine):
             rname = re.sub(r"\s+", " ", (r.get("name") or r["id"]).strip().upper())
             # the room's key: its in-room lines, or its margin line under the room's name
             key = [t for a, t in texts if a.get("data-key") == r["id"]]
-            key += [t.split(":", 1)[1] for a, t in texts
-                    if a.get("class") == "lb" and t.startswith(f"FURNITURE KEY, {rname}") and ":" in t]
+            # WP-19.1 (30 Nov 2026): a margin key that wraps is read with its continuation
+            # rows. This reader took the first row alone, so on a sheet whose key wrapped the
+            # items on the later rows were reported as named nowhere. The rows of one schedule
+            # line stand one under another at the schedule's 14 px pitch and at one x, and a
+            # key ends where the next key begins. The renderer keeps a numeral with its name
+            # across the break (`tests/test_furniture_key.py` holds that on a shipped sheet).
+            for n, (a, t) in enumerate(texts):
+                if not (a.get("class") == "lb" and t.startswith(f"FURNITURE KEY, {rname}") and ":" in t):
+                    continue
+                whole, x, y = t.split(":", 1)[1], a.get("x"), float(a["y"])
+                for a2, t2 in texts[n + 1:]:
+                    if (a2.get("class") != "lb" or a2.get("x") != x or t2.startswith("FURNITURE KEY, ")
+                            or abs(float(a2["y"]) - y - 14.0) > 0.2):
+                        break
+                    whole, y = whole + " " + t2, float(a2["y"])
+                key.append(whole)
             entries = {}
             for line in key:
                 for m in re.finditer(r"(?:^|;\s*)(\d+)\s+([^;]+)", line.strip()):
